@@ -1,0 +1,2526 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة مدرسة المساكن الشعبية - إدارة الواجبات ورصد العلامات</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- مكتبات Firebase المتوافقة للعمل بسلاسة على الهواتف والحاسوب -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+
+    <style>
+        body { font-family: 'Cairo', sans-serif; background-color: #f4f5f7; min-height: 100vh; position: relative; }
+        .sidebar-bg { background-color: #4a154b; }
+        .sidebar-active { background-color: #5c1d5e; border-right: 4px solid #f1c40f; }
+        
+        .page-bg-watermark {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 550px;
+            height: 550px;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.16;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .page-bg-watermark img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: drop-shadow(0 0 15px rgba(0,0,0,0.08));
+        }
+        
+        #main-sidebar, #main-content-area, #login-screen {
+            position: relative;
+            z-index: 10;
+        }
+
+        @media print { .no-print { display: none !important; } }
+    </style>
+</head>
+<body class="min-h-screen flex text-slate-800">
+
+    <div class="page-bg-watermark">
+        <img src="logo.png" alt="شعار مدرسة المساكن الشعبية" onerror="this.src='https://i.ibb.co/3m3v35v/logo.png'">
+    </div>
+
+    <!-- نافذة إضافة أو تعديل واجب منزلي / اختبار / سعي -->
+    <div id="add-hw-modal" class="fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-6 text-right border border-slate-200 space-y-4 max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b pb-3">
+                <h3 id="hw-modal-main-title" class="font-bold text-base text-purple-900 flex items-center gap-2">
+                    <i class="fa-solid fa-plus-circle text-amber-500"></i> إضافة واجب أو سعي أو نشاط جديد
+                </h3>
+                <button onclick="closeAddHomeworkForm()" class="text-slate-400 hover:text-red-600 font-bold text-lg"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="add-homework-form-element" onsubmit="submitNewHomework(event)" class="space-y-3 text-xs">
+                <input type="hidden" id="editing-hw-id" value="">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">الصف والشعبة المستهدفة:</label>
+                        <select id="new-hw-grade" onchange="populateStudentsCheckboxesForModal()" class="w-full p-2.5 border rounded bg-white outline-none font-semibold cursor-pointer"></select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">المادة الدراسية:</label>
+                        <select id="new-hw-subject" class="w-full p-2.5 border rounded bg-white outline-none font-semibold text-purple-900"></select>
+                    </div>
+                </div>
+
+                <!-- تاريخ ووقت إعطاء النشاط -->
+                <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 space-y-2">
+                    <span class="font-bold text-slate-800 block border-b pb-1"><i class="fa-solid fa-calendar-day text-purple-900 ml-1"></i> تاريخ ويوم الإعطاء (تلقائي):</span>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-1">اليوم (رقم):</label>
+                            <input type="number" id="new-hw-day" min="1" max="31" required onchange="updateAssignedDayName()" onkeyup="updateAssignedDayName()" class="w-full p-2 border rounded outline-none font-bold">
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-1">الشهر:</label>
+                            <select id="new-hw-month" onchange="updateAssignedDayName()" class="w-full p-2 border rounded bg-white outline-none font-semibold">
+                                <option value="تشرين الأول">تشرين الأول</option>
+                                <option value="تشرين الثاني">تشرين الثاني</option>
+                                <option value="كانون الأول">كانون الأول</option>
+                                <option value="كانون الثاني">كانون الثاني</option>
+                                <option value="شباط">شباط</option>
+                                <option value="آذار">آذار</option>
+                                <option value="نيسان">نيسان</option>
+                                <option value="أيار">أيار</option>
+                                <option value="حزيران">حزيران</option>
+                                <option value="تموز">تموز</option>
+                                <option value="آب">آب</option>
+                                <option value="أيلول">أيلول</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="text-[11px] font-bold text-emerald-700 bg-emerald-50 p-2 rounded border border-emerald-200">
+                        تاريخ ويوم الإعطاء الفعلي: <span id="assigned-day-name-display" class="underline text-purple-900">-</span>
+                    </div>
+                </div>
+
+                <!-- تاريخ ووقت الاستحقاق / الأجندة -->
+                <div class="bg-amber-50/60 p-3 rounded-lg border border-amber-200 space-y-2">
+                    <span class="font-bold text-slate-800 block border-b pb-1"><i class="fa-solid fa-calendar-check text-amber-600 ml-1"></i> تاريخ ويوم الاستحقاق (يظهر على الأجندة):</span>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-1">يوم الاستحقاق (رقم):</label>
+                            <input type="number" id="new-hw-due-day" min="1" max="31" required onchange="updateDueDateDayName()" onkeyup="updateDueDateDayName()" class="w-full p-2 border rounded outline-none font-bold">
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-1">شهر الاستحقاق:</label>
+                            <select id="new-hw-due-month" onchange="updateDueDateDayName()" class="w-full p-2 border rounded bg-white outline-none font-semibold">
+                                <option value="تشرين الأول">تشرين الأول</option>
+                                <option value="تشرين الثاني">تشرين الثاني</option>
+                                <option value="كانون الأول">كانون الأول</option>
+                                <option value="كانون الثاني">كانون الثاني</option>
+                                <option value="شباط">شباط</option>
+                                <option value="آذار">آذار</option>
+                                <option value="نيسان">نيسان</option>
+                                <option value="أيار">أيار</option>
+                                <option value="حزيران">حزيران</option>
+                                <option value="تموز">تموز</option>
+                                <option value="آب">آب</option>
+                                <option value="أيلول">أيلول</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="text-[11px] font-bold text-amber-800 bg-amber-100/70 p-2 rounded border border-amber-300">
+                        تاريخ ويوم الاستحقاق الفعلي: <span id="due-day-name-display" class="underline text-purple-900">-</span>
+                    </div>
+                </div>
+
+                <!-- قسم اختيار التلاميذ المستهدفين -->
+                <div class="bg-slate-50 p-3 rounded-lg border border-slate-300 space-y-2">
+                    <div class="flex items-center justify-between border-b pb-2 flex-wrap gap-2">
+                        <span class="font-bold text-purple-900 text-xs"><i class="fa-solid fa-users ml-1"></i> التلاميذ المعنيون:</span>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="selectAllModalStudents(true)" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-2.5 py-1 rounded text-[11px] transition cursor-pointer">اختيار الكل</button>
+                            <button type="button" onclick="selectAllModalStudents(false)" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-2.5 py-1 rounded text-[11px] transition cursor-pointer">إلغاء الكل</button>
+                        </div>
+                    </div>
+                    <div id="modal-students-checkboxes-container" class="grid grid-cols-2 md:grid-cols-4 gap-2 max-h-40 overflow-y-auto p-1 bg-white border rounded text-[11px]"></div>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">نوع النشاط / العنوان (تم إضافة السعيات والفصول):</label>
+                    <select id="new-hw-type" required class="w-full p-2.5 border rounded bg-white outline-none font-bold text-purple-900 cursor-pointer shadow-xs">
+                        <option value="">-- اختر نوع النشاط أو العنوان --</option>
+                        <option value="سعي أول">سعي أول</option>
+                        <option value="سعي ثاني">سعي ثاني</option>
+                        <option value="سعي ثالث">سعي ثالث</option>
+                        <option value="سعي رابع">سعي رابع</option>
+                        <option value="فصل أول">فصل أول</option>
+                        <option value="فصل ثاني">فصل ثاني</option>
+                        <option value="اختبار تكويني">اختبار تكويني</option>
+                        <option value="اختبار تحصيلي">اختبار تحصيلي</option>
+                        <option value="فروض">فروض</option>
+                        <option value="دروس يومية">دروس يومية</option>
+                        <option value="الامتحان الاول">الامتحان الاول</option>
+                        <option value="الامتحان الثاني">الامتحان الثاني</option>
+                        <option value="الامتحان الاخير">الامتحان الاخير</option>
+                        <option value="مستلزمات مدرسية">مستلزمات مدرسية</option>
+                        <option value="وسائل تربوية">وسائل تربوية</option>
+                        <option value="Online Communication 1">Online Communication 1</option>
+                        <option value="Online Communication 2">Online Communication 2</option>
+                        <option value="حصص تواصل مباشر مسجلة / Zoom">حصص تواصل مباشر مسجلة / Zoom</option>
+                        <option value="نموذج تصحيح / باريم">نموذج تصحيح / باريم</option>
+                        <option value="مستسخ اضافي">مستسخ اضافي</option>
+                        <option value="إكمال">إكمال</option>
+                        <option value="امتحان تقييمي">امتحان تقييمي</option>
+                        <option value="شرح درس (للمتعلمين عن بعد)">شرح درس (للمتعلمين عن بعد)</option>
+                        <option value="تسميع شفهي">تسميع شفهي</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">التفاصيل أو التعليمات:</label>
+                    <textarea id="new-hw-desc" rows="2" required placeholder="اكتب تفاصيل الواجب أو السعي هنا..." class="w-full p-2.5 border rounded outline-none"></textarea>
+                </div>
+                <div class="bg-purple-50 p-2.5 rounded border border-purple-200 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="font-bold text-purple-900"><i class="fa-solid fa-file-pdf text-red-600 ml-1"></i> إرفاق ملف PDF صغير (أقل من 75KB):</span>
+                        <input type="file" id="new-hw-pdf" accept="application/pdf" class="p-1 border rounded bg-white text-[11px] max-w-[200px]">
+                    </div>
+                    <div>
+                        <input type="url" id="new-hw-pdf-link" placeholder="أو ضع رابط ملف PDF كبير (Google Drive مثلاً)..." class="w-full p-1.5 border rounded bg-white text-[11px] outline-none">
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeAddHomeworkForm()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-4 py-2 rounded">إغلاق</button>
+                    <button type="submit" id="submit-hw-btn" class="bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold px-6 py-2 rounded shadow">حفظ ونشر</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- نافذة تفاصيل النشاط المنبثقة -->
+    <div id="hw-detail-modal" class="fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full p-6 text-right border border-slate-200 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b pb-3">
+                <h3 class="font-bold text-base text-purple-900 flex items-center gap-2">
+                    <i class="fa-solid fa-circle-info text-amber-500"></i> تفاصيل النشاط وسجل المطلعين
+                </h3>
+                <button onclick="closeHwDetailModal()" class="text-slate-400 hover:text-red-600 font-bold text-lg"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="hw-modal-content" class="space-y-3 text-xs text-slate-700"></div>
+            <div class="flex justify-end pt-2">
+                <button onclick="closeHwDetailModal()" class="bg-purple-900 hover:bg-purple-800 text-white font-bold px-5 py-2 rounded-lg text-xs shadow">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة الإشعارات الشاملة وسجل التعاميم -->
+    <div id="notifications-modal" class="fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-6 text-right border border-slate-200 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b pb-3">
+                <h3 class="font-bold text-sm text-purple-900 flex items-center gap-2">
+                    <i class="fa-solid fa-bell text-amber-500"></i> إشعارات وتعميمات الإدارة وسجل المطلعين
+                </h3>
+                <button onclick="closeNotificationsModal()" class="text-slate-400 hover:text-red-600 font-bold text-lg"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="notifications-modal-list" class="space-y-3 text-xs"></div>
+            <div class="flex justify-end pt-2">
+                <button onclick="closeNotificationsModal()" class="bg-purple-900 hover:bg-purple-800 text-white font-bold px-5 py-2 rounded-lg text-xs shadow">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 1. شاشة تسجيل الدخول -->
+    <div id="login-screen" class="fixed inset-0 bg-slate-900/80 z-50 flex items-center justify-center p-4">
+        <div class="bg-white/95 backdrop-blur rounded-2xl shadow-2xl max-w-md w-full p-8 text-center border border-slate-200">
+            <div class="flex flex-col items-center justify-center mb-4">
+                <img src="logo.png" alt="شعار مدرسة المساكن الشعبية" class="w-24 h-24 object-contain mb-3 drop-shadow-md" onerror="this.src='https://i.ibb.co/3m3v35v/logo.png'">
+                <div class="space-y-0.5 text-xs font-bold text-slate-700">
+                    <p class="text-slate-500 font-semibold">الجمهورية اللبنانية</p>
+                    <p class="text-purple-900">وزارة التربية والتعليم العالي</p>
+                    <p class="text-slate-900 text-sm font-extrabold">مدرسة المساكن الشعبية الرسمية</p>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-1 rounded-lg border bg-slate-100 p-1 mb-6 text-[11px] font-bold mt-4" id="login-tabs-container">
+                <button type="button" id="tab-btn-student" onclick="switchLoginTab('student')" class="py-2 rounded-md bg-white text-purple-900 shadow-sm transition">التلميذ</button>
+                <button type="button" id="tab-btn-parent" onclick="switchLoginTab('parent')" class="py-2 rounded-md text-slate-600 transition">ولي الأمر</button>
+            </div>
+
+            <form id="teacher-login-form" onsubmit="handleLogin(event)" class="space-y-4 text-right hidden">
+                <div class="flex items-center justify-between bg-purple-50 p-2 rounded border border-purple-200 mb-2">
+                    <span class="text-xs font-bold text-purple-900">بوابة الأساتذة والمدير</span>
+                    <button type="button" onclick="switchLoginTab('student')" class="text-[10px] text-blue-600 underline font-semibold">العودة لدخول الطلاب</button>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1 text-slate-700">اسم المستخدم:</label>
+                    <input type="text" id="login-user" required class="w-full px-4 py-2 border rounded-lg text-xs outline-none focus:ring-2 focus:ring-purple-600" placeholder="admin أو اسم المستخدم">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1 text-slate-700">كلمة المرور:</label>
+                    <input type="password" id="login-pass" required class="w-full px-4 py-2 border rounded-lg text-xs outline-none focus:ring-2 focus:ring-purple-600" placeholder="أدخل كلمة المرور">
+                </div>
+                <button type="submit" class="w-full bg-purple-900 hover:bg-purple-800 text-white font-bold py-2.5 rounded-lg transition text-xs shadow-md">تسجيل الدخول كمعلم / مدير</button>
+            </form>
+
+            <form id="student-login-form" onsubmit="handleStudentLogin(event)" class="space-y-4 text-right">
+                <div>
+                    <label class="block text-xs font-semibold mb-1 text-slate-700">اختر الصف والشعبة:</label>
+                    <select id="student-login-grade" class="w-full px-4 py-2 border rounded-lg text-xs outline-none focus:ring-2 focus:ring-purple-600 bg-white font-semibold"></select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1 text-slate-700">كلمة المرور (الحرف الأول بالإنكليزي + الرقم أو الرقم فقط):</label>
+                    <input type="text" id="student-login-id" required class="w-full px-4 py-2 border rounded-lg text-xs outline-none focus:ring-2 focus:ring-purple-600" placeholder="مثال: a1244 أو 1244">
+                </div>
+                <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 rounded-lg transition text-xs shadow-md">دخول صف التلميذ والاجندة</button>
+            </form>
+
+            <form id="parent-login-form" onsubmit="handleParentLogin(event)" class="space-y-4 text-right hidden">
+                <div class="bg-purple-50 p-3 rounded-lg border border-purple-200 text-purple-900 text-[11px] font-semibold mb-2">
+                    <i class="fa-solid fa-circle-info text-amber-500 ml-1"></i> عزيزي ولي الأمر، يمكنك متابعة أجندة ابنك المدرسية وعلاماته بإدخال صفه وكلمة مروره.
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1 text-slate-700">اختر صف التلميذ والشعبة:</label>
+                    <select id="parent-login-grade" class="w-full px-4 py-2 border rounded-lg text-xs outline-none focus:ring-2 focus:ring-purple-600 bg-white font-semibold"></select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1 text-slate-700">كلمة مرور التلميذ (حرف الإنكليزي + الرقم أو الرقم):</label>
+                    <input type="text" id="parent-login-id" required class="w-full px-4 py-2 border rounded-lg text-xs outline-none focus:ring-2 focus:ring-purple-600" placeholder="مثال: a1244 أو 1244">
+                </div>
+                <button type="submit" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-2.5 rounded-lg transition text-xs shadow-md">دخول بوابة ولي الأمر والمتابعة</button>
+            </form>
+
+            <div class="mt-6 pt-4 border-t text-center">
+                <button type="button" id="toggle-teacher-login-btn" onclick="showTeacherLoginPortal()" class="text-[11px] text-slate-400 hover:text-purple-900 font-semibold transition" title="بوابة الأساتذة">
+                    <i class="fa-solid fa-lock ml-1"></i> بوابة الأساتذة والإدارة
+                </button>
+            </div>
+
+            <div id="login-error" class="text-red-500 text-xs mt-3 hidden font-semibold">خطأ في البيانات المدخلة! يرجى التثبت والمحاولة مجدداً.</div>
+        </div>
+    </div>
+
+    <!-- 2. القائمة الجانبية -->
+    <aside id="main-sidebar" class="w-64 sidebar-bg text-white flex flex-col no-print shrink-0 shadow-lg min-h-screen hidden">
+        <div class="p-4 border-b border-purple-900/50 flex items-center justify-between">
+            <div>
+                <span class="block font-bold text-sm" id="sidebar-username">اسم المستخدم</span>
+                <span class="block text-[11px] text-yellow-400" id="sidebar-subject">المادة / الدور</span>
+            </div>
+            <i class="fa-solid fa-bars text-slate-300"></i>
+        </div>
+        
+        <nav class="flex-1 py-2 text-xs space-y-1">
+            <div id="teacher-menu-section">
+                <div onclick="toggleSubMenu()" class="sidebar-active flex items-center justify-between px-4 py-2.5 text-white font-bold cursor-pointer hover:bg-purple-900/50">
+                    <span class="flex items-center gap-2"><i class="fa-solid fa-list-check w-4"></i> إدارة العملية التعليمية</span>
+                    <i id="submenu-icon" class="fa-solid fa-chevron-down text-[10px] transition-transform"></i>
+                </div>
+                <div id="submenu-items" class="bg-purple-950/40 py-1 space-y-1 pr-6 text-slate-200">
+                    <a href="#" onclick="showTab('calendar-view')" class="block py-2 px-3 hover:text-yellow-400 font-semibold transition"><i class="fa-solid fa-pen-to-square ml-1"></i> الأجندة والواجبات المدرسية</a>
+                    <a href="#" id="add-hw-sidebar-link" onclick="openAddHomeworkForm()" class="py-2 px-3 hover:text-yellow-400 transition block font-bold text-amber-300"><i class="fa-solid fa-plus-circle ml-1"></i> إضافة نشاط أو سعي جديد</a>
+                </div>
+            </div>
+
+            <div id="grades-menu-section">
+                <div onclick="toggleGradesSubMenu()" class="flex items-center justify-between px-4 py-2.5 text-slate-200 hover:bg-purple-900/40 cursor-pointer">
+                    <span class="flex items-center gap-2"><i class="fa-solid fa-id-card w-4"></i> البطاقات والعلامات</span>
+                    <i id="grades-submenu-icon" class="fa-solid fa-chevron-down text-[10px] transition-transform"></i>
+                </div>
+                <div id="grades-submenu-items" class="bg-purple-950/40 py-1 space-y-1 pr-6 text-slate-200">
+                    <a href="#" onclick="showTab('grades-entry-view')" id="teacher-grades-link" class="block py-2 px-3 hover:text-yellow-400 font-semibold transition"><i class="fa-solid fa-marker ml-1"></i> رصد علامات الطلاب</a>
+                    <a href="#" onclick="showTab('admin-all-grades-view')" id="admin-all-grades-link" class="hidden block py-2 px-3 hover:text-yellow-400 font-bold text-amber-300 transition"><i class="fa-solid fa-table-cells ml-1"></i> لوحة المدير: كشف العلامات المدمج</a>
+                    <a href="#" onclick="showTab('student-report-view')" id="student-report-link" class="block py-2 px-3 hover:text-yellow-400 font-bold text-emerald-300 transition"><i class="fa-solid fa-user-graduate ml-1"></i> بطاقة التلميذ والعلامات</a>
+                </div>
+            </div>
+
+            <div id="admin-broadcast-menu" class="hidden">
+                <a href="#" onclick="showTab('admin-broadcast-view')" class="flex items-center justify-between px-4 py-2.5 text-amber-300 hover:bg-purple-900/40 font-bold">
+                    <span class="flex items-center gap-2"><i class="fa-solid fa-bullhorn w-4"></i> إرسال التعميمات (معلمين / أولياء أمور)</span>
+                </a>
+            </div>
+
+            <div id="admin-monitor-menu" class="hidden">
+                <a href="#" onclick="showTab('admin-monitor-view')" class="flex items-center justify-between px-4 py-2.5 text-amber-300 hover:bg-purple-900/40 font-bold">
+                    <span class="flex items-center gap-2"><i class="fa-solid fa-trash-can w-4"></i> متابعة وحذف الأنشطة والتعميمات</span>
+                </a>
+            </div>
+        </nav>
+    </aside>
+
+    <!-- 3. المحتوى الرئيسي -->
+    <div id="main-content-area" class="flex-1 flex flex-col min-w-0 hidden">
+        <header class="bg-white/90 backdrop-blur border-b px-6 py-3 flex justify-between items-center no-print">
+            <div class="flex items-center gap-3">
+                <img src="logo.png" alt="الشعار" class="w-8 h-8 object-contain" onerror="this.src='https://i.ibb.co/3m3v35v/logo.png'">
+                <div class="text-xs text-slate-500 flex items-center gap-1.5">
+                    <span class="font-bold text-purple-900">الجمهورية اللبنانية - وزارة التربية والتعليم العالي - مدرسة المساكن الشعبية</span> / <span class="font-bold text-purple-900" id="current-page-title">إدارة الأجندة والأنشطة</span>
+                </div>
+            </div>
+            <div class="flex items-center gap-4 text-xs">
+                <div id="student-notification-badge" onclick="openNotificationsModal()" class="relative bg-amber-100 hover:bg-amber-200 text-amber-900 px-3 py-1.5 rounded-full font-bold flex items-center gap-2 shadow-sm animate-pulse border border-amber-300 cursor-pointer transition" title="انقر لعرض تفاصيل الإشعارات">
+                    <i class="fa-solid fa-bell text-amber-600 text-sm"></i>
+                    <span id="notification-text-content">لديك إشعارات وتعميمات جديدة!</span>
+                </div>
+                <span id="user-badge" class="bg-purple-100 text-purple-900 px-3 py-1 rounded-full font-bold">المدرسة الرسمية</span>
+                <button onclick="handleLogout()" class="bg-red-500 text-white px-3 py-1 rounded hover:bg-red-600 transition">تسجيل الخروج</button>
+            </div>
+        </header>
+
+        <!-- صفحة الأجندة المدرسية -->
+        <main id="calendar-view" class="p-6 space-y-4">
+            <div class="flex items-center justify-between border-b pb-2">
+                <div class="flex items-center gap-3">
+                    <h1 class="text-xl font-bold text-slate-800">الأجندة المدرسية والأنشطة والاختبارات</h1>
+                    <button onclick="openAddHomeworkForm()" id="quick-add-hw-btn" class="bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold px-3 py-1.5 rounded text-xs shadow transition flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-plus-circle text-sm"></i> إضافة نشاط جديد
+                    </button>
+                    <button onclick="showTab('student-report-view')" id="student-quick-grades-btn" class="hidden bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-4 py-1.5 rounded text-xs shadow transition flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-award text-sm"></i> الانتقال إلى بطاقة العلامات
+                    </button>
+                </div>
+                <img src="logo.png" alt="شعار" class="w-10 h-10 object-contain drop-shadow" onerror="this.src='https://i.ibb.co/3m3v35v/logo.png'">
+            </div>
+            <div class="bg-white/90 backdrop-blur rounded-lg shadow-sm border p-4 space-y-4 text-xs">
+                <div class="flex justify-between items-center border-b pb-2">
+                    <span class="font-bold">لائحة الأنشطة والسعيات حسب الصف والشعبة (تظهر حسب تاريخ الاستحقاق)</span>
+                    <span id="admin-cal-hint" class="hidden text-red-600 font-bold"><i class="fa-solid fa-shield-halved ml-1"></i> وضع المدير: يمكنك حذف أي نشاط مباشرة بالضغط على علامة السلة الحمراء</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="flex items-center justify-between">
+                        <span class="font-bold text-slate-700">المادة / الصلاحية</span>
+                        <input type="text" id="filter-subject-display" readonly class="w-64 p-2 border rounded bg-slate-100 font-bold text-purple-900" value="جميع المواد الدراسية">
+                    </div>
+                    <div class="flex items-center justify-between md:col-span-2">
+                        <span class="font-bold text-slate-700">الصف والشعبة <span id="grade-filter-note" class="text-emerald-700 font-bold">(تتغير الأجندة تلقائياً عند التغيير)</span></span>
+                        <select id="filter-grade" onchange="renderCalendarGrid()" class="w-full md:w-[70%] p-2 border rounded bg-white outline-none font-semibold cursor-pointer"></select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-between items-center bg-white/90 backdrop-blur p-3 rounded-lg border text-xs font-bold text-blue-600 shadow-xs">
+                <button onclick="changeMonth(-1)" class="px-3 py-1 bg-slate-100 hover:bg-slate-200 rounded text-purple-900 font-bold transition flex items-center gap-1 cursor-pointer">
+                    <i class="fa-solid fa-chevron-right"></i> الشهر السابق
+                </button>
+                <span class="text-base text-slate-800 font-bold" id="calendar-header-title">تشرين الثاني 2026</span>
+                <button onclick="changeMonth(1)" class="px-3 py-1 bg-slate-100 hover:bg-slate-200 rounded text-purple-900 font-bold transition flex items-center gap-1 cursor-pointer">
+                    الشهر التالي <i class="fa-solid fa-chevron-left"></i>
+                </button>
+            </div>
+
+            <div class="bg-white/90 backdrop-blur rounded-lg border overflow-hidden shadow-sm text-xs">
+                <div class="grid grid-cols-7 bg-slate-100 border-b text-center font-bold p-2 text-slate-700">
+                    <div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div>
+                </div>
+                <div id="calendar-days-grid" class="grid grid-cols-7 divide-x divide-y divide-slate-200 min-h-[380px]"></div>
+            </div>
+        </main>
+
+        <!-- صفحة إرسال التعميمات المنفصلة -->
+        <main id="admin-broadcast-view" class="p-6 space-y-4 hidden">
+            <div class="flex items-center justify-between border-b pb-2">
+                <div>
+                    <h1 class="text-xl font-bold text-slate-800">إرسال التعميمات الرسمية للإدارة</h1>
+                    <p class="text-xs text-slate-500 mt-1">اختر فئة الاستهداف وأرفق ملف PDF إذا أردت ليتمكن المستلم من تحميله.</p>
+                </div>
+                <img src="logo.png" alt="شعار" class="w-10 h-10 object-contain drop-shadow" onerror="this.src='https://i.ibb.co/3m3v35v/logo.png'">
+            </div>
+            <div class="bg-white/90 backdrop-blur rounded-lg shadow-sm border p-6 space-y-4 text-xs">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="space-y-1">
+                        <label class="block font-bold text-slate-700">وجهة التعميم (الجمهور المستهدف) <span class="text-red-500">*</span></label>
+                        <select id="broadcast-target" class="w-full p-3 border rounded bg-white outline-none font-bold text-purple-900">
+                            <option value="teachers">تعميم خاص للمعلمين فقط (يظهر في جرس إشعارات الأساتذة)</option>
+                            <option value="parents">تعميم خاص بأولياء الأمور والطلاب فقط (يظهر في أجندة الطلاب والإشعارات)</option>
+                            <option value="both">تعميم عام شامل (للجميع: معلمين وطلاب وأولياء أمور)</option>
+                        </select>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="block font-bold text-slate-700">عنوان التعميم الإداري <span class="text-red-500">*</span></label>
+                        <input type="text" id="broadcast-title" class="w-full p-3 border rounded outline-none font-bold text-purple-900" placeholder="مثال: جدول الامتحانات أو بلاغ إداري...">
+                    </div>
+                </div>
+                <div class="space-y-1">
+                    <label class="block font-bold text-slate-700">نص التعميم التفصيلي <span class="text-red-500">*</span></label>
+                    <textarea id="broadcast-desc" rows="4" class="w-full p-3 border rounded outline-none text-xs leading-relaxed" placeholder="اكتب نص التعميم هنا..."></textarea>
+                </div>
+                <div class="bg-purple-50 p-3 rounded-lg border border-purple-200 space-y-2">
+                    <div class="flex items-center justify-between flex-wrap gap-2">
+                        <span class="font-bold text-purple-900"><i class="fa-solid fa-file-pdf text-red-600 ml-1"></i> إرفاق ملف PDF صغير (أقل من 75KB):</span>
+                        <input type="file" id="broadcast-pdf-file" accept="application/pdf" class="p-1.5 border rounded bg-white text-xs font-semibold cursor-pointer">
+                    </div>
+                    <div>
+                        <input type="url" id="broadcast-pdf-link" placeholder="أو ضع رابط مباشر لملف PDF كبير (من Google Drive أو Dropbox)..." class="w-full p-2 border rounded bg-white text-xs outline-none">
+                    </div>
+                </div>
+                <div class="flex justify-end gap-3 pt-4">
+                    <button type="button" onclick="sendTargetedBroadcast()" class="bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold px-8 py-2.5 rounded text-xs shadow transition flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-paper-plane"></i> إرسال التعميم للفئة المحددة
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- صفحة رصد العلامات -->
+        <main id="grades-entry-view" class="p-6 space-y-4 hidden">
+            <div class="flex items-center justify-between border-b pb-2">
+                <h1 class="text-xl font-bold text-slate-800">رصد علامات الطلاب والسعيات والفصول</h1>
+                <img src="logo.png" alt="شعار" class="w-10 h-10 object-contain drop-shadow" onerror="this.src='https://i.ibb.co/3m3v35v/logo.png'">
+            </div>
+            <div class="bg-white/90 backdrop-blur rounded-lg shadow-sm border p-4 space-y-4 text-xs">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block font-bold mb-1 text-slate-700">اختر الصف والشعبة للرصد:</label>
+                        <select id="grades-grade-select" onchange="renderStudentsTable()" class="p-2 border rounded bg-white outline-none font-semibold w-full"></select>
+                    </div>
+                    <div>
+                        <label class="block font-bold mb-1 text-slate-700">اختر المادة الدراسية:</label>
+                        <select id="grades-subject-select" onchange="renderStudentsTable()" class="p-2 border rounded bg-white outline-none font-semibold w-full text-purple-900"></select>
+                    </div>
+                    <div>
+                        <label class="block font-bold mb-1 text-slate-700">نوع السعي أو الامتحان:</label>
+                        <select id="grades-type-select" onchange="renderStudentsTable()" class="p-2 border rounded bg-white outline-none w-full">
+                            <option value="سعي أول">سعي أول</option>
+                            <option value="سعي ثاني">سعي ثاني</option>
+                            <option value="سعي ثالث">سعي ثالث</option>
+                            <option value="سعي رابع">سعي رابع</option>
+                            <option value="فصل أول">فصل أول</option>
+                            <option value="فصل ثاني">فصل ثاني</option>
+                            <option value="اختبار تكويني">اختبار تكويني</option>
+                            <option value="اختبار تحصيلي">اختبار تحصيلي</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white/90 backdrop-blur rounded-lg shadow-sm border p-4 overflow-x-auto text-xs">
+                <div class="flex justify-between items-center mb-4 bg-purple-50/80 p-3 rounded-lg border border-purple-200 flex-wrap gap-2">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-users text-purple-900 text-base"></i>
+                        <span class="font-bold text-purple-900 text-sm">إجمالي عدد الطلاب في الشعبة المختارة:</span>
+                        <span id="student-count-badge" class="bg-purple-900 text-white px-3 py-1 rounded-full font-bold text-xs">0 طالب</span>
+                    </div>
+                </div>
+                <table class="w-full text-right border-collapse" id="grades-table-element">
+                    <thead>
+                        <tr class="bg-slate-100/90 border-b text-slate-700">
+                            <th class="p-3">رقم الطالب</th>
+                            <th class="p-3">اسم التلميذ الثلاثي</th>
+                            <th class="p-3">الصف والشعبة</th>
+                            <th class="p-3">المادة</th>
+                            <th class="p-3">العلامة المرصودة</th>
+                        </tr>
+                    </thead>
+                    <tbody id="students-grades-tbody" class="divide-y divide-slate-100"></tbody>
+                </table>
+                <div class="flex justify-end mt-4">
+                    <button onclick="saveStudentGrades()" class="bg-purple-900 hover:bg-purple-800 text-white font-bold px-6 py-2 rounded text-xs shadow transition">حفظ وإرسال العلامات</button>
+                </div>
+            </div>
+        </main>
+
+        <!-- صفحة بطاقة التلميذ والعلامات -->
+        <main id="student-report-view" class="p-6 space-y-4 hidden">
+            <div class="flex items-center justify-between border-b pb-2">
+                <h1 class="text-xl font-bold text-slate-800" id="portal-main-title">بطاقة التلميذ: العلامات والسعيات المدرسية والأجندة</h1>
+                <img src="logo.png" alt="شعار" class="w-10 h-10 object-contain drop-shadow" onerror="this.src='https://i.ibb.co/3m3v35v/logo.png'">
+            </div>
+            
+            <!-- قسم اختيار التلميذ للمدير / المعلم -->
+            <div id="admin-student-selector-box" class="bg-amber-50 border border-amber-300 p-4 rounded-lg shadow-sm flex items-center gap-3 text-xs hidden">
+                <label class="font-extrabold text-purple-900 whitespace-nowrap"><i class="fa-solid fa-user-graduate text-amber-600 ml-1"></i> اختر التلميذ لعرض بطاقته وأجندته:</label>
+                <select id="admin-select-target-student" onchange="onAdminSelectedStudentChange()" class="w-full p-2.5 border rounded bg-white outline-none font-bold text-purple-900 cursor-pointer shadow-xs"></select>
+            </div>
+
+            <div id="student-card-header" class="bg-white/90 backdrop-blur rounded-lg shadow-sm border p-4 space-y-2 text-xs">
+                <div class="flex justify-between items-center border-b pb-2">
+                    <span class="font-bold text-purple-900 text-sm" id="card-student-name">اسم التلميذ: -</span>
+                    <span class="bg-purple-100 text-purple-900 px-3 py-1 rounded font-bold text-xs" id="card-student-id">رقم الطالب: -</span>
+                </div>
+                <div class="text-slate-700 font-semibold" id="card-student-grade">الصف والشعبة: -</div>
+            </div>
+
+            <div id="student-grades-section" class="bg-white/95 backdrop-blur rounded-lg shadow-sm border-2 border-emerald-600/30 p-6 space-y-4 text-xs">
+                <div class="flex items-center justify-between flex-wrap gap-4 border-b pb-3">
+                    <h3 class="font-bold text-purple-900 text-base flex items-center gap-2">
+                        <i class="fa-solid fa-award text-emerald-600 text-lg"></i> سجل العلامات والسعيات المدرسية:
+                    </h3>
+                    <div class="flex items-center gap-2">
+                        <label class="font-bold text-slate-700">تصفية حسب السعي / الفصل:</label>
+                        <select id="student-exam-filter" onchange="renderStudentPortalGradesOnly()" class="p-2 border rounded bg-white outline-none font-bold text-purple-900 shadow-xs">
+                            <option value="all">جميع السعيات والفصول (كل السجلات)</option>
+                            <option value="سعي أول">سعي أول</option>
+                            <option value="سعي ثاني">سعي ثاني</option>
+                            <option value="سعي ثالث">سعي ثالث</option>
+                            <option value="سعي رابع">سعي رابع</option>
+                            <option value="فصل أول">فصل أول</option>
+                            <option value="فصل ثاني">فصل ثاني</option>
+                            <option value="اختبار تكويني">اختبار تكويني</option>
+                            <option value="اختبار تحصيلي">اختبار تحصيلي</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div id="grades-locked-warning" class="bg-amber-50/90 border border-amber-200 text-amber-900 p-4 rounded-lg text-center font-bold hidden">
+                    <i class="fa-solid fa-lock text-amber-600 mb-1 text-base block"></i>
+                    لم يتم اعتماد أو إعلان العلامات والسعيات من قبل الإدارة بعد. ستظهر هنا فور سماح المدير بذلك.
+                </div>
+
+                <div id="grades-table-container" class="overflow-x-auto">
+                    <table class="w-full text-right border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100/90 border-b text-slate-700">
+                                <th class="p-3">المادة الدراسية</th>
+                                <th class="p-3">اسم المعلم</th>
+                                <th class="p-3">نوع السعي / الفصل</th>
+                                <th class="p-3">العلامة المرصودة</th>
+                                <th class="p-3">تاريخ ووقت الرصد</th>
+                            </tr>
+                        </thead>
+                        <tbody id="student-report-tbody" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="flex justify-between items-center bg-white/90 backdrop-blur p-3 rounded-lg border text-xs font-bold text-blue-600 shadow-xs">
+                <button onclick="changeStudentMonth(-1)" class="px-3 py-1 bg-slate-100 hover:bg-slate-200 rounded text-purple-900 font-bold transition flex items-center gap-1 cursor-pointer">
+                    <i class="fa-solid fa-chevron-right"></i> الشهر السابق
+                </button>
+                <span class="text-base text-slate-800 font-bold" id="student-calendar-header-title">تشرين الثاني 2026</span>
+                <button onclick="changeStudentMonth(1)" class="px-3 py-1 bg-slate-100 hover:bg-slate-200 rounded text-purple-900 font-bold transition flex items-center gap-1 cursor-pointer">
+                    الشهر التالي <i class="fa-solid fa-chevron-left"></i>
+                </button>
+            </div>
+
+            <div class="bg-white/90 backdrop-blur rounded-lg border overflow-hidden shadow-sm text-xs">
+                <div class="grid grid-cols-7 bg-slate-100 border-b text-center font-bold p-2 text-slate-700">
+                    <div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div>
+                </div>
+                <div id="student-calendar-grid" class="grid grid-cols-7 divide-x divide-y divide-slate-200 min-h-[380px]"></div>
+            </div>
+        </main>
+
+        <!-- لوحة المدير -->
+        <main id="admin-all-grades-view" class="p-6 space-y-4 hidden">
+            <div class="flex items-center justify-between border-b pb-2">
+                <h1 class="text-xl font-bold text-slate-800">لوحة المدير العام: إدارة كشف السعيات والعلامات وصلاحيات الطلاب</h1>
+                <img src="logo.png" alt="شعار" class="w-10 h-10 object-contain drop-shadow" onerror="this.src='https://i.ibb.co/3m3v35v/logo.png'">
+            </div>
+            <div class="bg-white/90 backdrop-blur rounded-lg shadow-sm border p-4 space-y-4 text-xs">
+                <div class="flex items-center justify-between flex-wrap gap-4">
+                    <div class="flex items-center gap-3 flex-wrap">
+                        <div>
+                            <label class="block font-bold mb-1 text-slate-700">اختر الصف والشعبة:</label>
+                            <select id="admin-view-grade" onchange="renderAdminMatrixTable()" class="p-2 border rounded bg-white outline-none font-semibold w-56"></select>
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-1 text-slate-700">نوع السعي / الفصل:</label>
+                            <select id="admin-view-exam" onchange="renderAdminMatrixTable()" class="p-2 border rounded bg-white outline-none font-semibold w-48">
+                                <option value="سعي أول">سعي أول</option>
+                                <option value="سعي ثاني">سعي ثاني</option>
+                                <option value="سعي ثالث">سعي ثالث</option>
+                                <option value="سعي رابع">سعي رابع</option>
+                                <option value="فصل أول">فصل أول</option>
+                                <option value="فصل ثاني">فصل ثاني</option>
+                                <option value="اختبار تكويني">اختبار تكويني</option>
+                                <option value="اختبار تحصيلي">اختبار تحصيلي</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3 bg-slate-50/80 p-3 rounded-lg border">
+                        <span class="font-bold text-slate-700">حالة إظهار العلامات للطلاب:</span>
+                        <button id="toggle-grades-permission-btn" onclick="toggleGradesPermission()" class="px-4 py-2 rounded font-bold text-xs transition">تحميل...</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white/90 backdrop-blur rounded-lg shadow-sm border p-4 overflow-x-auto text-xs">
+                <div class="flex items-center justify-between mb-4 bg-amber-50/80 p-3 rounded-lg border border-amber-200 flex-wrap gap-2">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-users text-amber-800 text-base"></i>
+                        <span class="font-bold text-amber-900 text-sm">إجمالي عدد الطلاب في الشعبة المختارة:</span>
+                        <span id="admin-student-count-badge" class="bg-amber-800 text-white px-3 py-1 rounded-full font-bold text-xs">0 طالب</span>
+                    </div>
+                    <!-- زر التصدير إلى إكسل يظهر حصرياً للمدير هنا مع دعم تصدير كشف الكل -->
+                    <button onclick="exportAdminMatrixToExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded text-xs shadow transition flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-file-excel"></i> تصدير كشف العلامات المدمج (Excel / CSV)
+                    </button>
+                </div>
+                <table class="w-full text-right border-collapse" id="admin-matrix-table-element">
+                    <thead>
+                        <tr class="bg-slate-100/90 border-b text-slate-700" id="admin-matrix-thead"></tr>
+                    </thead>
+                    <tbody id="admin-matrix-tbody" class="divide-y divide-slate-100"></tbody>
+                </table>
+            </div>
+        </main>
+
+        <!-- صفحة المتابعة والحذف والتعديل -->
+        <main id="admin-monitor-view" class="p-6 space-y-4 hidden">
+            <div class="flex items-center justify-between border-b pb-2 flex-wrap gap-2">
+                <div>
+                    <h1 class="text-xl font-bold text-slate-800">متابعة وتعديل وحذف الأنشطة والسعيات والتعميمات</h1>
+                    <p class="text-xs text-slate-500 mt-1">يمكنك تعديل أي نشاط أو سعي أو تعميم أو حذفه بسهولة تامة.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="cleanCorruptedCloudRecords()" class="bg-amber-600 hover:bg-amber-700 text-white font-bold px-3 py-1.5 rounded text-xs shadow transition flex items-center gap-1 cursor-pointer">
+                        <i class="fa-solid fa-broom"></i> تنظيف السحابة من السجلات التالفة
+                    </button>
+                    <img src="logo.png" alt="شعار" class="w-10 h-10 object-contain drop-shadow" onerror="this.src='https://i.ibb.co/3m3v35v/logo.png'">
+                </div>
+            </div>
+            <div class="bg-white/90 backdrop-blur rounded-lg shadow-sm border p-4 overflow-x-auto text-xs">
+                <table class="w-full text-right border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100/90 border-b text-slate-700">
+                            <th class="p-3">المرسل والمادة</th>
+                            <th class="p-3">نوع النشاط / السعي</th>
+                            <th class="p-3">تاريخ الإعطاء</th>
+                            <th class="p-3">تاريخ الاستحقاق (موعد الظهور بالأجندة)</th>
+                            <th class="p-3">التفاصيل ووقت النشر</th>
+                            <th class="p-3 text-center">إجراءات (تعديل / حذف)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-hw-table-body" class="divide-y divide-slate-100"></tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // إعدادات Firebase لضمان المزامنة السريعة وتجاوز الحجب
+        const firebaseConfig = {
+            apiKey: "AIzaSyD-_0zUd7-qrW_OSDEe9jGchwK_1ZEiI1s",
+            authDomain: "almasaken-school.firebaseapp.com",
+            databaseURL: "https://almasaken-school-default-rtdb.firebaseio.com",
+            projectId: "almasaken-school",
+            storageBucket: "almasaken-school.firebasestorage.app",
+            messagingSenderId: "353364231021",
+            appId: "1:353364231021:web:1cde799cbc04f1eed49064"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const dbRef = firebase.database().ref('school_homeworks_data');
+        const gradesDbRef = firebase.database().ref('school_grades_data');
+        const gradesPermissionDbRef = firebase.database().ref('admin_grades_permission');
+
+        const monthsList = [
+            { name: "تشرين الأول", days: 31, startDayOffset: 3, year: 2026, monthIndex: 9 },
+            { name: "تشرين الثاني", days: 30, startDayOffset: 6, year: 2026, monthIndex: 10 },
+            { name: "كانون الأول", days: 31, startDayOffset: 1, year: 2026, monthIndex: 11 },
+            { name: "كانون الثاني", days: 31, startDayOffset: 4, year: 2027, monthIndex: 0 },
+            { name: "شباط", days: 28, startDayOffset: 0, year: 2027, monthIndex: 1 },
+            { name: "آذار", days: 31, startDayOffset: 0, year: 2027, monthIndex: 2 },
+            { name: "نيسان", days: 30, startDayOffset: 3, year: 2027, monthIndex: 3 },
+            { name: "أيار", days: 31, startDayOffset: 5, year: 2027, monthIndex: 4 },
+            { name: "حزيران", days: 30, startDayOffset: 1, year: 2027, monthIndex: 5 },
+            { name: "تموز", days: 31, startDayOffset: 3, year: 2027, monthIndex: 6 },
+            { name: "آب", days: 31, startDayOffset: 6, year: 2027, monthIndex: 7 },
+            { name: "أيلول", days: 30, startDayOffset: 2, year: 2027, monthIndex: 8 }
+        ];
+        
+        let currentMonthIndex = 1; 
+        let studentMonthIndex = 1;
+
+        const allSchoolGrades = [
+            "الأول الأساسي A", "الأول الأساسي B", 
+            "الثاني الأساسي A", "الثاني الأساسي B",
+            "الثالث الأساسي A", "الثالث الأساسي B",
+            "الرابع الأساسي A", "الرابع الأساسي B", 
+            "الخامس الأساسي A", "الخامس الأساسي B",
+            "السادس الأساسي A", "السادس الأساسي B",
+            "السابع الأساسي A", "السابع الأساسي B",
+            "الروضة الثالثة A", "الروضة الثالثة B"
+        ];
+
+        const allSubjectsList = ["عربي", "اجنبي", "الرياضيات", "تربية وطنية", "جغرافيا", "صحي"];
+
+        const teachersData = [
+            { name: "Hoda Youssef", subject: "عربي", grades: ["الثالث الأساسي A", "الرابع الأساسي A"], username: "hoda_y", password: "hoyo@1225" },
+            { name: "Wafaa Skiki", subject: "عربي", grades: ["الخامس الأساسي A", "السادس الأساسي A"], username: "wafaa_s", password: "wask#1225" },
+            { name: "Sirine Obeid", subject: "عربي", grades: ["الثاني الأساسي B", "الثاني الأساسي A"], username: "sirine_o", password: "siob$1225" },
+            { name: "Nada Awada", subject: "عربي", grades: ["الأول الأساسي B", "الأول الأساسي A"], username: "nada_a", password: "naaw!1225" },
+            { name: "Mehdi Fatouni", subject: "اجنبي", grades: ["الثاني الأساسي A", "الثاني الأساسي B", "الثالث الأساسي A"], username: "mehdi_f", password: "mefa%1225" },
+            { name: "Reem Mehdi", subject: "اجنبي", grades: ["الخامس الأساسي A", "السادس الأساسي A", "الرابع الأساسي A"], username: "reem_m", password: "reme&1225" },
+            { name: "Joumana Srour", subject: "اجنبي", grades: ["الأول الأساسي A", "الأول الأساسي B"], username: "joumana_s", password: "josr@1225" },
+            { name: "Ayman Sweidan", subject: "الرياضيات", grades: ["الخامس الأساسي A", "الرابع الأساسي A"], username: "ayman_s", password: "aysw#1225" },
+            { name: "Zeinab Mahfouz", subject: "الرياضيات", grades: ["الثاني الأساسي B"], username: "zeinab_m", password: "zema$1225" },
+            { name: "Amani Saklawi", subject: "الرياضيات", grades: ["الثالث الأساسي A"], username: "amani_s", password: "amsa!1225" },
+            { name: "Yola Allawi", subject: "الرياضيات", grades: ["الأول الأساسي A", "الأول الأساسي B"], username: "yola_a", password: "yoal%1225" },
+            { name: "Nawal Jaber", subject: "الرياضيات", grades: ["الثاني الأساسي A"], username: "nawal_j", password: "naja&1225" },
+            { name: "Nour", subject: "الرياضيات", grades: ["السادس الأساسي A"], username: "nour_m", password: "nosc@1225" },
+            { name: "Rasha Saad", subject: "تربية وطنية", grades: ["الأول الأساسي B", "الثاني الأساسي B", "الأول الأساسي A", "الثاني الأساسي A"], username: "rasha_s", password: "rasa#1225" },
+            { name: "Anis Mansour", subject: "جغرافيا", grades: ["الأول الأساسي A", "الثاني الأساسي A", "الأول الأساسي B", "الثاني الأساسي B", "السادس الأساسي A", "الخامس الأساسي A", "الرابع الأساسي A", "الثالث الأساسي A"], username: "anis_m", password: "anma$1225" },
+            { name: "Wafaa Moslem", subject: "اجنبي", grades: ["الروضة الثالثة A"], username: "wafaa_m", password: "wamo!1225" },
+            { name: "Amira", subject: "عربي", grades: ["الروضة الثالثة A"], username: "amira_m", password: "amr@1225" },
+            { name: "Silva", subject: "صحي", grades: ["السادس الأساسي A", "الرابع الأساسي A", "الثالث الأساسي A", "الخامس الأساسي A"], username: "silva_m", password: "sisc%1225" },
+            { name: "Roula Mahfouz", subject: "تربية وطنية", grades: ["الثالث الأساسي A", "الخامس الأساسي A", "الرابع الأساسي A", "السادس الأساسي A"], username: "roula_m", password: "roma&1225" },
+            { name: "Banjak", subject: "اجنبي", grades: ["الأول الأساسي B", "الأول الأساسي A"], username: "banjak_m", password: "basc@1225" },
+            { name: "Zahra Awada", subject: "صحي", grades: ["الأول الأساسي B", "الأول الأساسي A", "الثاني الأساسي B", "الثاني الأساسي A"], username: "zahra_a", password: "zaaw#1225" },
+            { name: "Nazira", subject: "عربي", grades: [], username: "nazira_m", password: "nasc$1225" },
+            { name: "Fatima Mounes", subject: "عربي", grades: [], username: "fatima_m", password: "famo!1225" },
+            { name: "Souad Maatouk", subject: "عربي", grades: [], username: "souad_m", password: "soma%1225" },
+            { name: "Jinan", subject: "عربي", grades: [], username: "jinan_m", password: "jisc&1225" },
+            { name: "Hassan Sweidan", subject: "الرياضيات", grades: [], username: "hassan_s", password: "hasw@1225" },
+            { name: "Tania", subject: "اجنبي", grades: [], username: "tania_m", password: "tasc#1225" },
+            { name: "Al-Bay", subject: "اجنبي", grades: [], username: "albay_m", password: "alsc$1225" },
+            { name: "Zeinab Haidar", subject: "عربي", grades: [], username: "zeinab_h", password: "zeha!1225" }
+        ];
+
+        const schoolStudentsDatabase = [
+            { id: 1244, name: "أحمد زعيان المحمد", grade: "الأول الأساسي", section: "A", pwd: "a1244" },
+            { id: 957, name: "أحمد فادي المطير", grade: "الأول الأساسي", section: "A", pwd: "a957" },
+            { id: 1245, name: "أمل عيسى العلي", grade: "الأول الأساسي", section: "A", pwd: "a1245" },
+            { id: 1230, name: "اريج احمد الحويجه", grade: "الأول الأساسي", section: "A", pwd: "a1230" },
+            { id: 1362, name: "اناغيم فادي الشلاش", grade: "الأول الأساسي", section: "A", pwd: "a1362" },
+            { id: 955, name: "جود حسن الحتاوش", grade: "الأول الأساسي", section: "A", pwd: "j955" },
+            { id: 1359, name: "جود قتيبه سلامه", grade: "الأول الأساسي", section: "A", pwd: "j1359" },
+            { id: 923, name: "حسين علي العمر", grade: "الأول الأساسي", section: "A", pwd: "h923" },
+            { id: 1363, name: "حسين فادي الشلاش", grade: "الأول الأساسي", section: "A", pwd: "h1363" },
+            { id: 1235, name: "حسين محمد الحتاوش", grade: "الأول الأساسي", section: "A", pwd: "h1235" },
+            { id: 1263, name: "حيدر احمد العمر", grade: "الأول الأساسي", section: "A", pwd: "h1263" },
+            { id: 948, name: "خانم حسين حتاوش", grade: "الأول الأساسي", section: "A", pwd: "kh948" },
+            { id: 1252, name: "رغد نصر الدين العريف", grade: "الأول الأساسي", section: "A", pwd: "r1252" },
+            { id: 1234, name: "رمضان محمد الحتاوش", grade: "الأول الأساسي", section: "A", pwd: "r1234" },
+            { id: 1270, name: "رهام جمعه الحتاوش", grade: "الأول الأساسي", section: "A", pwd: "r1270" },
+            { id: 1303, name: "عباس محمد العيسى", grade: "الأول الأساسي", section: "A", pwd: "a1303" },
+            { id: 939, name: "علي محمد المطير", grade: "الأول الأساسي", section: "A", pwd: "a939" },
+            { id: 1354, name: "عمر جمعة السماعيل", grade: "الأول الأساسي", section: "A", pwd: "a1354" },
+            { id: 1272, name: "كاترين راتب العلي", grade: "الأول الأساسي", section: "A", pwd: "k1272" },
+            { id: 1256, name: "محمد عبدالله باجوق", grade: "الأول الأساسي", section: "A", pwd: "m1256" },
+            { id: 1300, name: "محمد محمود المرعي", grade: "الأول الأساسي", section: "A", pwd: "m1300" },
+            { id: 1253, name: "محمد علي نصر الدين العريف", grade: "الأول الأساسي", section: "A", pwd: "m1253" },
+            { id: 1271, name: "ناديا راتب العلي", grade: "الأول الأساسي", section: "A", pwd: "n1271" },
+            { id: 1243, name: "نايا محسن حميدي", grade: "الأول الأساسي", section: "A", pwd: "n1243" },
+            { id: 1269, name: "نسرين حسن الحتاوش", grade: "الأول الأساسي", section: "A", pwd: "n1269" },
+            { id: 1231, name: "نور محمد الحتاوش", grade: "الأول الأساسي", section: "A", pwd: "n1231" },
+            { id: 1237, name: "نورهان جمعة علي السماعيل", grade: "الأول الأساسي", section: "A", pwd: "n1237" },
+            { id: 1267, name: "يامن ايمن الهواري", grade: "الأول الأساسي", section: "A", pwd: "y1267" },
+            { id: 1355, name: "أحمد عبدالمنعم رجب", grade: "الأول الأساسي", section: "B", pwd: "a1355" },
+            { id: 1357, name: "أحمد محمد الابراهيم", grade: "الأول الأساسي", section: "B", pwd: "a1357" },
+            { id: 1240, name: "أمل خضر الحسن", grade: "الأول الأساسي", section: "B", pwd: "a1240" },
+            { id: 1353, name: "اسينات لشتري جوجان", grade: "الأول الأساسي", section: "B", pwd: "a1353" },
+            { id: 1255, name: "امير عمر الصالح", grade: "الأول الأساسي", section: "B", pwd: "a1255" },
+            { id: 1343, name: "امير محمود الحتاوش", grade: "الأول الأساسي", section: "B", pwd: "a1343" },
+            { id: 1360, name: "ايهم محمد الموسى", grade: "الأول الأساسي", section: "B", pwd: "a1360" },
+            { id: 934, name: "بهاء خالد الهلال", grade: "الأول الأساسي", section: "B", pwd: "b934" },
+            { id: 1264, name: "جنى ايمن عليوي", grade: "الأول الأساسي", section: "B", pwd: "j1264" },
+            { id: 1238, name: "جواد حسن الشهاب", grade: "الأول الأساسي", section: "B", pwd: "j1238" },
+            { id: 932, name: "جود محمود الحتاوش", grade: "الأول الأساسي", section: "B", pwd: "j932" },
+            { id: 1239, name: "حسن خضر الحسن", grade: "الأول الأساسي", section: "B", pwd: "h1239" },
+            { id: 1257, name: "رهف يوسف الصالح", grade: "الأول الأساسي", section: "B", pwd: "r1257" },
+            { id: 1254, name: "ريهام صالح الموسى", grade: "الأول الأساسي", section: "B", pwd: "r1254" },
+            { id: 1261, name: "زينب يوسف جاسم", grade: "الأول الأساسي", section: "B", pwd: "z1261" },
+            { id: 1266, name: "علي مصلح وكاع", grade: "الأول الأساسي", section: "B", pwd: "a1266" },
+            { id: 1006, name: "عمر محمد الحماده", grade: "الأول الأساسي", section: "B", pwd: "a1006" },
+            { id: 1260, name: "عمر محمد جوجان", grade: "الأول الأساسي", section: "B", pwd: "a1260" },
+            { id: 1225, name: "غزوة فادي الاحمد", grade: "الأول الأساسي", section: "B", pwd: "gh1225" },
+            { id: 1229, name: "كرم عبد الحميد العوض", grade: "الأول الأساسي", section: "B", pwd: "k1229" },
+            { id: 1242, name: "محمد حيدر حيدر", grade: "الأول الأساسي", section: "B", pwd: "m1242" },
+            { id: 949, name: "محمد خالد المرعي", grade: "الأول الأساسي", section: "B", pwd: "m949" },
+            { id: 1340, name: "محمد عدنان بلحس", grade: "الأول الأساسي", section: "B", pwd: "m1340" },
+            { id: 1228, name: "مريم فهد الهلال", grade: "الأول الأساسي", section: "B", pwd: "m1228" },
+            { id: 1002, name: "مهدي صالح الشحاده", grade: "الأول الأساسي", section: "B", pwd: "m1002" },
+            { id: 1292, name: "نايا الصادق محمد اسماعيل", grade: "الأول الأساسي", section: "B", pwd: "n1292" },
+            { id: 1241, name: "نور الهدى احمد عليوي", grade: "الأول الأساسي", section: "B", pwd: "n1241" },
+            { id: 1312, name: "أحمد ايمن عليوي", grade: "الثاني الأساسي", section: "B", pwd: "a1312" },
+            { id: 1315, name: "أمير محمد شادي غنيم", grade: "الثاني الأساسي", section: "B", pwd: "a1315" },
+            { id: 1323, name: "اسلام عمر الجاسم", grade: "الثاني الأساسي", section: "A", pwd: "a1323" },
+            { id: 959, name: "الين خالد العليوي الحلبي", grade: "الثاني الأساسي", section: "B", pwd: "a959" },
+            { id: 993, name: "ايمان علي مصطفى", grade: "الثاني الأساسي", section: "A", pwd: "a993" },
+            { id: 1290, name: "جاد حسن شعبوق", grade: "الثاني الأساسي", section: "B", pwd: "j1290" },
+            { id: 1313, name: "جعفر فادي المطير", grade: "الثاني الأساسي", section: "A", pwd: "j1313" },
+            { id: 1310, name: "حمدان ماجد الجاسم", grade: "الثاني الأساسي", section: "B", pwd: "h1310" },
+            { id: 970, name: "حمزه يامن الشحاده", grade: "الثاني الأساسي", section: "A", pwd: "h970" },
+            { id: 1311, name: "حميده فادي المطير", grade: "الثاني الأساسي", section: "A", pwd: "h1311" },
+            { id: 1012, name: "حنين محمود الحتاوش", grade: "الثاني الأساسي", section: "B", pwd: "h1012" },
+            { id: 1352, name: "حيدر حسين الحتاوش", grade: "الثاني الأساسي", section: "A", pwd: "h1352" },
+            { id: 1319, name: "رزان جمعه الحتاوش", grade: "الثاني الأساسي", section: "B", pwd: "r1319" },
+            { id: 1316, name: "رضا موسى الرميله", grade: "الثاني الأساسي", section: "B", pwd: "r1316" },
+            { id: 1326, name: "رمال محسن حميدي", grade: "الثاني الأساسي", section: "A", pwd: "r1326" },
+            { id: 1008, name: "سيلين حسين المحمد", grade: "الثاني الأساسي", section: "A", pwd: "s1008" },
+            { id: 1317, name: "شايش شمس الدين العبدالله", grade: "الثاني الأساسي", section: "B", pwd: "sh1317" },
+            { id: 1324, name: "شيماء خلف الاحمد", grade: "الثاني الأساسي", section: "B", pwd: "sh1324" },
+            { id: 1325, name: "عبد العظيم عريف العيسى العريف", grade: "الثاني الأساسي", section: "A", pwd: "a1325" },
+            { id: 1307, name: "عبدالله احمد الهلال", grade: "الثاني الأساسي", section: "A", pwd: "a1307" },
+            { id: 988, name: "عرب محمد الموسى", grade: "الثاني الأساسي", section: "A", pwd: "a988" },
+            { id: 1322, name: "علي احمد الحويجه", grade: "الثاني الأساسي", section: "B", pwd: "a1322" },
+            { id: 1273, name: "علي حسن محمد", grade: "الثاني الأساسي", section: "B", pwd: "a1273" },
+            { id: 1308, name: "غسان احمد الرحال", grade: "الثاني الأساسي", section: "A", pwd: "gh1308" },
+            { id: 1367, name: "فاطمه علي العمر", grade: "الثاني الأساسي", section: "B", pwd: "f1367" },
+            { id: 981, name: "محمد احمد الهلال", grade: "الثاني الأساسي", section: "A", pwd: "m981" },
+            { id: 997, name: "محمد خلف الاحمد", grade: "الثاني الأساسي", section: "B", pwd: "m997" },
+            { id: 1043, name: "محمد عبد الله عثمان", grade: "الثاني الأساسي", section: "B", pwd: "m1043" },
+            { id: 1065, name: "محمد يوسف الشهاب", grade: "الثاني الأساسي", section: "A", pwd: "m1065" },
+            { id: 1309, name: "ملاك ماجد الجاسم", grade: "الثاني الأساسي", section: "B", pwd: "m1309" },
+            { id: 1321, name: "وفاء خليل طوش", grade: "الثاني الأساسي", section: "A", pwd: "w1321" },
+            { id: 1071, name: "وليد خالد المحمد", grade: "الثاني الأساسي", section: "B", pwd: "w1071" },
+            { id: 1302, name: "يوسف عبدالله باجوق", grade: "الثاني الأساسي", section: "A", pwd: "y1302" },
+            { id: 1320, name: "يوسف مصطفى الباشان", grade: "الثاني الأساسي", section: "A", pwd: "y1320" },
+            { id: 1030, name: "علي حسين محمد الموسى", grade: "الثاني الأساسي", section: "B", pwd: "a1030" },
+            { id: 1077, name: "ابراهيم جمعه المرعي", grade: "الثالث الأساسي", section: "A", pwd: "a1077" },
+            { id: 1282, name: "احمد ابراهيم المرعي", grade: "الثالث الأساسي", section: "A", pwd: "a1282" },
+            { id: 1052, name: "اسراء خلف الاحمد", grade: "الثالث الأساسي", section: "A", pwd: "a1052" },
+            { id: 1070, name: "اسلام رمضان العبد المحمد", grade: "الثالث الأساسي", section: "A", pwd: "a1070" },
+            { id: 1275, name: "اسلام هيثم العبد", grade: "الثالث الأساسي", section: "A", pwd: "a1275" },
+            { id: 1053, name: "اسماعيل مصطفى الباشان", grade: "الثالث الأساسي", section: "A", pwd: "a1053" },
+            { id: 1073, name: "امينه محمد جوجان", grade: "الثالث الأساسي", section: "A", pwd: "a1073" },
+            { id: 1093, name: "بيان جمعه الحتاوش", grade: "الثالث الأساسي", section: "A", pwd: "b1093" },
+            { id: 1347, name: "جنى آذاد حيدر", grade: "الثالث الأساسي", section: "A", pwd: "j1347" },
+            { id: 1020, name: "حوراء احمد العمر", grade: "الثالث الأساسي", section: "A", pwd: "h1020" },
+            { id: 1305, name: "حيدر علي صغير", grade: "الثالث الأساسي", section: "A", pwd: "h1305" },
+            { id: 1345, name: "رهف يوسف الشهاب", grade: "الثالث الأساسي", section: "A", pwd: "r1345" },
+            { id: 1024, name: "زهراء احمد العمر", grade: "الثالث الأساسي", section: "A", pwd: "z1024" },
+            { id: 1025, name: "زينب احمد العمر", grade: "الثالث الأساسي", section: "A", pwd: "z1025" },
+            { id: 1277, name: "عبدالرحمن خليل طوش", grade: "الثالث الأساسي", section: "A", pwd: "a1277" },
+            { id: 1344, name: "علي حسين المنصور", grade: "الثالث الأساسي", section: "A", pwd: "a1344" },
+            { id: 1044, name: "علي محمد شادي غنيم", grade: "الثالث الأساسي", section: "A", pwd: "a1044" },
+            { id: 1346, name: "فاتن يامن الشحاده", grade: "الثالث الأساسي", section: "A", pwd: "f1346" },
+            { id: 1032, name: "فاطمه جمعه عساف", grade: "الثالث الأساسي", section: "A", pwd: "f1032" },
+            { id: 1079, name: "لافا محمد جوجان", grade: "الثالث الأساسي", section: "A", pwd: "l1079" },
+            { id: 1087, name: "محمد احمد الحويجه", grade: "الثالث الأساسي", section: "A", pwd: "m1087" },
+            { id: 1035, name: "محمد احمد عليوي", grade: "الثالث الأساسي", section: "A", pwd: "m1035" },
+            { id: 1036, name: "محمد حسن احمد", grade: "الثالث الأساسي", section: "A", pwd: "m1036" },
+            { id: 1279, name: "محمد شادي حسين", grade: "الثالث الأساسي", section: "A", pwd: "m1279" },
+            { id: 1064, name: "محمد عبد المنعم الصفو المسلاتي", grade: "الثالث الأساسي", section: "A", pwd: "m1064" },
+            { id: 1082, name: "محمد غياث الحفيان", grade: "الثالث الأساسي", section: "A", pwd: "m1082" },
+            { id: 1274, name: "محمد هيثم العبد", grade: "الثالث الأساسي", section: "A", pwd: "m1274" },
+            { id: 1276, name: "مها فهد الهلال", grade: "الثالث الأساسي", section: "A", pwd: "m1276" },
+            { id: 1041, name: "نادر دحام الفرج", grade: "الثالث الأساسي", section: "A", pwd: "n1041" },
+            { id: 1278, name: "ورده جمعه السماعيل", grade: "الثالث الأساسي", section: "A", pwd: "w1278" },
+            { id: 1085, name: "يامن خالد الهلال", grade: "الثالث الأساسي", section: "A", pwd: "y1085" },
+            { id: 1280, name: "يزن احمد العباس", grade: "الثالث الأساسي", section: "A", pwd: "y1280" },
+            { id: 1284, name: "اريام صالح الموسى", grade: "الرابع الأساسي", section: "A", pwd: "a1284" },
+            { id: 1291, name: "اسماعيل عدنان حميده", grade: "الرابع الأساسي", section: "A", pwd: "a1291" },
+            { id: 1116, name: "جنان خالد الهلال", grade: "الرابع الأساسي", section: "A", pwd: "j1116" },
+            { id: 1106, name: "جنان دحام الفرج", grade: "الرابع الأساسي", section: "A", pwd: "j1106" },
+            { id: 1339, name: "جنان عدنان بلحس", grade: "الرابع الأساسي", section: "A", pwd: "j1339" },
+            { id: 1283, name: "حنان حسين الحتاوش", grade: "الرابع الأساسي", section: "A", pwd: "h1283" },
+            { id: 1074, name: "حوراء ياسر المرعي", grade: "الرابع الأساسي", section: "A", pwd: "h1074" },
+            { id: 1287, name: "خليل عمر الجاسم", grade: "الرابع الأساسي", section: "A", pwd: "kh1287" },
+            { id: 1094, name: "خوله شمس الدين العبدالله", grade: "الرابع الأساسي", section: "A", pwd: "kh1094" },
+            { id: 1104, name: "رقيه رمضان العبد المحمد", grade: "الرابع الأساسي", section: "A", pwd: "r1104" },
+            { id: 1112, name: "شام ايمن عليوي", grade: "الرابع الأساسي", section: "A", pwd: "sh1112" },
+            { id: 1349, name: "عبدالله هيثم العبد", grade: "الرابع الأساسي", section: "A", pwd: "a1349" },
+            { id: 1123, name: "عيسى الحسن موسى الرميله", grade: "الرابع الأساسي", section: "A", pwd: "a1123" },
+            { id: 1127, name: "فاطمه حسين المحمد", grade: "الرابع الأساسي", section: "A", pwd: "f1127" },
+            { id: 1098, name: "فاطمه يوسف جاسم", grade: "الرابع الأساسي", section: "A", pwd: "f1098" },
+            { id: 1086, name: "فريحه زعيان المحمد", grade: "الرابع الأساسي", section: "A", pwd: "f1086" },
+            { id: 1096, name: "لامار احمد الرحال", grade: "الرابع الأساسي", section: "A", pwd: "l1096" },
+            { id: 1285, name: "محمد خليل طوش", grade: "الرابع الأساسي", section: "A", pwd: "m1285" },
+            { id: 1081, name: "محمد عريف العيسى العريف", grade: "الرابع الأساسي", section: "A", pwd: "m1081" },
+            { id: 1286, name: "محمد ياسر المرعي", grade: "الرابع الأساسي", section: "A", pwd: "m1286" },
+            { id: 1130, name: "مريم جمعه السماعيل", grade: "الرابع الأساسي", section: "A", pwd: "m1130" },
+            { id: 1102, name: "نور صالح الموسى", grade: "الرابع الأساسي", section: "A", pwd: "n1102" },
+            { id: 1113, name: "هنادي بركات السليمان", grade: "الرابع الأساسي", section: "A", pwd: "h1113" },
+            { id: 1118, name: "يحي حسين الحتاوش", grade: "الرابع الأساسي", section: "A", pwd: "y1118" },
+            { id: 1114, name: "يزن طارق الاحمد", grade: "الرابع الأساسي", section: "A", pwd: "y1114" },
+            { id: 1103, name: "يوسف ايمن الهواري", grade: "الثالث الأساسي", section: "A", pwd: "y1103" },            { id: 1115, name: "يوسف عمر الجاسم", grade: "الرابع الأساسي", section: "A", pwd: "y1115" },
+            { id: 1132, name: "اسراء مصطفى الباشان", grade: "الخامس الأساسي", section: "A", pwd: "a1132" },
+            { id: 1335, name: "حسين طارق الاحمد", grade: "الخامس الأساسي", section: "A", pwd: "h1335" },
+            { id: 1331, name: "ردينة بركات السليمان", grade: "الخامس الأساسي", section: "A", pwd: "r1331" },
+            { id: 1342, name: "روان حسين المحمد", grade: "الخامس الأساسي", section: "A", pwd: "r1342" },
+            { id: 1332, name: "زهراء احمد عليوي", grade: "الخامس الأساسي", section: "A", pwd: "z1332" },
+            { id: 1328, name: "زينب حسين المنصور", grade: "الخامس الأساسي", section: "A", pwd: "z1328" },
+            { id: 1330, name: "ساره عريف العيسى العريف", grade: "الخامس الأساسي", section: "A", pwd: "s1330" },
+            { id: 1329, name: "سكينة عبدالله باجوق", grade: "الخامس الأساسي", section: "A", pwd: "s1329" },
+            { id: 1161, name: "شيراز جمعه الحتاوش", grade: "الخامس الأساسي", section: "A", pwd: "sh1161" },
+            { id: 1147, name: "شيماء محمود الحتاوش", grade: "الخامس الأساسي", section: "A", pwd: "sh1147" },
+            { id: 1327, name: "عبدالكريم اسعد المنصور", grade: "الخامس الأساسي", section: "A", pwd: "a1327" },
+            { id: 1336, name: "عمر طارق الاحمد", grade: "الخامس الأساسي", section: "A", pwd: "a1336" },
+            { id: 1334, name: "مالك يوسف الشهاب", grade: "الخامس الأساسي", section: "A", pwd: "m1334" },
+            { id: 1333, name: "مايا محمد الحريري", grade: "الخامس الأساسي", section: "A", pwd: "m1333" },
+            { id: 1153, name: "ميس فهد الهلال", grade: "الخامس الأساسي", section: "A", pwd: "m1153" },
+            { id: 1281, name: "نور احمد العباس", grade: "الخامس الأساسي", section: "A", pwd: "n1281" },
+            { id: 1350, name: "اسعد احمد العمر", grade: "السادس الأساسي", section: "A", pwd: "a1350" },
+            { id: 1178, name: "خالد حسين المحمد", grade: "السادس الأساسي", section: "A", pwd: "kh1178" },
+            { id: 1143, name: "روان جهاد الاحمد", grade: "السادس الأساسي", section: "A", pwd: "r1143" },
+            { id: 1144, name: "روجده عنتر جوجان", grade: "السادس الأساسي", section: "A", pwd: "r1144" },
+            { id: 1145, name: "سلسبيل عريف العيسى العريف", grade: "السادس الأساسي", section: "A", pwd: "s1145" },
+            { id: 1146, name: "سوزان احمد العمر", grade: "السادس الأساسي", section: "A", pwd: "s1146" },
+            { id: 1304, name: "صفا علي الصغير", grade: "السادس الأساسي", section: "A", pwd: "s1304" },
+            { id: 1179, name: "عبد القادر عبد الحميد العوض", grade: "السادس الأساسي", section: "A", pwd: "a1179" },
+            { id: 1165, name: "علي آذاد حيدر", grade: "السادس الأساسي", section: "A", pwd: "a1165" },
+            { id: 1149, name: "فضل دحام الفرج", grade: "السادس الأساسي", section: "A", pwd: "f1149" },
+            { id: 1162, name: "لمى عبد المنعم الصفو المسلاتي", grade: "السادس الأساسي", section: "A", pwd: "l1162" },
+            { id: 1150, name: "ليلى حمزه ساير", grade: "السادس الأساسي", section: "A", pwd: "l1150" },
+            { id: 1337, name: "محمود حسن احمد", grade: "السادس الأساسي", section: "A", pwd: "m1337" },
+            { id: 1180, name: "مريم حسن الحتاوش", grade: "السادس الأساسي", section: "A", pwd: "m1180" },
+            { id: 1152, name: "ملك حسن احمد", grade: "السادس الأساسي", section: "A", pwd: "m1152" },
+            { id: 1289, name: "هنادي حسن شعبوق", grade: "السادس الأساسي", section: "A", pwd: "h1289" },
+            { id: 1182, name: "ورود شمس الدين العبد الله", grade: "السادس الأساسي", section: "A", pwd: "w1182" },
+            { id: 1154, name: "يامن فادي المطير", grade: "السادس الأساسي", section: "A", pwd: "y1154" },
+            { id: 1268, name: "ريمه ايمن الهواري", grade: "السابع الأساسي", section: "A", pwd: "r1268" },
+            { id: 1288, name: "ميرا محمد حاج طالب", grade: "السابع الأساسي", section: "A", pwd: "m1288" },
+            { id: 1301, name: "احمد خضر الحسن", grade: "الروضة الثالثة", section: "A", pwd: "a1301" },
+            { id: 1364, name: "اسراء يوسف الشلاش", grade: "الروضة الثالثة", section: "A", pwd: "a1364" },
+            { id: 1306, name: "اسيل محمد العيسى", grade: "الروضة الثالثة", section: "A", pwd: "a1306" },
+            { id: 1356, name: "اكرم خالد الحريري", grade: "الروضة الثالثة", section: "A", pwd: "a1356" },
+            { id: 1366, name: "الاء موسى الرميله", grade: "الروضة الثالثة", section: "A", pwd: "a1366" },
+            { id: 1294, name: "امل احمد الهلال", grade: "الروضة الثالثة", section: "A", pwd: "a1294" },
+            { id: 1258, name: "امون عبدالله باجوق", grade: "الروضة الثالثة", section: "A", pwd: "a1258" },
+            { id: 1226, name: "امينة فادي الاحمد", grade: "الروضة الثالثة", section: "A", pwd: "a1226" },
+            { id: 1298, name: "ايناس حسين الحتاوش", grade: "الروضة الثالثة", section: "A", pwd: "a1298" },
+            { id: 1296, name: "جومانا حسن الحتاوش", grade: "الروضة الثالثة", section: "A", pwd: "j1296" },
+            { id: 1227, name: "حسن هيثم العبد", grade: "الروضة الثالثة", section: "A", pwd: "h1227" },
+            { id: 1361, name: "خولة فادي الشلاش", grade: "الروضة الثالثة", section: "A", pwd: "kh1361" },
+            { id: 1293, name: "دولفان لشتري جوجان", grade: "الروضة الثالثة", section: "A", pwd: "d1293" },
+            { id: 1358, name: "رغده قتيبه سلامه", grade: "الروضة الثالثة", section: "A", pwd: "r1358" },
+            { id: 1338, name: "ريتاج عدنان بلحس", grade: "الروضة الثالثة", section: "A", pwd: "r1338" },
+            { id: 1365, name: "زين العابدين احمد الاحمد", grade: "الروضة الثالثة", section: "A", pwd: "z1365" },
+            { id: 1297, name: "زينب عيسى العلي", grade: "الروضة الثالثة", section: "A", pwd: "z1297" },
+            { id: 919, name: "عامر محمد الحريري", grade: "الروضة الثالثة", section: "B", pwd: "a919" },
+            { id: 1341, name: "عبدالرحمن محمد الحماده", grade: "الروضة الثالثة", section: "A", pwd: "a1341" },
+            { id: 1295, name: "مادلين ماجد الجاسم", grade: "الروضة الثالثة", section: "B", pwd: "m1295" },
+            { id: 1299, name: "ماهر بركات السليمان", grade: "الروضة الثالثة", section: "B", pwd: "m1299" },
+            { id: 935, name: "محمد شمس الدين العبدالله", grade: "الروضة الثالثة", section: "B", pwd: "m935" },
+            { id: 1259, name: "ملاك عبدالله باجوق", grade: "الروضة الثالثة", section: "A", pwd: "m1259" },
+            { id: 1219, name: "ملك حسين حتاوش", grade: "الروضة الثالثة", section: "A", pwd: "m1219" },
+            { id: 1262, name: "مهى نصرالدين العريف", grade: "الروضة الثالثة", section: "A", pwd: "m1262" }
+        ];
+
+        let currentUser = null;
+
+        window.onload = function() {
+            const studentGradeSelect = document.getElementById('student-login-grade');
+            const parentGradeSelect = document.getElementById('parent-login-grade');
+            const gradesOptions = allSchoolGrades.map(g => `<option value="${g}">${g}</option>`).join('');
+            
+            if (studentGradeSelect) studentGradeSelect.innerHTML = gradesOptions;
+            if (parentGradeSelect) parentGradeSelect.innerHTML = gradesOptions;
+            
+            updateGradesPermissionButtonUI();
+            updateAssignedDayName();
+            updateDueDateDayName();
+        };
+
+        function getFormattedDayAndDate(year, monthIndex, day) {
+            const date = new Date(year, monthIndex, day);
+            const daysMap = [
+                "الأحد", "الإثنين", "الثلاثاء", 
+                "الأربعاء", "الخميس", "الجمعة", "السبت"
+            ];
+            const dayName = daysMap[date.getDay()];
+            const dd = String(day).padStart(2, '0');
+            const mm = String(monthIndex + 1).padStart(2, '0');
+            return `${dayName} ${dd}-${mm}-${year}`;
+        }
+
+        function updateAssignedDayName() {
+            const dayInput = document.getElementById('new-hw-day');
+            const monthSelect = document.getElementById('new-hw-month');
+            
+            if (!dayInput.value) {
+                const now = new Date();
+                dayInput.value = now.getDate();
+                const currentMonthIdx = now.getMonth();
+                const matchedMonth = monthsList.find(m => m.monthIndex === currentMonthIdx);
+                if (matchedMonth && monthSelect) {
+                    monthSelect.value = matchedMonth.name;
+                }
+            }
+
+            const mObj = monthsList.find(m => m.name === monthSelect.value) || monthsList[1];
+            const dayNum = parseInt(dayInput.value) || 1;
+            const displayEl = document.getElementById('assigned-day-name-display');
+            if (displayEl) {
+                displayEl.innerText = getFormattedDayAndDate(mObj.year, mObj.monthIndex, dayNum);
+            }
+        }
+
+        function updateDueDateDayName() {
+            const dayInput = document.getElementById('new-hw-due-day');
+            const monthSelect = document.getElementById('new-hw-due-month');
+            
+            if (!dayInput.value) {
+                const now = new Date();
+                dayInput.value = now.getDate();
+                const currentMonthIdx = now.getMonth();
+                const matchedMonth = monthsList.find(m => m.monthIndex === currentMonthIdx);
+                if (matchedMonth && monthSelect) {
+                    monthSelect.value = matchedMonth.name;
+                }
+            }
+
+            const mObj = monthsList.find(m => m.name === monthSelect.value) || monthsList[1];
+            const dayNum = parseInt(dayInput.value) || 1;
+            const displayEl = document.getElementById('due-day-name-display');
+            if (displayEl) {
+                displayEl.innerText = getFormattedDayAndDate(mObj.year, mObj.monthIndex, dayNum);
+            }
+        }
+
+        function switchLoginTab(type) {
+            const teacherForm = document.getElementById('teacher-login-form');
+            const studentForm = document.getElementById('student-login-form');
+            const parentForm = document.getElementById('parent-login-form');
+            const tabsContainer = document.getElementById('login-tabs-container');
+            
+            const btnStudent = document.getElementById('tab-btn-student');
+            const btnParent = document.getElementById('tab-btn-parent');
+
+            teacherForm.classList.add('hidden');
+            studentForm.classList.add('hidden');
+            parentForm.classList.add('hidden');
+            if (tabsContainer) tabsContainer.classList.remove('hidden');
+
+            if (btnStudent) btnStudent.className = "py-2 rounded-md text-slate-600 transition";
+            if (btnParent) btnParent.className = "py-2 rounded-md text-slate-600 transition";
+
+            if (type === 'teacher') {
+                teacherForm.classList.remove('hidden');
+                if (tabsContainer) tabsContainer.classList.add('hidden');
+            } else if (type === 'student') {
+                studentForm.classList.remove('hidden');
+                if (btnStudent) btnStudent.className = "py-2 rounded-md bg-white text-purple-900 shadow-sm transition";
+            } else if (type === 'parent') {
+                parentForm.classList.remove('hidden');
+                if (btnParent) btnParent.className = "py-2 rounded-md bg-white text-purple-900 shadow-sm transition";
+            }
+        }
+
+        function showTeacherLoginPortal() {
+            switchLoginTab('teacher');
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const u = document.getElementById('login-user').value.trim();
+            const p = document.getElementById('login-pass').value.trim();
+            const err = document.getElementById('login-error');
+
+            if (u === 'admin' && p === 'admin_ali@#$*111970') {
+                currentUser = { name: "المدير العام", subject: "إشراف عام والتعميمات", role: 'admin', grades: allSchoolGrades };
+                showDashboard();
+                return;
+            }
+
+            const teacher = teachersData.find(t => t.username === u && t.password === p);
+            if (teacher) {
+                currentUser = { name: teacher.name, subject: teacher.subject, grades: teacher.grades, role: 'teacher', username: teacher.username };
+                showDashboard();
+                return;
+            }
+
+            err.classList.add('hidden');
+            err.innerText = "خطأ في البيانات المدخلة! يرجى التثبت والمحاولة مجدداً.";
+            err.classList.remove('hidden');
+        }
+
+        function handleStudentLogin(e) {
+            e.preventDefault();
+            processPortalLogin('student-login-grade', 'student-login-id', 'student');
+        }
+
+        function handleParentLogin(e) {
+            e.preventDefault();
+            processPortalLogin('parent-login-grade', 'parent-login-id', 'parent');
+        }
+
+        function processPortalLogin(gradeSelectId, idInputId, roleType) {
+            const gradeSelection = document.getElementById(gradeSelectId).value;
+            const inputVal = document.getElementById(idInputId).value.trim().toLowerCase();
+            const err = document.getElementById('login-error');
+
+            let targetGradeName = gradeSelection.replace(/[AB]/g, "").trim();
+            let targetSection = gradeSelection.includes(" B") ? "B" : "A";
+
+            const student = schoolStudentsDatabase.find(s => {
+                let stGradeBase = s.grade.trim();
+                let matchGrade = (stGradeBase === targetGradeName || targetGradeName.includes(stGradeBase));
+                if (!matchGrade) return false;
+                if (s.section && s.section !== targetSection) return false;
+                
+                const matchPwd = s.pwd.toLowerCase() === inputVal;
+                const matchId = String(s.id) === inputVal;
+                return matchPwd || matchId;
+            });
+
+            if (student) {
+                const displayName = roleType === 'parent' ? `ولي أمر الطالب: ${student.name}` : student.name;
+                currentUser = { name: displayName, subject: `${roleType === 'parent' ? 'ولي أمر' : 'تلميذ'} (${student.grade} ${student.section})`, role: roleType, studentData: student };
+                showDashboard();
+            } else {
+                err.innerText = "كلمة المرور أو رقم الطالب غير صحيح! يرجى التأكد من البطاقة.";
+                err.classList.remove('hidden');
+            }
+        }
+
+        async function showDashboard() {
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('main-sidebar').classList.remove('hidden');
+            document.getElementById('main-content-area').classList.remove('hidden');
+
+            document.getElementById('sidebar-username').innerText = currentUser.name;
+            document.getElementById('sidebar-subject').innerText = currentUser.subject;
+            document.getElementById('user-badge').innerText = currentUser.subject;
+
+            const addHwLink = document.getElementById('add-hw-sidebar-link');
+            const quickAddBtn = document.getElementById('quick-add-hw-btn');
+            const studentGradesBtn = document.getElementById('student-quick-grades-btn');
+            
+            if (addHwLink) addHwLink.classList.remove('hidden');
+            if (quickAddBtn) quickAddBtn.classList.remove('hidden');
+            if (studentGradesBtn) studentGradesBtn.classList.add('hidden');
+
+            const adminSelectorBox = document.getElementById('admin-student-selector-box');
+
+            if (currentUser.role === 'admin' || currentUser.role === 'teacher') {
+                if (currentUser.role === 'admin') {
+                    document.getElementById('admin-all-grades-link').classList.remove('hidden');
+                    document.getElementById('admin-broadcast-menu').classList.remove('hidden');
+                    document.getElementById('admin-monitor-menu').classList.remove('hidden');
+                    document.getElementById('admin-cal-hint').classList.remove('hidden');
+                    document.getElementById('filter-subject-display').value = "إشراف عام (المدير)";
+                } else {
+                    document.getElementById('admin-all-grades-link').classList.add('hidden');
+                    document.getElementById('admin-broadcast-menu').classList.add('hidden');
+                    document.getElementById('admin-monitor-menu').classList.remove('hidden');
+                    document.getElementById('admin-cal-hint').classList.add('hidden');
+                    document.getElementById('filter-subject-display').value = currentUser.subject;
+                }
+                document.getElementById('teacher-menu-section').classList.remove('hidden');
+
+                if (adminSelectorBox) adminSelectorBox.classList.remove('hidden');
+                populateAdminStudentDropdown();
+            } else {
+                if (adminSelectorBox) adminSelectorBox.classList.add('hidden');
+                document.getElementById('teacher-menu-section').classList.remove('hidden');
+                document.getElementById('admin-all-grades-link').classList.add('hidden');
+                document.getElementById('admin-broadcast-menu').classList.add('hidden');
+                document.getElementById('admin-monitor-menu').classList.add('hidden');
+                document.getElementById('teacher-grades-link').classList.add('hidden');
+                if (addHwLink) addHwLink.classList.add('hidden');
+                if (quickAddBtn) quickAddBtn.classList.add('hidden');
+                if (studentGradesBtn) studentGradesBtn.classList.remove('hidden');
+                
+                const stGradeFull = `${currentUser.studentData.grade} ${currentUser.studentData.section}`;
+                document.getElementById('filter-subject-display').value = "جميع المواد الدراسية";
+                const selectFilter = document.getElementById('filter-grade');
+                if (selectFilter) {
+                    selectFilter.innerHTML = `<option value="${stGradeFull}">${stGradeFull}</option>`;
+                    selectFilter.disabled = true;
+                }
+                const noteEl = document.getElementById('grade-filter-note');
+                if (noteEl) noteEl.innerText = "(صف التلميذ المسجل)";
+            }
+            
+            populateTeacherGrades();
+            if (currentUser.role === 'student' || currentUser.role === 'parent') {
+                showTab('student-report-view');
+                renderStudentPortal(currentUser.studentData);
+            } else {
+                showTab('calendar-view');
+            }
+            await checkNotificationsIndicator();
+        }
+
+        function populateAdminStudentDropdown() {
+            const dropdown = document.getElementById('admin-select-target-student');
+            if (!dropdown) return;
+
+            let availableStudents = schoolStudentsDatabase;
+            if (currentUser.role === 'teacher') {
+                let teacherGrades = currentUser.grades || [];
+                availableStudents = schoolStudentsDatabase.filter(s => {
+                    let fullG = `${s.grade} ${s.section}`;
+                    return teacherGrades.includes(fullG) || teacherGrades.includes(s.grade);
+                });
+            }
+
+            dropdown.innerHTML = `<option value="">-- اضغط هنا لاختيار تلميذ لعرض بطاقته وأجندته --</option>` + 
+                availableStudents.map(st => `<option value="${st.id}">[رقم: ${st.id}] - ${st.name} (${st.grade} ${st.section})</option>`).join('');
+        }
+
+        function onAdminSelectedStudentChange() {
+            const studentId = document.getElementById('admin-select-target-student').value;
+            if (!studentId) return;
+            const student = schoolStudentsDatabase.find(s => String(s.id) === String(studentId));
+            if (student) {
+                renderStudentPortal(student);
+            }
+        }
+
+        function toggleSubMenu() {
+            document.getElementById('submenu-items').classList.toggle('hidden');
+            document.getElementById('submenu-icon').classList.toggle('rotate-180');
+        }
+
+        function toggleGradesSubMenu() {
+            document.getElementById('grades-submenu-items').classList.toggle('hidden');
+            document.getElementById('grades-submenu-icon').classList.toggle('rotate-180');
+        }
+
+        function populateTeacherGrades() {
+            if (!currentUser || currentUser.role === 'student' || currentUser.role === 'parent') return;
+            const selectFilter = document.getElementById('filter-grade');
+            const gradesSelect = document.getElementById('grades-grade-select');
+            const gradesSubjectSelect = document.getElementById('grades-subject-select');
+            const adminViewGrade = document.getElementById('admin-view-grade');
+            const newHwGrade = document.getElementById('new-hw-grade');
+            const newHwSubject = document.getElementById('new-hw-subject');
+            
+            const grades = currentUser.role === 'admin' ? allSchoolGrades : currentUser.grades;
+            const optionsHtml = grades.map(g => `<option value="${g}">${g}</option>`).join('');
+            
+            if (selectFilter) {
+                selectFilter.disabled = false;
+                selectFilter.innerHTML = optionsHtml;
+            }
+            if (gradesSelect) gradesSelect.innerHTML = optionsHtml;
+            
+            // إضافة خيار "جميع الصفوف والشعب" كخيار أول في لوحة المدير لتصدير الكل
+            if (adminViewGrade) {
+                if (currentUser.role === 'admin') {
+                    adminViewGrade.innerHTML = `<option value="all_grades">📊 جميع الصفوف والشعب (تصدير شامل)</option>` + optionsHtml;
+                } else {
+                    adminViewGrade.innerHTML = optionsHtml;
+                }
+            }
+            
+            if (newHwGrade) {
+                newHwGrade.innerHTML = optionsHtml;
+                populateStudentsCheckboxesForModal();
+            }
+
+            if (gradesSubjectSelect) {
+                if (currentUser.role === 'admin') {
+                    gradesSubjectSelect.innerHTML = allSubjectsList.map(s => `<option value="${s}">${s}</option>`).join('');
+                } else {
+                    let teacherSub = currentUser.subject;
+                    gradesSubjectSelect.innerHTML = `<option value="${teacherSub}">${teacherSub}</option>`;
+                    gradesSubjectSelect.disabled = true; 
+                }
+            }
+
+            if (newHwSubject) {
+                if (currentUser.role === 'admin') {
+                    newHwSubject.innerHTML = allSubjectsList.map(s => `<option value="${s}">${s}</option>`).join('');
+                } else {
+                    newHwSubject.innerHTML = `<option value="${currentUser.subject}">${currentUser.subject}</option>`;
+                }
+            }
+            
+            if (currentUser.role !== 'admin') {
+                renderStudentsTable();
+                renderCalendarGrid();
+            } else {
+                renderAdminMatrixTable();
+                renderAdminTable();
+            }
+        }
+
+        function populateStudentsCheckboxesForModal() {
+            const gradeSelectVal = document.getElementById('new-hw-grade').value;
+            const container = document.getElementById('modal-students-checkboxes-container');
+            if (!container || !gradeSelectVal) return;
+
+            let targetGradeName = gradeSelectVal.replace(/[AB]/g, "").trim();
+            let targetSection = gradeSelectVal.includes(" B") ? "B" : "A";
+
+            const studentsList = schoolStudentsDatabase.filter(s => {
+                let stGradeBase = s.grade.trim();
+                let matchGrade = (stGradeBase === targetGradeName || targetGradeName.includes(stGradeBase));
+                if (!matchGrade) return false;
+                if (s.section && s.section !== targetSection) return false;
+                return true;
+            });
+
+            if (studentsList.length === 0) {
+                container.innerHTML = `<div class="p-2 text-slate-400 col-span-4 text-center">لا توجد أسماء طلاب مسجلة لهذه الشعبة.</div>`;
+                return;
+            }
+
+            container.innerHTML = studentsList.map(st => `
+                <label class="flex items-center gap-1.5 p-1 hover:bg-slate-50 rounded cursor-pointer">
+                    <input type="checkbox" name="modal-student-chk" value="${st.id}" checked class="w-4 h-4 text-purple-900 rounded border-slate-300">
+                    <span class="font-semibold text-slate-800 truncate" title="${st.name}">${st.name}</span>
+                </label>
+            `).join('');
+        }
+
+        function selectAllModalStudents(status) {
+            const checkboxes = document.querySelectorAll('input[name="modal-student-chk"]');
+            checkboxes.forEach(chk => chk.checked = status);
+        }
+
+        function openAddHomeworkForm(preDay = null, preMonth = null, editHwObj = null) {
+            document.getElementById('add-hw-modal').classList.remove('hidden');
+            const titleEl = document.getElementById('hw-modal-main-title');
+            const editingIdEl = document.getElementById('editing-hw-id');
+
+            const now = new Date();
+            const currentDayNum = now.getDate();
+            const currentMonthIdx = now.getMonth(); 
+            const currentMonthName = monthsList.find(m => m.monthIndex === currentMonthIdx)?.name || "تشرين الثاني";
+
+            if (editHwObj) {
+                titleEl.innerHTML = `<i class="fa-solid fa-pen-to-square text-amber-500"></i> تعديل نشاط أو سعي منزلي`;
+                editingIdEl.value = editHwObj.id;
+                document.getElementById('new-hw-grade').value = editHwObj.grade || allSchoolGrades[0];
+                document.getElementById('new-hw-subject').value = editHwObj.subject || currentUser.subject;
+                document.getElementById('new-hw-type').value = editHwObj.type || '';
+                document.getElementById('new-hw-desc').value = editHwObj.desc || '';
+                
+                document.getElementById('new-hw-day').value = editHwObj.day || currentDayNum;
+                document.getElementById('new-hw-month').value = editHwObj.month || currentMonthName;
+
+                if (editHwObj.dueDayNum) document.getElementById('new-hw-due-day').value = editHwObj.dueDayNum;
+                if (editHwObj.dueMonthName) document.getElementById('new-hw-due-month').value = editHwObj.dueMonthName;
+
+                if (editHwObj.pdfUrl && !editHwObj.pdfUrl.startsWith('data:')) {
+                    document.getElementById('new-hw-pdf-link').value = editHwObj.pdfUrl;
+                }
+                populateStudentsCheckboxesForModal();
+                if (editHwObj.targetStudentIds && Array.isArray(editHwObj.targetStudentIds)) {
+                    document.querySelectorAll('input[name="modal-student-chk"]').forEach(chk => {
+                        chk.checked = editHwObj.targetStudentIds.includes(parseInt(chk.value));
+                    });
+                }
+            } else {
+                titleEl.innerHTML = `<i class="fa-solid fa-plus-circle text-amber-500"></i> إضافة نشاط أو سعي أو اختبار جديد`;
+                editingIdEl.value = "";
+                document.getElementById('new-hw-type').value = "";
+                document.getElementById('new-hw-desc').value = "";
+                
+                let targetDay = preDay !== null ? preDay : currentDayNum;
+                let targetMonth = preMonth !== null ? preMonth : currentMonthName;
+
+                document.getElementById('new-hw-day').value = targetDay;
+                document.getElementById('new-hw-month').value = targetMonth;
+                document.getElementById('new-hw-due-day').value = targetDay;
+                document.getElementById('new-hw-due-month').value = targetMonth;
+
+                populateStudentsCheckboxesForModal();
+            }
+            updateAssignedDayName();
+            updateDueDateDayName();
+        }
+
+        function closeAddHomeworkForm() {
+            document.getElementById('add-hw-modal').classList.add('hidden');
+        }
+
+        async function editHomework(hwId) {
+            const allHomeworks = await fetchCloudHomeworks();
+            const hw = allHomeworks.find(h => String(h.id) === String(hwId));
+            if (!hw) {
+                alert('النشاط غير موجود.');
+                return;
+            }
+            if (currentUser.role !== 'admin' && hw.teacher !== currentUser.name) {
+                alert('عذراً، يمكنك تعديل الأنشطة التي كتبتها أنت فقط!');
+                return;
+            }
+            openAddHomeworkForm(null, null, hw);
+        }
+
+        function downloadOrOpenPdf(pdfSource, fileName = "School_Document.pdf") {
+            if (!pdfSource) return;
+            if (pdfSource.startsWith('http://') || pdfSource.startsWith('https://')) {
+                window.open(pdfSource, '_blank');
+                return;
+            }
+            try {
+                const parts = pdfSource.split(',');
+                const byteString = atob(parts[1]);
+                const mimeString = parts[0].split(':')[1].split(';')[0];
+                const ab = new ArrayBuffer(byteString.length);
+                const ia = new Uint8Array(ab);
+                for (let i = 0; i < byteString.length; i++) {
+                    ia[i] = byteString.charCodeAt(i);
+                }
+                const blob = new Blob([ab], { type: mimeString || 'application/pdf' });
+                const blobUrl = URL.createObjectURL(blob);
+                
+                const a = document.createElement('a');
+                a.href = blobUrl;
+                a.download = fileName;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                window.open(blobUrl, '_blank');
+            } catch (e) {
+                alert('تعذر فتح الملف. يرجى التأكد من سلامته.');
+            }
+        }
+
+        function getCurrentFormattedDateTime() {
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('ar-LB');
+            const timeStr = now.toLocaleTimeString('ar-LB', { hour: '2-digit', minute: '2-digit' });
+            return `${dateStr} - ${timeStr}`;
+        }
+
+        async function submitNewHomework(e) {
+            e.preventDefault();
+            const editingId = document.getElementById('editing-hw-id').value;
+            const grade = document.getElementById('new-hw-grade').value;
+            const subject = document.getElementById('new-hw-subject').value;
+            const day = document.getElementById('new-hw-day').value;
+            const month = document.getElementById('new-hw-month').value;
+            const assignedFormatted = document.getElementById('assigned-day-name-display').innerText;
+
+            const dueDay = document.getElementById('new-hw-due-day').value;
+            const dueMonth = document.getElementById('new-hw-due-month').value;
+            const dueFormatted = document.getElementById('due-day-name-display').innerText;
+
+            const type = document.getElementById('new-hw-type').value;
+            const desc = document.getElementById('new-hw-desc').value.trim();
+            
+            if (!type) {
+                alert('يرجى اختيار نوع النشاط أو العنوان.');
+                return;
+            }
+
+            const selectedStudentIds = Array.from(document.querySelectorAll('input[name="modal-student-chk"]:checked')).map(chk => parseInt(chk.value));
+
+            const pdfInput = document.getElementById('new-hw-pdf');
+            const pdfLinkInput = document.getElementById('new-hw-pdf-link');
+            const externalLink = pdfLinkInput ? pdfLinkInput.value.trim() : "";
+
+            let allHomeworks = await fetchCloudHomeworks();
+
+            if (editingId) {
+                let existingIndex = allHomeworks.findIndex(h => String(h.id) === String(editingId));
+                if (existingIndex !== -1) {
+                    let existingPdf = allHomeworks[existingIndex].pdfUrl || "";
+                    let existingViews = allHomeworks[existingIndex].viewedBy || [];
+                    allHomeworks[existingIndex] = {
+                        ...allHomeworks[existingIndex],
+                        teacher: currentUser.name,
+                        subject: subject,
+                        grade: grade,
+                        type: type,
+                        desc: desc,
+                        pdfUrl: externalLink || existingPdf,
+                        day: parseInt(day),
+                        month: month,
+                        assignedDayName: assignedFormatted,
+                        dueDate: dueFormatted,
+                        dueDayNum: parseInt(dueDay),
+                        dueMonthName: dueMonth,
+                        targetStudentIds: selectedStudentIds,
+                        viewedBy: existingViews,
+                        timestamp: getCurrentFormattedDateTime() + " (معدل)"
+                    };
+
+                    if (pdfInput && pdfInput.files[0]) {
+                        const file = pdfInput.files[0];
+                        if (file.size <= 75 * 1024) {
+                            const reader = new FileReader();
+                            reader.onload = async function(event) {
+                                allHomeworks[existingIndex].pdfUrl = event.target.result;
+                                await updateCloudHomeworks(allHomeworks);
+                                finalizeHomeworkSave(true);
+                            };
+                            reader.readAsDataURL(file);
+                            return;
+                        }
+                    }
+
+                    const cloudSuccess = await updateCloudHomeworks(allHomeworks);
+                    finalizeHomeworkSave(cloudSuccess);
+                    return;
+                }
+            }
+
+            const homeworkPayload = {
+                id: Date.now() + Math.random(),
+                teacher: currentUser.name,
+                subject: subject,
+                grade: grade,
+                type: type,
+                desc: desc,
+                pdfUrl: externalLink || "",
+                day: parseInt(day),
+                month: month,
+                assignedDayName: assignedFormatted,
+                dueDate: dueFormatted,
+                dueDayNum: parseInt(dueDay),
+                dueMonthName: dueMonth,
+                targetAudience: 'class_homework',
+                targetStudentIds: selectedStudentIds,
+                viewedBy: [],
+                timestamp: getCurrentFormattedDateTime()
+            };
+
+            if (externalLink) {
+                allHomeworks.push(homeworkPayload);
+                const ok = await updateCloudHomeworks(allHomeworks);
+                finalizeHomeworkSave(ok, true);
+                return;
+            }
+
+            if (pdfInput && pdfInput.files[0]) {
+                const file = pdfInput.files[0];
+                if (file.size > 75 * 1024) {
+                    alert('تنبيه: حجم ملف الـ PDF كبير جداً (> 75KB).');
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = async function(event) {
+                    homeworkPayload.pdfUrl = event.target.result;
+                    allHomeworks.push(homeworkPayload);
+                    const ok = await updateCloudHomeworks(allHomeworks);
+                    finalizeHomeworkSave(ok, true);
+                };
+                reader.readAsDataURL(file);
+            } else {
+                allHomeworks.push(homeworkPayload);
+                const ok = await updateCloudHomeworks(allHomeworks);
+                finalizeHomeworkSave(ok, true);
+            }
+        }
+
+        async function finalizeHomeworkSave(success, isNew = false) {
+            if (!success) {
+                alert('تنبيه: تم الحفظ محلياً ولكن حدث خطأ في مزامنة السحابة.');
+            } else {
+                alert(isNew ? 'تم نشر النشاط أو السعي وتحديد تاريخ الاستحقاق على الأجندة بنجاح!' : 'تم تحديث وتعديل النشاط بنجاح!');
+            }
+            closeAddHomeworkForm();
+            document.getElementById('editing-hw-id').value = '';
+            document.getElementById('new-hw-type').value = '';
+            document.getElementById('new-hw-desc').value = '';
+            document.getElementById('new-hw-pdf').value = '';
+            if (document.getElementById('new-hw-pdf-link')) document.getElementById('new-hw-pdf-link').value = '';
+            renderCalendarGrid();
+            renderAdminTable();
+            await checkNotificationsIndicator();
+        }
+
+        function changeMonth(direction) {
+            currentMonthIndex += direction;
+            if (currentMonthIndex < 0) currentMonthIndex = monthsList.length - 1;
+            if (currentMonthIndex >= monthsList.length) currentMonthIndex = 0;
+            renderCalendarGrid();
+        }
+
+        function changeStudentMonth(direction) {
+            studentMonthIndex += direction;
+            if (studentMonthIndex < 0) studentMonthIndex = monthsList.length - 1;
+            if (studentMonthIndex >= monthsList.length) studentMonthIndex = 0;
+            if (currentUser && currentUser.studentData) {
+                renderStudentPortal(currentUser.studentData);
+            }
+        }
+
+        function sanitizeHomeworksList(rawList) {
+            if (!rawList) return [];
+            let list = Array.isArray(rawList) ? rawList : Object.values(rawList);
+            return list.filter(item => 
+                item && 
+                typeof item === 'object' && 
+                !item._system_init &&
+                (item.teacher || item.type || item.desc)
+            ).map(item => ({
+                id: item.id || (Date.now() + Math.random()),
+                teacher: item.teacher || "إدارة المدرسة",
+                subject: item.subject || "تعميم مدرسي",
+                grade: item.grade || "جميع الصفوف والشعب",
+                type: item.type || "تعميم / إشعار",
+                desc: item.desc || "",
+                pdfUrl: item.pdfUrl || "",
+                day: item.day || 1,
+                month: item.month || "تشرين الثاني",
+                assignedDayName: item.assignedDayName || "الإثنين 20-11-2026",
+                dueDate: item.dueDate || "غير محدد",
+                dueDayNum: item.dueDayNum || item.day || 1,
+                dueMonthName: item.dueMonthName || item.month || "تشرين الثاني",
+                targetAudience: item.targetAudience || "both",
+                targetStudentIds: item.targetStudentIds || null,
+                viewedBy: item.viewedBy || [],
+                viewedByBroadcast: item.viewedByBroadcast || [],
+                timestamp: item.timestamp || "غير محدد"
+            }));
+        }
+
+        async function fetchCloudHomeworks() {
+            try {
+                const snapshot = await dbRef.once('value');
+                const data = snapshot.val();
+                if (!data) return [];
+                const cleanList = sanitizeHomeworksList(data);
+                localStorage.setItem('school_homeworks', JSON.stringify(cleanList));
+                return cleanList;
+            } catch (error) {
+                const localRaw = JSON.parse(localStorage.getItem('school_homeworks') || '[]');
+                return sanitizeHomeworksList(localRaw);
+            }
+        }
+
+        async function updateCloudHomeworks(updatedList) {
+            const cleanList = sanitizeHomeworksList(updatedList);
+            const payload = cleanList.length > 0 ? cleanList : [{ _system_init: true }];
+            localStorage.setItem('school_homeworks', JSON.stringify(cleanList));
+            try {
+                await dbRef.set(payload);
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        // --- دوال جلب وحفظ العلامات وإذن الإدارة عبر سحابة Firebase ---
+        async function fetchCloudGrades() {
+            try {
+                const snapshot = await gradesDbRef.once('value');
+                const data = snapshot.val();
+                if (!data) return [];
+                let list = Array.isArray(data) ? data : Object.values(data);
+                return list.filter(item => item && typeof item === 'object');
+            } catch (error) {
+                return JSON.parse(localStorage.getItem('all_school_saved_grades') || '[]');
+            }
+        }
+
+        async function updateCloudGrades(updatedList) {
+            localStorage.setItem('all_school_saved_grades', JSON.stringify(updatedList));
+            try {
+                await gradesDbRef.set(updatedList.length > 0 ? updatedList : { _init: true });
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        async function getCloudGradesPermission() {
+            try {
+                const snapshot = await gradesPermissionDbRef.once('value');
+                const val = snapshot.val();
+                if (val !== null) {
+                    return val === true;
+                }
+            } catch (e) {}
+            return JSON.parse(localStorage.getItem('admin_grades_permission') || 'false');
+        }
+
+        async function setCloudGradesPermission(newState) {
+            localStorage.setItem('admin_grades_permission', JSON.stringify(newState));
+            try {
+                await gradesPermissionDbRef.set(newState);
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+        // -------------------------------------------------------------
+
+        async function cleanCorruptedCloudRecords() {
+            if (!confirm('هل تريد تنظيف السحابة من السجلات التالفة أو الفارغة؟')) return;
+            const cleanList = await fetchCloudHomeworks();
+            const ok = await updateCloudHomeworks(cleanList);
+            if (ok) {
+                alert('تم تنظيف السحابة بنجاح!');
+                renderAdminTable();
+                renderCalendarGrid();
+                await checkNotificationsIndicator();
+            } else {
+                alert('تعذر الاتصال بالسحابة حالياً.');
+            }
+        }
+
+        async function sendTargetedBroadcast() {
+            const target = document.getElementById('broadcast-target').value;
+            const title = document.getElementById('broadcast-title').value.trim();
+            const desc = document.getElementById('broadcast-desc').value.trim();
+            const pdfInput = document.getElementById('broadcast-pdf-file');
+            const pdfLinkInput = document.getElementById('broadcast-pdf-link');
+            const externalLink = pdfLinkInput ? pdfLinkInput.value.trim() : "";
+
+            if (!title || !desc) {
+                alert('يرجى ملء عنوان التعميم ونصه.');
+                return;
+            }
+
+            const broadcastPayload = {
+                id: Date.now() + Math.random(),
+                teacher: "المدير العام (إدارة المدرسة)",
+                subject: target === 'teachers' ? "تعميم للمعلمين فقط" : (target === 'parents' ? "تعميم لأولياء الأمور" : "تعميم شامل للجميع"),
+                grade: target === 'teachers' ? "الهيئة التعليمية فقط" : "جميع الصفوف والشعب",
+                type: `تعميم: ${title}`,
+                desc: desc,
+                pdfUrl: externalLink || "",
+                day: 1,
+                month: "تشرين الثاني",
+                assignedDayName: "الإثنين 01-11-2026",
+                dueDate: "فوري",
+                targetAudience: target,
+                targetStudentIds: null,
+                viewedBy: [],
+                viewedByBroadcast: [],
+                timestamp: getCurrentFormattedDateTime()
+            };
+
+            if (externalLink) {
+                await saveBroadcastRecord(broadcastPayload);
+                return;
+            }
+
+            if (pdfInput && pdfInput.files[0]) {
+                const file = pdfInput.files[0];
+                if (file.size > 75 * 1024) {
+                    alert('تنبيه: حجم ملف الـ PDF كبير جداً (> 75KB).');
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = async function(e) {
+                    broadcastPayload.pdfUrl = e.target.result;
+                    await saveBroadcastRecord(broadcastPayload);
+                };
+                reader.readAsDataURL(file);
+            } else {
+                await saveBroadcastRecord(broadcastPayload);
+            }
+        }
+
+        async function saveBroadcastRecord(payload) {
+            try {
+                let allHomeworks = await fetchCloudHomeworks();
+                allHomeworks.push(payload);
+                const cloudSuccess = await updateCloudHomeworks(allHomeworks);
+                if (!cloudSuccess) {
+                    alert('تنبيه: تعذر الحفظ في السحابة!');
+                } else {
+                    alert('تم إرسال التعميم بنجاح للفئة المحددة!');
+                }
+                document.getElementById('broadcast-title').value = '';
+                document.getElementById('broadcast-desc').value = '';
+                document.getElementById('broadcast-pdf-file').value = '';
+                if (document.getElementById('broadcast-pdf-link')) document.getElementById('broadcast-pdf-link').value = '';
+                await checkNotificationsIndicator();
+                showTab('admin-monitor-view');
+            } catch (error) {
+                alert('حدث خطأ أثناء الاتصال بالسحاب.');
+            }
+        }
+
+        async function deleteHomeworkByAdmin(hwId) {
+            const allHomeworks = await fetchCloudHomeworks();
+            const hw = allHomeworks.find(h => String(h.id) === String(hwId));
+            if (!hw) return;
+
+            if (currentUser.role !== 'admin' && hw.teacher !== currentUser.name) {
+                alert('عذراً، يمكنك تعديل الأنشطة التي كتبتها أنت فقط!');
+                return;
+            }
+
+            if (!confirm('هل أنت متأكد من حذف هذا العنصر نهائياً؟')) return;
+
+            try {
+                const filteredHomeworks = allHomeworks.filter(h => String(h.id) !== String(hwId));
+                await updateCloudHomeworks(filteredHomeworks);
+                alert('تم الحذف بنجاح!');
+                renderAdminTable();
+                renderCalendarGrid();
+                await checkNotificationsIndicator();
+            } catch (error) {
+                alert('حدث خطأ أثناء الحذف.');
+            }
+        }
+
+        function filterNotificationsForCurrentUser(allHomeworks) {
+            const cleanList = sanitizeHomeworksList(allHomeworks);
+            if (!currentUser || currentUser.role === 'admin') return cleanList;
+            if (currentUser.role === 'teacher') {
+                return cleanList.filter(h => 
+                    h.targetAudience === 'teachers' || 
+                    h.targetAudience === 'both' || 
+                    (h.subject && (h.subject.includes('معلمين') || h.subject.includes('عام')))
+                );
+            } else if (currentUser.role === 'student' || currentUser.role === 'parent') {
+                const stGradeFull = currentUser.studentData ? `${currentUser.studentData.grade} ${currentUser.studentData.section}` : "";
+                const stId = currentUser.studentData ? currentUser.studentData.id : null;
+                return cleanList.filter(h => {
+                    if (h.targetAudience === 'teachers') return false;
+                    if (h.targetAudience === 'class_homework') {
+                        let gradeMatch = (h.grade || "").trim() === stGradeFull;
+                        if (!gradeMatch) return false;
+                        if (h.targetStudentIds && Array.isArray(h.targetStudentIds) && h.targetStudentIds.length > 0) {
+                            return h.targetStudentIds.includes(stId);
+                        }
+                        return true;
+                    }
+                    return h.targetAudience === 'parents' || h.targetAudience === 'both' || h.grade === "جميع الصفوف والشعب" || (h.grade || "").trim() === stGradeFull;
+                });
+            }
+            return cleanList;
+        }
+
+        async function checkNotificationsIndicator() {
+            const allHomeworks = await fetchCloudHomeworks();
+            const notifText = document.getElementById('notification-text-content');
+            if (!notifText) return;
+
+            const relevantHws = filterNotificationsForCurrentUser(allHomeworks);
+            notifText.innerText = relevantHws.length > 0 ? `لديك ${relevantHws.length} إشعار أو تعميم جديد! (انقر للعرض)` : `لا توجد تعميمات جديدة`;
+        }
+
+        async function renderStudentPortal(student) {
+            if (!student) return;
+            currentUser.studentData = student; 
+
+            document.getElementById('card-student-name').innerText = `اسم التلميذ: ${student.name}`;
+            document.getElementById('card-student-grade').innerText = `الصف والشعبة: ${student.grade} (${student.section})`;
+            document.getElementById('card-student-id').innerText = `رقم الطالب: ${student.id}`;
+
+            await checkNotificationsIndicator();
+            const allHomeworks = await fetchCloudHomeworks();
+            
+            const currentMonthObj = monthsList[studentMonthIndex];
+            document.getElementById('student-calendar-header-title').innerText = currentMonthObj.name;
+
+            const grid = document.getElementById('student-calendar-grid');
+            if (grid) {
+                let html = '';
+                for (let i = 0; i < currentMonthObj.startDayOffset; i++) {
+                    html += `<div class="p-2 min-h-[110px] bg-slate-50 border border-slate-100 opacity-40"></div>`;
+                }
+
+                for (let day = 1; day <= currentMonthObj.days; day++) {
+                    let dayHws = allHomeworks.filter(h => {
+                        if (h.targetAudience === 'teachers') return false;
+                        let hMonth = h.dueMonthName ? h.dueMonthName.trim() : (h.month ? h.month.trim() : "تشرين الثاني");
+                        let curMonth = currentMonthObj.name.trim();
+                        if (hMonth !== curMonth) return false;
+                        if (parseInt(h.dueDayNum || h.day) !== day) return false;
+                        
+                        let hwGradeFull = h.grade ? h.grade.trim() : "";
+                        let stGradeFull = `${student.grade} ${student.section}`;
+
+                        if (h.targetAudience === 'class_homework') {
+                            if (hwGradeFull !== stGradeFull) return false;
+                            if (h.targetStudentIds && Array.isArray(h.targetStudentIds) && h.targetStudentIds.length > 0) {
+                                return h.targetStudentIds.includes(student.id);
+                            }
+                            return true;
+                        }
+
+                        if (h.grade === "جميع الصفوف والشعب" || h.targetAudience === 'both' || (h.targetAudience === 'parents' && h.type && h.type.startsWith('تعميم:'))) {
+                            return true;
+                        }
+                        
+                        return hwGradeFull === stGradeFull;
+                    });
+
+                    let hwTags = dayHws.map((h) => `
+                        <div onclick="openHwDetail('${h.id}')" class="bg-amber-100 hover:bg-amber-200 text-purple-950 p-1.5 rounded text-[11px] font-bold cursor-pointer transition shadow-xs border border-amber-300 mb-1">
+                            <div class="text-[10px] text-purple-900 font-extrabold flex justify-between items-center">
+                                <span>المادة: ${h.subject} (${h.teacher}):</span>
+                                ${h.pdfUrl ? '<i class="fa-solid fa-file-pdf text-red-600" title="يحتوي مرفق PDF"></i>' : ''}
+                            </div>
+                            <div class="text-purple-900 font-bold mt-0.5">${h.type}</div>
+                            <div class="text-[9px] text-emerald-800 mt-0.5">الموعد: ${h.dueDate || '-'}</div>
+                        </div>
+                    `).join('');
+
+                    let isCurrentDay = (currentMonthObj.name === "تشرين الثاني" && day === 20);
+                    html += `
+                        <div class="p-2 min-h-[110px] bg-white border border-slate-100 relative font-semibold flex flex-col justify-between">
+                            <div class="flex justify-between items-center mb-1 border-b pb-1">
+                                <span class="${isCurrentDay ? 'bg-amber-400 text-slate-900 px-2 py-0.5 rounded-full font-extrabold shadow-xs text-xs' : 'text-slate-800 text-xs font-bold'}">${day}</span>
+                                <span class="text-[10px] text-slate-600 font-extrabold bg-slate-100 px-1.5 py-0.5 rounded">${day} ${currentMonthObj.name}</span>
+                            </div>
+                            <div class="flex-1 overflow-y-auto max-h-[85px] space-y-1">${hwTags || ''}</div>
+                        </div>
+                    `;
+                }
+                grid.innerHTML = html;
+            }
+
+            await renderStudentPortalGradesOnly();
+        }
+
+        async function renderStudentPortalGradesOnly() {
+            if (!currentUser || !currentUser.studentData) return;
+            const student = currentUser.studentData;
+
+            const gradesSec = document.getElementById('student-grades-section');
+            if (gradesSec) gradesSec.style.display = 'block';
+
+            const gradesPermission = (currentUser.role === 'admin' || currentUser.role === 'teacher') ? true : await getCloudGradesPermission();
+            const lockedWarning = document.getElementById('grades-locked-warning');
+            const gradesTableContainer = document.getElementById('grades-table-container');
+            const examFilterVal = document.getElementById('student-exam-filter').value;
+
+            if (!gradesPermission) {
+                if(lockedWarning) lockedWarning.classList.remove('hidden');
+                if(gradesTableContainer) gradesTableContainer.classList.add('hidden');
+            } else {
+                if(lockedWarning) lockedWarning.classList.add('hidden');
+                if(gradesTableContainer) gradesTableContainer.classList.remove('hidden');
+
+                const allGrades = await fetchCloudGrades();
+                
+                const studentGrades = allGrades.filter(g => {
+                    let matchId = parseInt(g.studentId) === student.id;
+                    if (!matchId) return false;
+                    
+                    let gradeRecord = (g.grade || "").trim();
+                    let stFull = `${student.grade} ${student.section}`;
+                    let matchGrade = (gradeRecord === stFull || gradeRecord.includes(student.grade.trim()));
+                    if (!matchGrade) return false;
+
+                    if (examFilterVal !== 'all' && g.examType !== examFilterVal) return false;
+
+                    return true;
+                });
+
+                const tbody = document.getElementById('student-report-tbody');
+
+                if (studentGrades.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-slate-400 italic">لا توجد علامات مرصودة لهذا السعي حالياً.</td></tr>`;
+                } else {
+                    tbody.innerHTML = studentGrades.map(item => `
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-3 font-bold text-purple-900">${item.subject}</td>
+                            <td class="p-3 font-semibold">${item.teacherName}</td>
+                            <td class="p-3"><span class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-[10px] font-bold">${item.examType}</span></td>
+                            <td class="p-3 font-bold text-emerald-700 text-sm">${item.score}</td>
+                            <td class="p-3 text-slate-500 text-[11px] font-semibold">${item.timestamp || 'غير محدد'}</td>
+                        </tr>
+                    `).join('');
+                }
+            }
+        }
+
+        async function renderCalendarGrid() {
+            const grid = document.getElementById('calendar-days-grid');
+            const filterGradeEl = document.getElementById('filter-grade');
+            const headerTitleEl = document.getElementById('calendar-header-title');
+            
+            if (!grid) return;
+
+            let selectedGrade = "";
+            if (currentUser && (currentUser.role === 'student' || currentUser.role === 'parent') && currentUser.studentData) {
+                selectedGrade = `${currentUser.studentData.grade} ${currentUser.studentData.section}`;
+                if (filterGradeEl) {
+                    filterGradeEl.innerHTML = `<option value="${selectedGrade}">${selectedGrade}</option>`;
+                    filterGradeEl.disabled = true;
+                }
+                const subjDisplay = document.getElementById('filter-subject-display');
+                if (subjDisplay) subjDisplay.value = "جميع المواد الدراسية";
+            } else {
+                selectedGrade = filterGradeEl ? filterGradeEl.value : (currentUser && currentUser.grades ? currentUser.grades[0] : "الثالث الأساسي A");
+            }
+
+            const currentMonthObj = monthsList[currentMonthIndex];
+
+            if (headerTitleEl) {
+                headerTitleEl.innerText = `${currentMonthObj.name} (أجندة صف: ${selectedGrade})`;
+            }
+
+            const allHomeworks = await fetchCloudHomeworks();
+            const gradeHomeworks = allHomeworks.filter(h => {
+                if (h.targetAudience === 'teachers' && (!currentUser || currentUser.role !== 'admin')) return false;
+
+                let hg = h.grade ? h.grade.trim() : "";
+                let sg = selectedGrade.trim();
+
+                if (h.targetAudience === 'class_homework') {
+                    return hg === sg;
+                }
+
+                if (h.grade === "جميع الصفوف والشعب" || h.targetAudience === 'both' || (h.targetAudience === 'parents' && h.type && h.type.startsWith('تعميم:'))) {
+                    return true;
+                }
+
+                return hg === sg;
+            });
+
+            const isAdmin = currentUser && currentUser.role === 'admin';
+            const isTeacher = currentUser && currentUser.role === 'teacher';
+
+            let html = '';
+            for (let i = 0; i < currentMonthObj.startDayOffset; i++) {
+                html += `<div class="p-2 min-h-[110px] bg-slate-50 border border-slate-100 opacity-40"></div>`;
+            }
+
+            for (let day = 1; day <= currentMonthObj.days; day++) {
+                let dayHws = gradeHomeworks.filter(h => {
+                    let hMonth = h.dueMonthName ? h.dueMonthName.trim() : (h.month ? h.month.trim() : "تشرين الثاني");
+                    let curMonth = currentMonthObj.name.trim();
+                    if (hMonth !== curMonth) return false;
+                    return parseInt(h.dueDayNum || h.day) === day;
+                });
+
+                let hwTags = dayHws.map(h => {
+                    let canModify = isAdmin || (isTeacher && h.teacher === currentUser.name);
+                    return `
+                        <div onclick="openHwDetail('${h.id}')" class="mt-1 text-[10px] bg-amber-100 hover:bg-amber-200 text-purple-950 p-1.5 rounded font-bold flex flex-col gap-0.5 border border-amber-200 cursor-pointer shadow-xs">
+                            <div class="flex justify-between items-center text-purple-900">
+                                <span>المادة: <b>${h.subject}</b> (${h.teacher})</span>
+                                ${h.pdfUrl ? '<i class="fa-solid fa-file-pdf text-red-600" title="يحتوي مرفق PDF"></i>' : ''}
+                            </div>
+                            <div class="text-slate-900 font-extrabold">${h.type}</div>
+                            <div class="text-[9px] text-emerald-800 bg-emerald-100 px-1 rounded">الموعد: ${h.dueDate || '-'}</div>
+                            <div class="flex items-center gap-1 mt-0.5 justify-end">
+                                ${canModify ? `<button type="button" onclick="event.stopPropagation(); editHomework('${h.id}')" class="text-blue-700 hover:text-blue-900 bg-white px-1.5 py-0.5 rounded shadow-xs text-[9px]" title="تعديل"><i class="fa-solid fa-pen"></i> تعديل</button>` : ''}
+                                ${canModify ? `<button type="button" onclick="event.stopPropagation(); deleteHomeworkByAdmin('${h.id}')" class="text-red-600 hover:text-red-800 bg-white px-1.5 py-0.5 rounded shadow-xs text-[9px]" title="حذف"><i class="fa-solid fa-trash-can"></i> حذف</button>` : ''}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                let isCurrentDay = (currentMonthObj.name === "تشرين الثاني" && day === 20);
+                
+                let plusButtonHtml = (isTeacher || isAdmin) ? `
+                    <button type="button" onclick="openAddHomeworkForm(${day}, '${currentMonthObj.name}')" class="bg-emerald-600 hover:bg-emerald-700 text-white w-5 h-5 rounded-full flex items-center justify-center text-[10px] shadow transition cursor-pointer" title="إضافة نشاط في هذا اليوم">
+                        <i class="fa-solid fa-plus"></i>
+                    </button>
+                ` : '';
+
+                html += `
+                    <div class="p-2 min-h-[110px] bg-white border border-slate-100 relative font-semibold flex flex-col justify-between">
+                        <div class="flex justify-between items-center mb-1 border-b pb-1">
+                            <span class="${isCurrentDay ? 'bg-yellow-300 px-2 py-0.5 rounded-full font-bold text-xs' : 'text-slate-800 text-xs font-bold'}">${day}</span>
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[10px] text-slate-600 font-extrabold bg-slate-100 px-1.5 py-0.5 rounded">${day} ${currentMonthObj.name}</span>
+                                ${plusButtonHtml}
+                            </div>
+                        </div>
+                        <div class="flex-1 overflow-y-auto max-h-[95px] space-y-1">${hwTags}</div>
+                    </div>
+                `;
+            }
+            grid.innerHTML = html;
+        }
+
+        async function openHwDetail(hwId) {
+            const allHomeworks = await fetchCloudHomeworks();
+            const hw = allHomeworks.find(h => String(h.id) === String(hwId));
+            if (!hw) return;
+
+            if (currentUser && (currentUser.role === 'student' || currentUser.role === 'parent') && currentUser.studentData) {
+                if (!hw.viewedBy) hw.viewedBy = [];
+                let viewerName = `${currentUser.studentData.name} (${currentUser.studentData.grade} ${currentUser.studentData.section})`;
+                if (!hw.viewedBy.includes(viewerName)) {
+                    hw.viewedBy.push(viewerName);
+                    await updateCloudHomeworks(allHomeworks);
+                }
+            }
+
+            window._currentActivePdf = hw.pdfUrl || "";
+
+            let targetStudentsNamesStr = "جميع طلاب الشعبة";
+            if (hw.targetStudentIds && Array.isArray(hw.targetStudentIds) && hw.targetStudentIds.length > 0) {
+                let matchedSts = schoolStudentsDatabase.filter(s => hw.targetStudentIds.includes(s.id));
+                targetStudentsNamesStr = matchedSts.map(s => s.name).join('، ');
+            }
+
+            let viewedByHtml = "";
+            if (currentUser && (currentUser.role === 'admin' || currentUser.role === 'teacher')) {
+                let viewedList = hw.viewedBy && hw.viewedBy.length > 0 ? hw.viewedBy.map(v => `<span class="bg-emerald-100 text-emerald-900 px-2 py-0.5 rounded font-bold">${v}</span>`).join(' ') : `<span class="text-slate-400">لم يقم أي تلميذ بالفتح أو الاطلاع حتى الآن.</span>`;
+                viewedByHtml = `
+                    <div class="bg-emerald-50 p-3 rounded-lg border border-emerald-200 space-y-1 mt-2">
+                        <strong class="block text-emerald-900"><i class="fa-solid fa-eye ml-1"></i> سجل التلاميذ المطلعين على هذا النشاط:</strong>
+                        <div class="flex flex-wrap gap-1.5 mt-1 text-[11px]">${viewedList}</div>
+                    </div>
+                `;
+            }
+
+            const modalContent = document.getElementById('hw-modal-content');
+            let pdfDownloadHtml = "";
+            if (hw.pdfUrl) {
+                pdfDownloadHtml = `
+                    <div class="bg-red-50 p-3 rounded-lg border border-red-200 flex items-center justify-between">
+                        <span class="font-bold text-red-900"><i class="fa-solid fa-file-pdf text-red-600 ml-1"></i> ملف PDF مرفق مع هذا النشاط:</span>
+                        <button type="button" onclick="downloadOrOpenPdf(window._currentActivePdf, 'School_Document.pdf')" class="bg-red-600 hover:bg-red-700 text-white font-bold px-4 py-2 rounded text-xs shadow transition flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-download"></i> فتح / تحميل الملف
+                        </button>
+                    </div>
+                `;
+            }
+
+            modalContent.innerHTML = `
+                <div class="bg-purple-50 p-3 rounded-lg border border-purple-200 space-y-2">
+                    <p><strong>المعلم المرسل:</strong> <span class="text-purple-900 font-bold">${hw.teacher}</span></p>
+                    <p><strong>المادة الدراسية:</strong> <span class="bg-amber-100 text-amber-900 px-2 py-0.5 rounded font-bold">${hw.subject}</span></p>
+                    <p><strong>الصف والشعبة:</strong> <span class="font-bold text-purple-900">${hw.grade || 'جميع الصفوف'}</span></p>
+                    <p><strong>الطلاب المستهدفون:</strong> <span class="font-bold text-emerald-800">${targetStudentsNamesStr}</span></p>
+                    <p><strong>نوع النشاط / العنوان:</strong> <span class="font-bold text-purple-900">${hw.type}</span></p>
+                    <p><strong>تاريخ إعطاء النشاط:</strong> <span class="font-bold text-emerald-800">${hw.assignedDayName || '-'}</span></p>
+                    <p><strong>تاريخ الاستحقاق (موعد الأجندة):</strong> <span class="font-bold text-amber-700">${hw.dueDate || 'غير محدد'}</span></p>
+                    <p><strong>تاريخ ووقت النشر / التعديل:</strong> <span class="text-slate-600 font-semibold">${hw.timestamp || 'غير محدد'}</span></p>
+                </div>
+                <div class="bg-slate-50 p-3 rounded-lg border space-y-1">
+                    <strong class="block text-slate-800">التفاصيل والتعليمات:</strong>
+                    <p class="text-slate-700 leading-relaxed">${hw.desc}</p>
+                </div>
+                ${viewedByHtml}
+                ${pdfDownloadHtml}
+            `;
+            document.getElementById('hw-detail-modal').classList.remove('hidden');
+        }
+
+        function closeHwDetailModal() {
+            document.getElementById('hw-detail-modal').classList.add('hidden');
+        }
+
+        async function openNotificationsModal() {
+            const listEl = document.getElementById('notifications-modal-list');
+            listEl.innerHTML = `<p class="text-center text-purple-900 py-6 font-bold"><i class="fa-solid fa-spinner fa-spin ml-2"></i> جاري تحميل الإشعارات والتعميمات...</p>`;
+            document.getElementById('notifications-modal').classList.remove('hidden');
+
+            const allHomeworks = await fetchCloudHomeworks();
+            const relevantHws = filterNotificationsForCurrentUser(allHomeworks);
+
+            if (currentUser && currentUser.name) {
+                let needsUpdate = false;
+                allHomeworks.forEach(hw => {
+                    if (hw.type && hw.type.startsWith('تعميم:')) {
+                        if (!hw.viewedByBroadcast) hw.viewedByBroadcast = [];
+                        let viewerLabel = `${currentUser.name} (${currentUser.subject || currentUser.role})`;
+                        if (!hw.viewedByBroadcast.includes(viewerLabel)) {
+                            hw.viewedByBroadcast.push(viewerLabel);
+                            needsUpdate = true;
+                        }
+                    }
+                });
+                if (needsUpdate) {
+                    await updateCloudHomeworks(allHomeworks);
+                }
+            }
+
+            window._notifPdfsMap = {};
+            relevantHws.forEach(hw => {
+                if (hw.pdfUrl) window._notifPdfsMap[String(hw.id)] = hw.pdfUrl;
+            });
+
+            if (relevantHws.length === 0) {
+                listEl.innerHTML = `<p class="text-center text-slate-400 py-6 italic font-semibold">لا توجد تعميمات أو إشعارات موجهة لك حالياً.</p>`;
+            } else {
+                listEl.innerHTML = relevantHws.slice().reverse().map((hw) => {
+                    let adminViewedListHtml = "";
+                    if (currentUser && currentUser.role === 'admin' && hw.type && hw.type.startsWith('تعميم:')) {
+                        let viewers = hw.viewedByBroadcast && hw.viewedByBroadcast.length > 0 ? hw.viewedByBroadcast.map(v => `<span class="bg-blue-100 text-blue-900 px-2 py-0.5 rounded font-bold">${v}</span>`).join(' ') : `<span class="text-slate-400">لم يقم أحد بالاطلاع بعد.</span>`;
+                        adminViewedListHtml = `
+                            <div class="bg-blue-50 p-2.5 rounded border border-blue-200 mt-2 text-[11px]">
+                                <strong class="text-blue-900 block mb-1"><i class="fa-solid fa-users-viewfinder"></i> المدير - سجل المطلعين على هذا التعميم (معلمين وأولياء أمور):</strong>
+                                <div class="flex flex-wrap gap-1">${viewers}</div>
+                            </div>
+                        `;
+                    }
+
+                    return `
+                        <div class="bg-amber-50/80 border border-amber-200 p-3 rounded-lg space-y-2 shadow-xs">
+                            <div class="flex justify-between items-center font-bold text-purple-900">
+                                <span>${hw.teacher} (${hw.grade || 'عام'}) - [${hw.type}]</span>
+                                <span class="text-[10px] bg-amber-200 text-amber-900 px-2 py-0.5 rounded font-extrabold">المادة: ${hw.subject}</span>
+                            </div>
+                            <p class="text-slate-700 text-xs">${hw.desc}</p>
+                            <p class="text-[10px] text-emerald-800 font-bold">موعد الاستحقاق: ${hw.dueDate || '-'}</p>
+                            <p class="text-[10px] text-slate-500 font-semibold"><i class="fa-regular fa-clock ml-1"></i> ${hw.timestamp || 'غير محدد'}</p>
+                            ${adminViewedListHtml}
+                            ${hw.pdfUrl ? `<div class="pt-1"><button type="button" onclick="downloadOrOpenPdf(window._notifPdfsMap['${hw.id}'], 'Document.pdf')" class="inline-flex items-center gap-1 bg-red-600 hover:bg-red-700 text-white font-bold px-3 py-1 rounded text-[11px] shadow-xs cursor-pointer"><i class="fa-solid fa-download"></i> فتح / تحميل ملف PDF المرفق</button></div>` : ''}
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function closeNotificationsModal() {
+            document.getElementById('notifications-modal').classList.add('hidden');
+        }
+
+        async function toggleGradesPermission() {
+            let current = await getCloudGradesPermission();
+            let newState = !current;
+            await setCloudGradesPermission(newState);
+            await updateGradesPermissionButtonUI();
+            alert(newState ? 'تم فتح وإظهار العلامات والسعيات للطلاب وأولياء الأمور بنجاح!' : 'تم قفل وإخفاء العلامات.');
+        }
+
+        async function updateGradesPermissionButtonUI() {
+            const btn = document.getElementById('toggle-grades-permission-btn');
+            if (!btn) return;
+            const current = await getCloudGradesPermission();
+            if (current) {
+                btn.innerText = "العلامات ظاهرة للطلاب (انقر للقفل)";
+                btn.className = "bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded text-xs transition cursor-pointer";
+            } else {
+                btn.innerText = "العلامات مقفلة (انقر للسماح بالظهور)";
+                btn.className = "bg-red-600 hover:bg-red-700 text-white font-bold px-4 py-2 rounded text-xs transition cursor-pointer";
+            }
+        }
+
+        async function renderStudentsTable() {
+            const gradeSelect = document.getElementById('grades-grade-select').value;
+            const subjectSelect = document.getElementById('grades-subject-select').value;
+            const examTypeSelect = document.getElementById('grades-type-select').value;
+            const tbody = document.getElementById('students-grades-tbody');
+            const countBadge = document.getElementById('student-count-badge');
+            
+            let targetGradeName = gradeSelect.replace(/[AB]/g, "").trim();
+            let targetSection = gradeSelect.includes(" B") ? "B" : "A";
+
+            const filteredStudents = schoolStudentsDatabase.filter(s => {
+                let stGradeBase = s.grade.trim();
+                let matchGrade = (stGradeBase === targetGradeName || targetGradeName.includes(stGradeBase));
+                if (!matchGrade) return false;
+                if (s.section && s.section !== targetSection) return false;
+                return true;
+            });
+            
+            countBadge.innerText = `${filteredStudents.length} طالب / طالبة`;
+            
+            const allGrades = await fetchCloudGrades();
+            let savedGrades = {};
+            filteredStudents.forEach(st => {
+                let found = allGrades.find(g => g.teacherUsername === currentUser.username && g.grade === gradeSelect && g.subject === subjectSelect && g.examType === examTypeSelect && parseInt(g.studentId) === st.id);
+                if (found) savedGrades[st.id] = found.score;
+            });
+
+            if (filteredStudents.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-slate-400 italic">لا توجد سجلات طلاب لهذه الشعبة.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filteredStudents.map(st => `
+                <tr class="hover:bg-slate-50">
+                    <td class="p-3 font-bold">${st.id}</td>
+                    <td class="p-3 font-semibold text-slate-900">${st.name}</td>
+                    <td class="p-3">${st.grade} (${st.section})</td>
+                    <td class="p-3 text-purple-900 font-bold">${subjectSelect}</td>
+                    <td class="p-3">
+                        <input type="number" min="0" max="100" class="student-grade-input w-24 p-1.5 border rounded text-center font-bold" data-id="${st.id}" value="${savedGrades[st.id] !== undefined ? savedGrades[st.id] : ''}" placeholder="0">
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function saveStudentGrades() {
+            const gradeSelect = document.getElementById('grades-grade-select').value;
+            const subjectSelect = document.getElementById('grades-subject-select').value;
+            const typeSelect = document.getElementById('grades-type-select').value;
+            const inputs = document.querySelectorAll('.student-grade-input');
+            
+            let gradesMap = {};
+            let allSchoolGradesData = await fetchCloudGrades();
+            const currentTimestamp = getCurrentFormattedDateTime();
+
+            inputs.forEach(input => {
+                if (input.value !== '') gradesMap[input.getAttribute('data-id')] = input.value;
+            });
+
+            allSchoolGradesData = allSchoolGradesData.filter(g => !(g.teacherUsername === currentUser.username && g.grade === gradeSelect && g.subject === subjectSelect && g.examType === typeSelect));
+            
+            let targetGradeName = gradeSelect.replace(/[AB]/g, "").trim();
+            let targetSection = gradeSelect.includes(" B") ? "B" : "A";
+
+            schoolStudentsDatabase.filter(s => {
+                let stGradeBase = s.grade.trim();
+                let matchGrade = (stGradeBase === targetGradeName || targetGradeName.includes(stGradeBase));
+                if (!matchGrade) return false;
+                if (s.section && s.section !== targetSection) return false;
+                return true;
+            }).forEach(st => {
+                if (gradesMap[st.id] !== undefined) {
+                    allSchoolGradesData.push({
+                        teacherName: currentUser.name, teacherUsername: currentUser.username,
+                        subject: subjectSelect, studentId: st.id, studentName: st.name,
+                        grade: gradeSelect, examType: typeSelect, score: gradesMap[st.id],
+                        timestamp: currentTimestamp
+                    });
+                }
+            });
+
+            const ok = await updateCloudGrades(allSchoolGradesData);
+            if (ok) {
+                alert('تم حفظ وإرسال العلامات إلى السحابة بنجاح ليراها المدير والتلاميذ فور السماح!');
+            } else {
+                alert('تم الحفظ محلياً ولكن تعذر الاتصال بالسحابة.');
+            }
+        }
+
+        // --- دالة تصدير كشف العلامات المدمج الشامل (مع دعم "جميع الصفوف والشعب" وحصري للمدير) ---
+        async function exportAdminMatrixToExcel() {
+            const gradeSelect = document.getElementById('admin-view-grade').value;
+            const examSelect = document.getElementById('admin-view-exam').value;
+
+            let targetStudents = [];
+
+            if (gradeSelect === 'all_grades') {
+                targetStudents = schoolStudentsDatabase;
+            } else {
+                let targetGradeName = gradeSelect.replace(/[AB]/g, "").trim();
+                let targetSection = gradeSelect.includes(" B") ? "B" : "A";
+
+                targetStudents = schoolStudentsDatabase.filter(s => {
+                    let stGradeBase = s.grade.trim();
+                    let matchGrade = (stGradeBase === targetGradeName || targetGradeName.includes(stGradeBase));
+                    if (!matchGrade) return false;
+                    if (s.section && s.section !== targetSection) return false;
+                    return true;
+                });
+            }
+
+            if (targetStudents.length === 0) {
+                alert('لا توجد بيانات طلاب للتصدير.');
+                return;
+            }
+
+            const allGrades = await fetchCloudGrades();
+
+            let csvContent = "\uFEFFرقم الطالب,اسم التلميذ الثلاثي,الصف والشعبة,السعي أو الفصل";
+            allSubjectsList.forEach(sub => {
+                csvContent += `,${sub}`;
+            });
+            csvContent += ",المجموع\n";
+
+            targetStudents.forEach(st => {
+                let stGrades = allGrades.filter(g => parseInt(g.studentId) === st.id && g.examType === examSelect);
+                let row = `${st.id},"${st.name}","${st.grade} (${st.section})","${examSelect}"`;
+                let total = 0;
+                let count = 0;
+
+                allSubjectsList.forEach(sub => {
+                    let f = stGrades.find(g => g.subject === sub);
+                    let sc = f ? f.score : '-';
+                    row += `,${sc}`;
+                    if (f && !isNaN(f.score)) {
+                        total += parseFloat(f.score);
+                        count++;
+                    }
+                });
+
+                let finalTotal = count > 0 ? total : '-';
+                row += `,${finalTotal}\n`;
+                csvContent += row;
+            });
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.setAttribute('href', url);
+            a.setAttribute('download', `School_Grades_${gradeSelect}_${examSelect}.csv`);
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        async function renderAdminMatrixTable() {
+            const gradeSelect = document.getElementById('admin-view-grade').value;
+            const examSelect = document.getElementById('admin-view-exam').value;
+            const thead = document.getElementById('admin-matrix-thead');
+            const tbody = document.getElementById('admin-matrix-tbody');
+            const adminCountBadge = document.getElementById('admin-student-count-badge');
+
+            let filteredStudents = [];
+            if (gradeSelect === 'all_grades') {
+                filteredStudents = schoolStudentsDatabase;
+            } else {
+                let targetGradeName = gradeSelect.replace(/[AB]/g, "").trim();
+                let targetSection = gradeSelect.includes(" B") ? "B" : "A";
+
+                filteredStudents = schoolStudentsDatabase.filter(s => {
+                    let stGradeBase = s.grade.trim();
+                    let matchGrade = (stGradeBase === targetGradeName || targetGradeName.includes(stGradeBase));
+                    if (!matchGrade) return false;
+                    if (s.section && s.section !== targetSection) return false;
+                    return true;
+                });
+            }
+
+            adminCountBadge.innerText = `${filteredStudents.length} طالب / طالبة`;
+
+            const allGrades = await fetchCloudGrades();
+
+            let theadHtml = `<th class="p-3">رقم الطالب</th><th class="p-3">اسم التلميذ</th><th class="p-3">الصف والشعبة</th><th class="p-3">السعي / الفصل</th>`;
+            allSubjectsList.forEach(sub => theadHtml += `<th class="p-3 text-center bg-purple-50 text-purple-900 border-r">${sub}</th>`);
+            thead.innerHTML = theadHtml + `<th class="p-3 text-center bg-amber-50 text-amber-900 border-r">المجموع</th>`;
+
+            if (filteredStudents.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="${allSubjectsList.length + 5}" class="p-4 text-center text-slate-400 italic">لا توجد سجلات طلاب.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filteredStudents.map(st => {
+                let stGrades = allGrades.filter(g => parseInt(g.studentId) === st.id && g.examType === examSelect);
+                let row = `<tr class="hover:bg-slate-50"><td class="p-3 font-bold">${st.id}</td><td class="p-3 font-semibold">${st.name}</td><td class="p-3 font-bold text-purple-900">${st.grade} (${st.section})</td><td class="p-3">${examSelect}</td>`;
+                let total = 0, count = 0;
+                allSubjectsList.forEach(sub => {
+                    let f = stGrades.find(g => g.subject === sub);
+                    let val = f ? `${f.score} <span class="block text-[9px] text-slate-400 font-normal">${f.timestamp || ''}</span>` : '-';
+                    if (f && !isNaN(f.score)) { total += parseFloat(f.score); count++; }
+                    row += `<td class="p-3 text-center font-bold text-emerald-700 border-r">${val}</td>`;
+                });
+                return row + `<td class="p-3 text-center font-bold text-amber-800 border-r bg-amber-50/50">${count > 0 ? total : '-'}</td></tr>`;
+            }).join('');
+        }
+
+        async function renderAdminTable() {
+            const tbody = document.getElementById('admin-hw-table-body');
+            if (!tbody) return;
+            const allHomeworks = await fetchCloudHomeworks();
+            const isAdmin = currentUser && currentUser.role === 'admin';
+            const isTeacher = currentUser && currentUser.role === 'teacher';
+
+            if (allHomeworks.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400 italic">لا توجد أنشطة أو سعيات منشورة حالياً.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = allHomeworks.map(hw => {
+                let canModify = isAdmin || (isTeacher && hw.teacher === currentUser.name);
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="p-3 font-bold text-purple-900">${hw.teacher} <br><span class="text-xs bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded font-bold">المادة: ${hw.subject}</span></td>
+                        <td class="p-3 font-semibold text-purple-950">${hw.type} <br><span class="text-[10px] text-slate-500">${hw.grade || ''}</span></td>
+                        <td class="p-3 font-bold text-emerald-700">${hw.assignedDayName || '-'}</td>
+                        <td class="p-3 font-bold text-amber-700">${hw.dueDate || 'غير محدد'} <span class="block text-[10px] text-purple-900 font-bold">(موعد الأجندة)</span></td>
+                        <td class="p-3 text-slate-700">${hw.desc} <br><span class="text-slate-500 font-bold text-[10px]"><i class="fa-regular fa-clock"></i> ووقت النشر: ${hw.timestamp || 'غير محدد'}</span> ${hw.pdfUrl ? '<br><span class="text-red-600 font-bold text-[10px]"><i class="fa-solid fa-file-pdf"></i> يحتوي ملف PDF</span>' : ''}</td>
+                        <td class="p-3 text-center">
+                            <div class="flex items-center justify-center gap-1.5 flex-wrap">
+                                ${canModify ? `
+                                    <button onclick="editHomework('${hw.id}')" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-2.5 py-1 rounded text-[11px] shadow-xs transition flex items-center gap-1 cursor-pointer">
+                                        <i class="fa-solid fa-pen"></i> تعديل
+                                    </button>
+                                    <button onclick="deleteHomeworkByAdmin('${hw.id}')" class="bg-red-600 hover:bg-red-700 text-white font-bold px-2.5 py-1 rounded text-[11px] shadow-xs transition flex items-center gap-1 cursor-pointer">
+                                        <i class="fa-solid fa-trash-can"></i> حذف
+                                    </button>
+                                ` : '<span class="text-slate-400 text-[10px]">لصاحب النشاط أو المدير</span>'}
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        async function showTab(tabId) {
+            ['calendar-view', 'add-hw-view', 'admin-broadcast-view', 'grades-entry-view', 'student-report-view', 'admin-all-grades-view', 'admin-monitor-view'].forEach(id => {
+                const el = document.getElementById(id);
+                if(el) {
+                    el.classList.add('hidden');
+                    el.classList.remove('block');
+                }
+            });
+            const target = document.getElementById(tabId);
+            if(target) {
+                target.classList.add('block');
+                target.classList.remove('hidden');
+            }
+
+            if(tabId === 'calendar-view') renderCalendarGrid();
+            if(tabId === 'grades-entry-view') await renderStudentsTable();
+            if(tabId === 'admin-all-grades-view') await renderAdminMatrixTable();
+            if(tabId === 'admin-monitor-view') await renderAdminTable();
+            if(tabId === 'student-report-view') {
+                if (currentUser && currentUser.studentData) {
+                    await renderStudentPortal(currentUser.studentData);
+                } else if ((currentUser.role === 'admin' || currentUser.role === 'teacher')) {
+                    const dropdown = document.getElementById('admin-select-target-student');
+                    if (dropdown && dropdown.value) {
+                        onAdminSelectedStudentCheckChange(); // Fallback
+                        onAdminSelectedStudentChange();
+                    }
+                }
+            }
+        }
+
+        function handleLogout() { location.reload(); }
+    </script>
+</body>
+</html>
