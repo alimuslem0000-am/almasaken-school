@@ -575,7 +575,6 @@
                                 <th class="p-3">اسم المعلم</th>
                                 <th class="p-3">نوع السعي / الفصل</th>
                                 <th class="p-3">العلامة المرصودة</th>
-                                <th class="p-3">تاريخ ووقت الرصد</th>
                             </tr>
                         </thead>
                         <tbody id="student-report-tbody" class="divide-y divide-slate-100"></tbody>
@@ -731,10 +730,12 @@
             "الخامس الأساسي A", "الخامس الأساسي B",
             "السادس الأساسي A", "السادس الأساسي B",
             "السابع الأساسي A", "السابع الأساسي B",
+            "الثامن الأساسي A", "الثامن الأساسي B",
+            "التاسع الأساسي A", "التاسع الأساسي B",
             "الروضة الثالثة A", "الروضة الثالثة B"
         ];
 
-        const allSubjectsList = ["عربي", "اجنبي", "الرياضيات", "تربية وطنية", "جغرافيا", "صحي"];
+        const allSubjectsList = ["عربي", "اجنبي", "الرياضيات", "العلوم", "تربية وطنية", "جغرافيا", "صحي"];
 
         const teachersData = [
             { name: "Hoda Youssef", subject: "عربي", grades: ["الثالث الأساسي A", "الرابع الأساسي A"], username: "hoda_y", password: "hoyo@1225" },
@@ -1972,7 +1973,7 @@
                 const tbody = document.getElementById('student-report-tbody');
 
                 if (studentGrades.length === 0) {
-                    tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-slate-400 italic">لا توجد علامات مرصودة لهذا السعي حالياً.</td></tr>`;
+                    tbody.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-slate-400 italic">لا توجد علامات مرصودة لهذا السعي حالياً.</td></tr>`;
                 } else {
                     tbody.innerHTML = studentGrades.map(item => `
                         <tr class="hover:bg-slate-50">
@@ -1980,7 +1981,6 @@
                             <td class="p-3 font-semibold">${item.teacherName}</td>
                             <td class="p-3"><span class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-[10px] font-bold">${item.examType}</span></td>
                             <td class="p-3 font-bold text-emerald-700 text-sm">${item.score}</td>
-                            <td class="p-3 text-slate-500 text-[11px] font-semibold">${item.timestamp || 'غير محدد'}</td>
                         </tr>
                     `).join('');
                 }
@@ -2514,7 +2514,6 @@
                 } else if ((currentUser.role === 'admin' || currentUser.role === 'teacher')) {
                     const dropdown = document.getElementById('admin-select-target-student');
                     if (dropdown && dropdown.value) {
-                        onAdminSelectedStudentCheckChange(); // Fallback
                         onAdminSelectedStudentChange();
                     }
                 }
