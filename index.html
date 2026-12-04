@@ -149,7 +149,7 @@
                 </div>
 
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">نوع النشاط / العنوان (تم إضافة السعيات والفصول):</label>
+                    <label class="block font-bold text-slate-700 mb-1">نوع النشاط / العنوان:</label>
                     <select id="new-hw-type" required class="w-full p-2.5 border rounded bg-white outline-none font-bold text-purple-900 cursor-pointer shadow-xs">
                         <option value="">-- اختر نوع النشاط أو العنوان --</option>
                         <option value="سعي أول">سعي أول</option>
@@ -385,7 +385,7 @@
             <div class="bg-white/90 backdrop-blur rounded-lg shadow-sm border p-4 space-y-4 text-xs">
                 <div class="flex justify-between items-center border-b pb-2">
                     <span class="font-bold">لائحة الأنشطة والسعيات حسب الصف والشعبة (تظهر حسب تاريخ الاستحقاق)</span>
-                    <span id="admin-cal-hint" class="hidden text-red-600 font-bold"><i class="fa-solid fa-shield-halved ml-1"></i> وضع المدير: يمكنك حذف أي نشاط مباشرة بالضغط على علامة السلة الحمراء</span>
+                    <span id="admin-cal-hint" class="hidden text-red-600 font-bold"><i class="fa-solid fa-shield-halved ml-1"></i> وضع المدير: لك الحق الحصري في حذف أي نشاط</span>
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div class="flex items-center justify-between">
@@ -468,6 +468,13 @@
                 <h1 class="text-xl font-bold text-slate-800">رصد علامات الطلاب والسعيات والفصول</h1>
                 <img src="logo.png" alt="شعار" class="w-10 h-10 object-contain drop-shadow" onerror="this.src='https://i.ibb.co/3m3v35v/logo.png'">
             </div>
+            
+            <!-- تنبيه للمدرس في حال تم توقيف الرصد من قبل المدير -->
+            <div id="teacher-grading-stopped-banner" class="bg-red-50 border-2 border-red-300 text-red-900 p-4 rounded-lg font-bold hidden flex items-center gap-2">
+                <i class="fa-solid fa-triangle-exclamation text-red-600 text-lg"></i>
+                <span>تنبيه إداري: تم إيقاف رصد وتعديل العلامات مؤقتاً من قبل المدير العام. يمكنك مشاهدة السجلات فقط.</span>
+            </div>
+
             <div class="bg-white/90 backdrop-blur rounded-lg shadow-sm border p-4 space-y-4 text-xs">
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div>
@@ -515,7 +522,7 @@
                     <tbody id="students-grades-tbody" class="divide-y divide-slate-100"></tbody>
                 </table>
                 <div class="flex justify-end mt-4">
-                    <button onclick="saveStudentGrades()" class="bg-purple-900 hover:bg-purple-800 text-white font-bold px-6 py-2 rounded text-xs shadow transition">حفظ وإرسال العلامات</button>
+                    <button id="save-grades-btn" onclick="saveStudentGrades()" class="bg-purple-900 hover:bg-purple-800 text-white font-bold px-6 py-2 rounded text-xs shadow transition cursor-pointer">حفظ وإرسال العلامات</button>
                 </div>
             </div>
         </main>
@@ -564,7 +571,7 @@
                 
                 <div id="grades-locked-warning" class="bg-amber-50/90 border border-amber-200 text-amber-900 p-4 rounded-lg text-center font-bold hidden">
                     <i class="fa-solid fa-lock text-amber-600 mb-1 text-base block"></i>
-                    لم يتم اعتماد أو إعلان العلامات والسعيات من قبل الإدارة بعد. ستظهر هنا فور سماح المدير بذلك.
+                    لم يتم السماح بظهور واعتماد العلامات والسعيات للطلاب من قبل المدير بعد. ستظهر هنا فور إذن المدير بذلك.
                 </div>
 
                 <div id="grades-table-container" class="overflow-x-auto">
@@ -607,7 +614,7 @@
                 <img src="logo.png" alt="شعار" class="w-10 h-10 object-contain drop-shadow" onerror="this.src='https://i.ibb.co/3m3v35v/logo.png'">
             </div>
             <div class="bg-white/90 backdrop-blur rounded-lg shadow-sm border p-4 space-y-4 text-xs">
-                <div class="flex items-center justify-between flex-wrap gap-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div class="flex items-center gap-3 flex-wrap">
                         <div>
                             <label class="block font-bold mb-1 text-slate-700">اختر الصف والشعبة:</label>
@@ -627,28 +634,36 @@
                             </select>
                         </div>
                     </div>
-                    <div class="flex items-center gap-3 bg-slate-50/80 p-3 rounded-lg border">
-                        <span class="font-bold text-slate-700">حالة إظهار العلامات للطلاب:</span>
-                        <button id="toggle-grades-permission-btn" onclick="toggleGradesPermission()" class="px-4 py-2 rounded font-bold text-xs transition">تحميل...</button>
+
+                    <!-- أزرار الصلاحيات المستقلة للمدير -->
+                    <div class="flex flex-col gap-2 bg-slate-50/90 p-3 rounded-lg border">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-bold text-slate-700">1. السماح بظهور العلامات للطلاب:</span>
+                            <button id="toggle-student-visibility-btn" onclick="toggleStudentGradesVisibility()" class="px-3 py-1.5 rounded font-bold text-xs transition">تحميل...</button>
+                        </div>
+                        <div class="flex items-center justify-between gap-2 border-t pt-2">
+                            <span class="font-bold text-slate-700">2. السماح/إيقاف رصد العلامات للمعلمين:</span>
+                            <button id="toggle-grading-permission-btn" onclick="toggleTeacherGradingPermission()" class="px-3 py-1.5 rounded font-bold text-xs transition">تحميل...</button>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <div class="bg-white/90 backdrop-blur rounded-lg shadow-sm border p-4 overflow-x-auto text-xs">
+            <div class="bg-white/90 backdrop-blur rounded-lg shadow-sm border p-4 overflow-x-auto text-xs max-h-[600px] overflow-y-auto">
                 <div class="flex items-center justify-between mb-4 bg-amber-50/80 p-3 rounded-lg border border-amber-200 flex-wrap gap-2">
                     <div class="flex items-center gap-2">
                         <i class="fa-solid fa-users text-amber-800 text-base"></i>
                         <span class="font-bold text-amber-900 text-sm">إجمالي عدد الطلاب في الشعبة المختارة:</span>
                         <span id="admin-student-count-badge" class="bg-amber-800 text-white px-3 py-1 rounded-full font-bold text-xs">0 طالب</span>
                     </div>
-                    <!-- زر التصدير إلى إكسل يظهر حصرياً للمدير هنا مع دعم تصدير كشف الكل -->
                     <button onclick="exportAdminMatrixToExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded text-xs shadow transition flex items-center gap-1.5 cursor-pointer">
                         <i class="fa-solid fa-file-excel"></i> تصدير كشف العلامات المدمج (Excel / CSV)
                     </button>
                 </div>
-                <table class="w-full text-right border-collapse" id="admin-matrix-table-element">
-                    <thead>
-                        <tr class="bg-slate-100/90 border-b text-slate-700" id="admin-matrix-thead"></tr>
+                <!-- الجدول مع تثبيت رؤوس الأعمدة sticky top-0 لتبقى ثابتة أثناء التمرير -->
+                <table class="w-full text-right border-collapse relative">
+                    <thead class="sticky top-0 z-20 shadow-sm">
+                        <tr class="bg-slate-200 border-b text-slate-800" id="admin-matrix-thead"></tr>
                     </thead>
                     <tbody id="admin-matrix-tbody" class="divide-y divide-slate-100"></tbody>
                 </table>
@@ -660,7 +675,7 @@
             <div class="flex items-center justify-between border-b pb-2 flex-wrap gap-2">
                 <div>
                     <h1 class="text-xl font-bold text-slate-800">متابعة وتعديل وحذف الأنشطة والسعيات والتعميمات</h1>
-                    <p class="text-xs text-slate-500 mt-1">يمكنك تعديل أي نشاط أو سعي أو تعميم أو حذفه بسهولة تامة.</p>
+                    <p class="text-xs text-slate-500 mt-1">الحق الحصري للمدير في حذف أي واجب أو نشاط نهائياً.</p>
                 </div>
                 <div class="flex items-center gap-2">
                     <button onclick="cleanCorruptedCloudRecords()" class="bg-amber-600 hover:bg-amber-700 text-white font-bold px-3 py-1.5 rounded text-xs shadow transition flex items-center gap-1 cursor-pointer">
@@ -702,7 +717,10 @@
         firebase.initializeApp(firebaseConfig);
         const dbRef = firebase.database().ref('school_homeworks_data');
         const gradesDbRef = firebase.database().ref('school_grades_data');
-        const gradesPermissionDbRef = firebase.database().ref('admin_grades_permission');
+        
+        // مفاتيح منفصلة تماماً في السحابة لكل صلاحية
+        const studentGradesVisibilityDbRef = firebase.database().ref('admin_student_grades_visibility');
+        const teacherGradingPermissionDbRef = firebase.database().ref('admin_teacher_grading_permission');
 
         const monthsList = [
             { name: "تشرين الأول", days: 31, startDayOffset: 3, year: 2026, monthIndex: 9 },
@@ -770,220 +788,229 @@
         ];
 
         const schoolStudentsDatabase = [
-            { id: 1244, name: "أحمد زعيان المحمد", grade: "الأول الأساسي", section: "A", pwd: "a1244" },
-            { id: 957, name: "أحمد فادي المطير", grade: "الأول الأساسي", section: "A", pwd: "a957" },
-            { id: 1245, name: "أمل عيسى العلي", grade: "الأول الأساسي", section: "A", pwd: "a1245" },
-            { id: 1230, name: "اريج احمد الحويجه", grade: "الأول الأساسي", section: "A", pwd: "a1230" },
-            { id: 1362, name: "اناغيم فادي الشلاش", grade: "الأول الأساسي", section: "A", pwd: "a1362" },
-            { id: 955, name: "جود حسن الحتاوش", grade: "الأول الأساسي", section: "A", pwd: "j955" },
-            { id: 1359, name: "جود قتيبه سلامه", grade: "الأول الأساسي", section: "A", pwd: "j1359" },
-            { id: 923, name: "حسين علي العمر", grade: "الأول الأساسي", section: "A", pwd: "h923" },
-            { id: 1363, name: "حسين فادي الشلاش", grade: "الأول الأساسي", section: "A", pwd: "h1363" },
-            { id: 1235, name: "حسين محمد الحتاوش", grade: "الأول الأساسي", section: "A", pwd: "h1235" },
-            { id: 1263, name: "حيدر احمد العمر", grade: "الأول الأساسي", section: "A", pwd: "h1263" },
-            { id: 948, name: "خانم حسين حتاوش", grade: "الأول الأساسي", section: "A", pwd: "kh948" },
-            { id: 1252, name: "رغد نصر الدين العريف", grade: "الأول الأساسي", section: "A", pwd: "r1252" },
-            { id: 1234, name: "رمضان محمد الحتاوش", grade: "الأول الأساسي", section: "A", pwd: "r1234" },
-            { id: 1270, name: "رهام جمعه الحتاوش", grade: "الأول الأساسي", section: "A", pwd: "r1270" },
-            { id: 1303, name: "عباس محمد العيسى", grade: "الأول الأساسي", section: "A", pwd: "a1303" },
-            { id: 939, name: "علي محمد المطير", grade: "الأول الأساسي", section: "A", pwd: "a939" },
-            { id: 1354, name: "عمر جمعة السماعيل", grade: "الأول الأساسي", section: "A", pwd: "a1354" },
-            { id: 1272, name: "كاترين راتب العلي", grade: "الأول الأساسي", section: "A", pwd: "k1272" },
-            { id: 1256, name: "محمد عبدالله باجوق", grade: "الأول الأساسي", section: "A", pwd: "m1256" },
-            { id: 1300, name: "محمد محمود المرعي", grade: "الأول الأساسي", section: "A", pwd: "m1300" },
-            { id: 1253, name: "محمد علي نصر الدين العريف", grade: "الأول الأساسي", section: "A", pwd: "m1253" },
-            { id: 1271, name: "ناديا راتب العلي", grade: "الأول الأساسي", section: "A", pwd: "n1271" },
-            { id: 1243, name: "نايا محسن حميدي", grade: "الأول الأساسي", section: "A", pwd: "n1243" },
-            { id: 1269, name: "نسرين حسن الحتاوش", grade: "الأول الأساسي", section: "A", pwd: "n1269" },
-            { id: 1376, name: "شهد احمد النطيح", grade: "الأول الأساسي", section: "B", pwd: "s1376" },
-            { id: 1231, name: "نور محمد الحتاوش", grade: "الأول الأساسي", section: "A", pwd: "n1231" },
-            { id: 1237, name: "نورهان جمعة علي السماعيل", grade: "الأول الأساسي", section: "A", pwd: "n1237" },
-            { id: 1267, name: "يامن ايمن الهواري", grade: "الأول الأساسي", section: "A", pwd: "y1267" },
-            { id: 1355, name: "أحمد عبدالمنعم رجب", grade: "الأول الأساسي", section: "B", pwd: "a1355" },
-            { id: 1357, name: "أحمد محمد الابراهيم", grade: "الأول الأساسي", section: "B", pwd: "a1357" },
-            { id: 1240, name: "أمل خضر الحسن", grade: "الأول الأساسي", section: "B", pwd: "a1240" },
-            { id: 1353, name: "اسينات لشتري جوجان", grade: "الأول الأساسي", section: "B", pwd: "a1353" },
-            { id: 1255, name: "امير عمر الصالح", grade: "الأول الأساسي", section: "B", pwd: "a1255" },
-            { id: 1343, name: "امير محمود الحتاوش", grade: "الأول الأساسي", section: "B", pwd: "a1343" },
-            { id: 1360, name: "ايهم محمد الموسى", grade: "الأول الأساسي", section: "B", pwd: "a1360" },
-            { id: 934, name: "بهاء خالد الهلال", grade: "الأول الأساسي", section: "B", pwd: "b934" },
-            { id: 1264, name: "جنى ايمن عليوي", grade: "الأول الأساسي", section: "B", pwd: "j1264" },
-            { id: 1238, name: "جواد حسن الشهاب", grade: "الأول الأساسي", section: "B", pwd: "j1238" },
-            { id: 932, name: "جود محمود الحتاوش", grade: "الأول الأساسي", section: "B", pwd: "j932" },
-            { id: 1239, name: "حسن خضر الحسن", grade: "الأول الأساسي", section: "B", pwd: "h1239" },
-            { id: 1257, name: "رهف يوسف الصالح", grade: "الأول الأساسي", section: "B", pwd: "r1257" },
-            { id: 1254, name: "ريهام صالح الموسى", grade: "الأول الأساسي", section: "B", pwd: "r1254" },
-            { id: 1261, name: "زينب يوسف جاسم", grade: "الأول الأساسي", section: "B", pwd: "z1261" },
-            { id: 1266, name: "علي مصلح وكاع", grade: "الأول الأساسي", section: "B", pwd: "a1266" },
-            { id: 1006, name: "عمر محمد الحماده", grade: "الأول الأساسي", section: "B", pwd: "a1006" },
-            { id: 1260, name: "عمر محمد جوجان", grade: "الأول الأساسي", section: "B", pwd: "a1260" },
-            { id: 1225, name: "غزوة فادي الاحمد", grade: "الأول الأساسي", section: "B", pwd: "gh1225" },
-            { id: 1229, name: "كرم عبد الحميد العوض", grade: "الأول الأساسي", section: "B", pwd: "k1229" },
-            { id: 1242, name: "محمد حيدر حيدر", grade: "الأول الأساسي", section: "B", pwd: "m1242" },
-            { id: 949, name: "محمد خالد المرعي", grade: "الأول الأساسي", section: "B", pwd: "m949" },
-            { id: 1340, name: "محمد عدنان بلحس", grade: "الأول الأساسي", section: "B", pwd: "m1340" },
-            { id: 1228, name: "مريم فهد الهلال", grade: "الأول الأساسي", section: "B", pwd: "m1228" },
-            { id: 1002, name: "مهدي صالح الشحاده", grade: "الأول الأساسي", section: "B", pwd: "m1002" },
-            { id: 1292, name: "نايا الصادق محمد اسماعيل", grade: "الأول الأساسي", section: "B", pwd: "n1292" },
-            { id: 1241, name: "نور الهدى احمد عليوي", grade: "الأول الأساسي", section: "B", pwd: "n1241" },
-            { id: 1312, name: "أحمد ايمن عليوي", grade: "الثاني الأساسي", section: "B", pwd: "a1312" },
-            { id: 1315, name: "أمير محمد شادي غنيم", grade: "الثاني الأساسي", section: "B", pwd: "a1315" },
-            { id: 1323, name: "اسلام عمر الجاسم", grade: "الثاني الأساسي", section: "A", pwd: "a1323" },
-            { id: 959, name: "الين خالد العليوي الحلبي", grade: "الثاني الأساسي", section: "B", pwd: "a959" },
-            { id: 993, name: "ايمان علي مصطفى", grade: "الثاني الأساسي", section: "A", pwd: "a993" },
-            { id: 1290, name: "جاد حسن شعبوق", grade: "الثاني الأساسي", section: "B", pwd: "j1290" },
-            { id: 1313, name: "جعفر فادي المطير", grade: "الثاني الأساسي", section: "A", pwd: "j1313" },
-            { id: 1310, name: "حمدان ماجد الجاسم", grade: "الثاني الأساسي", section: "B", pwd: "h1310" },
-            { id: 970, name: "حمزه يامن الشحاده", grade: "الثاني الأساسي", section: "A", pwd: "h970" },
-            { id: 1311, name: "حميده فادي المطير", grade: "الثاني الأساسي", section: "A", pwd: "h1311" },
-            { id: 1012, name: "حنين محمود الحتاوش", grade: "الثاني الأساسي", section: "B", pwd: "h1012" },
-            { id: 1352, name: "حيدر حسين الحتاوش", grade: "الثاني الأساسي", section: "A", pwd: "h1352" },
-            { id: 1319, name: "رزان جمعه الحتاوش", grade: "الثاني الأساسي", section: "B", pwd: "r1319" },
-            { id: 1316, name: "رضا موسى الرميله", grade: "الثاني الأساسي", section: "B", pwd: "r1316" },
-            { id: 1326, name: "رمال محسن حميدي", grade: "الثاني الأساسي", section: "A", pwd: "r1326" },
-            { id: 1008, name: "سيلين حسين المحمد", grade: "الثاني الأساسي", section: "A", pwd: "s1008" },
-            { id: 1317, name: "شايش شمس الدين العبدالله", grade: "الثاني الأساسي", section: "B", pwd: "sh1317" },
-            { id: 1324, name: "شيماء خلف الاحمد", grade: "الثاني الأساسي", section: "B", pwd: "sh1324" },
-            { id: 1325, name: "عبد العظيم عريف العيسى العريف", grade: "الثاني الأساسي", section: "A", pwd: "a1325" },
-            { id: 1307, name: "عبدالله احمد الهلال", grade: "الثاني الأساسي", section: "A", pwd: "a1307" },
-            { id: 988, name: "عرب محمد الموسى", grade: "الثاني الأساسي", section: "A", pwd: "a988" },
-            { id: 1322, name: "علي احمد الحويجه", grade: "الثاني الأساسي", section: "B", pwd: "a1322" },
-            { id: 1273, name: "علي حسن محمد", grade: "الثاني الأساسي", section: "B", pwd: "a1273" },
-            { id: 1308, name: "غسان احمد الرحال", grade: "الثاني الأساسي", section: "A", pwd: "gh1308" },
-            { id: 1367, name: "فاطمه علي العمر", grade: "الثاني الأساسي", section: "B", pwd: "f1367" },
-            { id: 981, name: "محمد احمد الهلال", grade: "الثاني الأساسي", section: "A", pwd: "m981" },
-            { id: 997, name: "محمد خلف الاحمد", grade: "الثاني الأساسي", section: "B", pwd: "m997" },
-            { id: 1043, name: "محمد عبد الله عثمان", grade: "الثاني الأساسي", section: "B", pwd: "m1043" },
-            { id: 1065, name: "محمد يوسف الشهاب", grade: "الثاني الأساسي", section: "A", pwd: "m1065" },
-            { id: 1309, name: "ملاك ماجد الجاسم", grade: "الثاني الأساسي", section: "B", pwd: "m1309" },
-            { id: 1321, name: "وفاء خليل طوش", grade: "الثاني الأساسي", section: "A", pwd: "w1321" },
-            { id: 1071, name: "وليد خالد المحمد", grade: "الثاني الأساسي", section: "B", pwd: "w1071" },
-            { id: 1302, name: "يوسف عبدالله باجوق", grade: "الثاني الأساسي", section: "A", pwd: "y1302" },
-            { id: 1320, name: "يوسف مصطفى الباشان", grade: "الثاني الأساسي", section: "A", pwd: "y1320" },
-            { id: 1030, name: "علي حسين محمد الموسى", grade: "الثاني الأساسي", section: "B", pwd: "a1030" },
-            { id: 1377, name: "ياسمين فراس الخليل", grade: "الثاني الأساسي", section: "A", pwd: "a1377" },
             { id: 1077, name: "ابراهيم جمعه المرعي", grade: "الثالث الأساسي", section: "A", pwd: "a1077" },
             { id: 1282, name: "احمد ابراهيم المرعي", grade: "الثالث الأساسي", section: "A", pwd: "a1282" },
-            { id: 1052, name: "اسراء خلف الاحمد", grade: "الثالث الأساسي", section: "A", pwd: "a1052" },
-            { id: 1070, name: "اسلام رمضان العبد المحمد", grade: "الثالث الأساسي", section: "A", pwd: "a1070" },
-            { id: 1275, name: "اسلام هيثم العبد", grade: "الثالث الأساسي", section: "A", pwd: "a1275" },
-            { id: 1053, name: "اسماعيل مصطفى الباشان", grade: "الثالث الأساسي", section: "A", pwd: "a1053" },
-            { id: 1073, name: "امينه محمد جوجان", grade: "الثالث الأساسي", section: "A", pwd: "a1073" },
-            { id: 1093, name: "بيان جمعه الحتاوش", grade: "الثالث الأساسي", section: "A", pwd: "b1093" },
-            { id: 1347, name: "جنى آذاد حيدر", grade: "الثالث الأساسي", section: "A", pwd: "j1347" },
-            { id: 1020, name: "حوراء احمد العمر", grade: "الثالث الأساسي", section: "A", pwd: "h1020" },
-            { id: 1305, name: "حيدر علي صغير", grade: "الثالث الأساسي", section: "A", pwd: "h1305" },
-            { id: 1345, name: "رهف يوسف الشهاب", grade: "الثالث الأساسي", section: "A", pwd: "r1345" },
-            { id: 1024, name: "زهراء احمد العمر", grade: "الثالث الأساسي", section: "A", pwd: "z1024" },
-            { id: 1025, name: "زينب احمد العمر", grade: "الثالث الأساسي", section: "A", pwd: "z1025" },
-            { id: 1277, name: "عبدالرحمن خليل طوش", grade: "الثالث الأساسي", section: "A", pwd: "a1277" },
-            { id: 1344, name: "علي حسين المنصور", grade: "الثالث الأساسي", section: "A", pwd: "a1344" },
-            { id: 1044, name: "علي محمد شادي غنيم", grade: "الثالث الأساسي", section: "A", pwd: "a1044" },
-            { id: 1346, name: "فاتن يامن الشحاده", grade: "الثالث الأساسي", section: "A", pwd: "f1346" },
-            { id: 1032, name: "فاطمه جمعه عساف", grade: "الثالث الأساسي", section: "A", pwd: "f1032" },
-            { id: 1079, name: "لافا محمد جوجان", grade: "الثالث الأساسي", section: "A", pwd: "l1079" },
-            { id: 1087, name: "محمد احمد الحويجه", grade: "الثالث الأساسي", section: "A", pwd: "m1087" },
-            { id: 1035, name: "محمد احمد عليوي", grade: "الثالث الأساسي", section: "A", pwd: "m1035" },
-            { id: 1036, name: "محمد حسن احمد", grade: "الثالث الأساسي", section: "A", pwd: "m1036" },
-            { id: 1279, name: "محمد شادي حسين", grade: "الثالث الأساسي", section: "A", pwd: "m1279" },
-            { id: 1064, name: "محمد عبد المنعم الصفو المسلاتي", grade: "الثالث الأساسي", section: "A", pwd: "m1064" },
-            { id: 1082, name: "محمد غياث الحفيان", grade: "الثالث الأساسي", section: "A", pwd: "m1082" },
-            { id: 1274, name: "محمد هيثم العبد", grade: "الثالث الأساسي", section: "A", pwd: "m1274" },
-            { id: 1276, name: "مها فهد الهلال", grade: "الثالث الأساسي", section: "A", pwd: "m1276" },
-            { id: 1041, name: "نادر دحام الفرج", grade: "الثالث الأساسي", section: "A", pwd: "n1041" },
-            { id: 1278, name: "ورده جمعه السماعيل", grade: "الثالث الأساسي", section: "A", pwd: "w1278" },
-            { id: 1085, name: "يامن خالد الهلال", grade: "الثالث الأساسي", section: "A", pwd: "y1085" },
-            { id: 1280, name: "يزن احمد العباس", grade: "الثالث الأساسي", section: "A", pwd: "y1280" },
+            { id: 1312, name: "أحمد ايمن عليوي", grade: "الثاني الأساسي", section: "B", pwd: "a1312" },
+            { id: 1301, name: "احمد خضر الحسن", grade: "الروضة الثالثة", section: "A", pwd: "a1301" },
+            { id: 1244, name: "أحمد زعيان المحمد", grade: "الأول الأساسي", section: "A", pwd: "a1244" },
+            { id: 1355, name: "أحمد عبدالمنعم رجب", grade: "الأول الأساسي", section: "B", pwd: "a1355" },
+            { id: 957, name: "أحمد فادي المطير", grade: "الأول الأساسي", section: "A", pwd: "a957" },
+            { id: 1357, name: "أحمد محمد الابراهيم", grade: "الأول الأساسي", section: "B", pwd: "a1357" },
             { id: 1284, name: "اريام صالح الموسى", grade: "الرابع الأساسي", section: "A", pwd: "a1284" },
+            { id: 1230, name: "اريج احمد الحويجه", grade: "الأول الأساسي", section: "A", pwd: "a1230" },
+            { id: 1052, name: "اسراء خلف الاحمد", grade: "الثالث الأساسي", section: "A", pwd: "a1052" },
+            { id: 1132, name: "اسراء مصطفى الباشان", grade: "الخامس الأساسي", section: "A", pwd: "a1132" },
+            { id: 1364, name: "اسراء يوسف الشلاش", grade: "الروضة الثالثة", section: "A", pwd: "a1364" },
+            { id: 1350, name: "اسعد احمد العمر", grade: "السادس الأساسي", section: "A", pwd: "a1350" },
+            { id: 1070, name: "اسلام رمضان العبد المحمد", grade: "الثالث الأساسي", section: "A", pwd: "a1070" },
+            { id: 1323, name: "اسلام عمر الجاسم", grade: "الثاني الأساسي", section: "A", pwd: "a1323" },
+            { id: 1275, name: "اسلام هيثم العبد", grade: "الثالث الأساسي", section: "A", pwd: "a1275" },
             { id: 1291, name: "اسماعيل عدنان حميده", grade: "الرابع الأساسي", section: "A", pwd: "a1291" },
+            { id: 1053, name: "اسماعيل مصطفى الباشان", grade: "الثالث الأساسي", section: "A", pwd: "a1053" },
+            { id: 1306, name: "اسيل محمد العيسى", grade: "الروضة الثالثة", section: "A", pwd: "a1306" },
+            { id: 1353, name: "اسينات لشتري جوجان", grade: "الأول الأساسي", section: "B", pwd: "a1353" },
+            { id: 1356, name: "اكرم خالد الحريري", grade: "الروضة الثالثة", section: "A", pwd: "a1356" },
+            { id: 1366, name: "الاء موسى الرميله", grade: "الروضة الثالثة", section: "A", pwd: "a1366" },
+            { id: 959, name: "الين خالد العليوي الحلبي", grade: "الثاني الأساسي", section: "B", pwd: "a959" },
+            { id: 1294, name: "امل احمد الهلال", grade: "الروضة الثالثة", section: "A", pwd: "a1294" },
+            { id: 1240, name: "أمل خضر الحسن", grade: "الأول الأساسي", section: "B", pwd: "a1240" },
+            { id: 1245, name: "أمل عيسى العلي", grade: "الأول الأساسي", section: "A", pwd: "a1245" },
+            { id: 1258, name: "امون عبدالله باجوق", grade: "الروضة الثالثة", section: "A", pwd: "a1258" },
+            { id: 1255, name: "امير عمر الصالح", grade: "الأول الأساسي", section: "B", pwd: "a1255" },
+            { id: 1315, name: "أمير محمد شادي غنيم", grade: "الثاني الأساسي", section: "B", pwd: "a1315" },
+            { id: 1343, name: "امير محمود الحتاوش", grade: "الأول الأساسي", section: "B", pwd: "a1343" },
+            { id: 1226, name: "امينة فادي الاحمد", grade: "الروضة الثالثة", section: "A", pwd: "a1226" },
+            { id: 1073, name: "امينه محمد جوجان", grade: "الثالث الأساسي", section: "A", pwd: "a1073" },
+            { id: 1362, name: "اناغيم فادي الشلاش", grade: "الأول الأساسي", section: "A", pwd: "a1362" },
+            { id: 993, name: "ايمان علي مصطفى", grade: "الثاني الأساسي", section: "A", pwd: "a993" },
+            { id: 1298, name: "ايناس حسين الحتاوش", grade: "الروضة الثالثة", section: "A", pwd: "a1298" },
+            { id: 1360, name: "ايهم محمد الموسى", grade: "الأول الأساسي", section: "B", pwd: "a1360" },
+            { id: 934, name: "بهاء خالد الهلال", grade: "الأول الأساسي", section: "B", pwd: "b934" },
+            { id: 1093, name: "بيان جمعه الحتاوش", grade: "الثالث الأساسي", section: "A", pwd: "b1093" },
+            { id: 1290, name: "جاد حسن شعبوق", grade: "الثاني الأساسي", section: "B", pwd: "j1290" },
+            { id: 1313, name: "جعفر فادي المطير", grade: "الثاني الأساسي", section: "A", pwd: "j1313" },
+            { id: 1375, name: "جنا خالد الهلال", grade: "السادس الأساسي", section: "A", pwd: "j1375" },
             { id: 1116, name: "جنان خالد الهلال", grade: "الرابع الأساسي", section: "A", pwd: "j1116" },
             { id: 1106, name: "جنان دحام الفرج", grade: "الرابع الأساسي", section: "A", pwd: "j1106" },
             { id: 1339, name: "جنان عدنان بلحس", grade: "الرابع الأساسي", section: "A", pwd: "j1339" },
-            { id: 1283, name: "حنان حسين الحتاوش", grade: "الرابع الأساسي", section: "A", pwd: "h1283" },
-            { id: 1074, name: "حوراء ياسر المرعي", grade: "الرابع الأساسي", section: "A", pwd: "h1074" },
-            { id: 1287, name: "خليل عمر الجاسم", grade: "الرابع الأساسي", section: "A", pwd: "kh1287" },
-            { id: 1094, name: "خوله شمس الدين العبدالله", grade: "الرابع الأساسي", section: "A", pwd: "kh1094" },
-            { id: 1104, name: "رقيه رمضان العبد المحمد", grade: "الرابع الأساسي", section: "A", pwd: "r1104" },
-            { id: 1112, name: "شام ايمن عليوي", grade: "الرابع الأساسي", section: "A", pwd: "sh1112" },
-            { id: 1349, name: "عبدالله هيثم العبد", grade: "الرابع الأساسي", section: "A", pwd: "a1349" },
-            { id: 1123, name: "عيسى الحسن موسى الرميله", grade: "الرابع الأساسي", section: "A", pwd: "a1123" },
-            { id: 1127, name: "فاطمه حسين المحمد", grade: "الرابع الأساسي", section: "A", pwd: "f1127" },
-            { id: 1098, name: "فاطمه يوسف جاسم", grade: "الرابع الأساسي", section: "A", pwd: "f1098" },
-            { id: 1086, name: "فريحه زعيان المحمد", grade: "الرابع الأساسي", section: "A", pwd: "f1086" },
-            { id: 1096, name: "لامار احمد الرحال", grade: "الرابع الأساسي", section: "A", pwd: "l1096" },
-            { id: 1285, name: "محمد خليل طوش", grade: "الرابع الأساسي", section: "A", pwd: "m1285" },
-            { id: 1081, name: "محمد عريف العيسى العريف", grade: "الرابع الأساسي", section: "A", pwd: "m1081" },
-            { id: 1286, name: "محمد ياسر المرعي", grade: "الرابع الأساسي", section: "A", pwd: "m1286" },
-            { id: 1130, name: "مريم جمعه السماعيل", grade: "الرابع الأساسي", section: "A", pwd: "m1130" },
-            { id: 1102, name: "نور صالح الموسى", grade: "الرابع الأساسي", section: "A", pwd: "n1102" },
-            { id: 1113, name: "هنادي بركات السليمان", grade: "الرابع الأساسي", section: "A", pwd: "h1113" },
-            { id: 1118, name: "يحي حسين الحتاوش", grade: "الرابع الأساسي", section: "A", pwd: "y1118" },
-            { id: 1114, name: "يزن طارق الاحمد", grade: "الرابع الأساسي", section: "A", pwd: "y1114" },
-            { id: 1103, name: "يوسف ايمن الهواري", grade: "الثالث الأساسي", section: "A", pwd: "y1103" },
-            { id: 1115, name: "يوسف عمر الجاسم", grade: "الرابع الأساسي", section: "A", pwd: "y1115" },
-            { id: 1132, name: "اسراء مصطفى الباشان", grade: "الخامس الأساسي", section: "A", pwd: "a1132" },
+            { id: 1347, name: "جنى آذاد حيدر", grade: "الثالث الأساسي", section: "A", pwd: "j1347" },
+            { id: 1264, name: "جنى ايمن عليوي", grade: "الأول الأساسي", section: "B", pwd: "j1264" },
+            { id: 1238, name: "جواد حسن الشهاب", grade: "الأول الأساسي", section: "B", pwd: "j1238" },
+            { id: 955, name: "جود حسن الحتاوش", grade: "الأول الأساسي", section: "A", pwd: "j955" },
+            { id: 1359, name: "جود قتيبه سلامه", grade: "الأول الأساسي", section: "A", pwd: "j1359" },
+            { id: 932, name: "جود محمود الحتاوش", grade: "الأول الأساسي", section: "B", pwd: "j932" },
+            { id: 1296, name: "جومانا حسن الحتاوش", grade: "الروضة الثالثة", section: "A", pwd: "j1296" },
+            { id: 1239, name: "حسن خضر الحسن", grade: "الأول الأساسي", section: "B", pwd: "h1239" },
+            { id: 1227, name: "حسن هيثم العبد", grade: "الروضة الثالثة", section: "A", pwd: "h1227" },
             { id: 1335, name: "حسين طارق الاحمد", grade: "الخامس الأساسي", section: "A", pwd: "h1335" },
+            { id: 923, name: "حسين علي العمر", grade: "الأول الأساسي", section: "A", pwd: "h923" },
+            { id: 1363, name: "حسين فادي الشلاش", grade: "الأول الأساسي", section: "A", pwd: "h1363" },
+            { id: 1235, name: "حسين محمد الحتاوش", grade: "الأول الأساسي", section: "A", pwd: "h1235" },
+            { id: 1310, name: "حمدان ماجد الجاسم", grade: "الثاني الأساسي", section: "B", pwd: "h1310" },
+            { id: 970, name: "حمزه يامن الشحاده", grade: "الثاني الأساسي", section: "A", pwd: "h970" },
+            { id: 1311, name: "حميده فادي المطير", grade: "الثاني الأساسي", section: "A", pwd: "h1311" },
+            { id: 1283, name: "حنان حسين الحتاوش", grade: "الرابع الأساسي", section: "A", pwd: "h1283" },
+            { id: 1012, name: "حنين محمود الحتاوش", grade: "الثاني الأساسي", section: "B", pwd: "h1012" },
+            { id: 1020, name: "حوراء احمد العمر", grade: "الثالث الأساسي", section: "A", pwd: "h1020" },
+            { id: 1074, name: "حوراء ياسر المرعي", grade: "الرابع الأساسي", section: "A", pwd: "h1074" },
+            { id: 1263, name: "حيدر احمد العمر", grade: "الأول الأساسي", section: "A", pwd: "h1263" },
+            { id: 1352, name: "حيدر حسين الحتاوش", grade: "الثاني الأساسي", section: "A", pwd: "h1352" },
+            { id: 1305, name: "حيدر علي صغير", grade: "الثالث الأساسي", section: "A", pwd: "h1305" },
+            { id: 1178, name: "خالد حسين المحمد", grade: "السادس الأساسي", section: "A", pwd: "kh1178" },
+            { id: 948, name: "خانم حسين حتاوش", grade: "الأول الأساسي", section: "A", pwd: "kh948" },
+            { id: 1287, name: "خليل عمر الجاسم", grade: "الرابع الأساسي", section: "A", pwd: "kh1287" },
+            { id: 1361, name: "خولة فادي الشلاش", grade: "الروضة الثالثة", section: "A", pwd: "kh1361" },
+            { id: 1094, name: "خوله شمس الدين العبدالله", grade: "الرابع الأساسي", section: "A", pwd: "kh1094" },
+            { id: 1293, name: "دولفان لشتري جوجان", grade: "الروضة الثالثة", section: "A", pwd: "d1293" },
             { id: 1331, name: "ردينة بركات السليمان", grade: "الخامس الأساسي", section: "A", pwd: "r1331" },
+            { id: 1319, name: "رزان جمعه الحتاوش", grade: "الثاني الأساسي", section: "B", pwd: "r1319" },
+            { id: 1316, name: "رضا موسى الرميله", grade: "الثاني الأساسي", section: "B", pwd: "r1316" },
+            { id: 1252, name: "رغد نصر الدين العريف", grade: "الأول الأساسي", section: "A", pwd: "r1252" },
+            { id: 1358, name: "رغده قتيبه سلامه", grade: "الروضة الثالثة", section: "A", pwd: "r1358" },
+            { id: 1104, name: "رقيه رمضان العبد المحمد", grade: "الرابع الأساسي", section: "A", pwd: "r1104" },
+            { id: 1326, name: "رمال محسن حميدي", grade: "الثاني الأساسي", section: "A", pwd: "r1326" },
+            { id: 1234, name: "رمضان محمد الحتاوش", grade: "الأول الأساسي", section: "A", pwd: "r1234" },
+            { id: 1270, name: "رهام جمعه الحتاوش", grade: "الأول الأساسي", section: "A", pwd: "r1270" },
+            { id: 1345, name: "رهف يوسف الشهاب", grade: "الثالث الأساسي", section: "A", pwd: "r1345" },
+            { id: 1257, name: "رهف يوسف الصالح", grade: "الأول الأساسي", section: "B", pwd: "r1257" },
+            { id: 1143, name: "روان جهاد الاحمد", grade: "السادس الأساسي", section: "A", pwd: "r1143" },
             { id: 1342, name: "روان حسين المحمد", grade: "الخامس الأساسي", section: "A", pwd: "r1342" },
+            { id: 1144, name: "روجده عنتر جوجان", grade: "السادس الأساسي", section: "A", pwd: "r1144" },
+            { id: 1338, name: "ريتاج عدنان بلحس", grade: "الروضة الثالثة", section: "A", pwd: "r1338" },
+            { id: 1268, name: "ريمه ايمن الهواري", grade: "السابع الأساسي", section: "A", pwd: "r1268" },
+            { id: 1254, name: "ريهام صالح الموسى", grade: "الأول الأساسي", section: "B", pwd: "r1254" },
+            { id: 1024, name: "زهراء احمد العمر", grade: "الثالث الأساسي", section: "A", pwd: "z1024" },
             { id: 1332, name: "زهراء احمد عليوي", grade: "الخامس الأساسي", section: "A", pwd: "z1332" },
+            { id: 1365, name: "زين العابدين احمد الاحمد", grade: "الروضة الثالثة", section: "A", pwd: "z1365" },
+            { id: 1025, name: "زينب احمد العمر", grade: "الثالث الأساسي", section: "A", pwd: "z1025" },
             { id: 1328, name: "زينب حسين المنصور", grade: "الخامس الأساسي", section: "A", pwd: "z1328" },
+            { id: 1297, name: "زينب عيسى العلي", grade: "الروضة الثالثة", section: "A", pwd: "z1297" },
+            { id: 1261, name: "زينب يوسف جاسم", grade: "الأول الأساسي", section: "B", pwd: "z1261" },
             { id: 1330, name: "ساره عريف العيسى العريف", grade: "الخامس الأساسي", section: "A", pwd: "s1330" },
             { id: 1329, name: "سكينة عبدالله باجوق", grade: "الخامس الأساسي", section: "A", pwd: "s1329" },
-            { id: 1161, name: "شيراز جمعه الحتاوش", grade: "الخامس الأساسي", section: "A", pwd: "sh1161" },
-            { id: 1147, name: "شيماء محمود الحتاوش", grade: "الخامس الأساسي", section: "A", pwd: "sh1147" },
-            { id: 1327, name: "عبدالكريم اسعد المنصور", grade: "الخامس الأساسي", section: "A", pwd: "a1327" },
-            { id: 1336, name: "عمر طارق الاحمد", grade: "الخامس الأساسي", section: "A", pwd: "a1336" },
-            { id: 1334, name: "مالك يوسف الشهاب", grade: "الخامس الأساسي", section: "A", pwd: "m1334" },
-            { id: 1333, name: "مايا محمد الحريري", grade: "الخامس الأساسي", section: "A", pwd: "m1333" },
-            { id: 1153, name: "ميس فهد الهلال", grade: "الخامس الأساسي", section: "A", pwd: "m1153" },
-            { id: 1281, name: "نور احمد العباس", grade: "الخامس الأساسي", section: "A", pwd: "n1281" },
-            { id: 1350, name: "اسعد احمد العمر", grade: "السادس الأساسي", section: "A", pwd: "a1350" },
-            { id: 1375, name: "جنا خالد الهلال", grade: "السادس الأساسي", section: "A", pwd: "j1375" },
-            { id: 1178, name: "خالد حسين المحمد", grade: "السادس الأساسي", section: "A", pwd: "kh1178" },
-            { id: 1143, name: "روان جهاد الاحمد", grade: "السادس الأساسي", section: "A", pwd: "r1143" },
-            { id: 1144, name: "روجده عنتر جوجان", grade: "السادس الأساسي", section: "A", pwd: "r1144" },
             { id: 1145, name: "سلسبيل عريف العيسى العريف", grade: "السادس الأساسي", section: "A", pwd: "s1145" },
             { id: 1146, name: "سوزان احمد العمر", grade: "السادس الأساسي", section: "A", pwd: "s1146" },
+            { id: 1008, name: "سيلين حسين المحمد", grade: "الثاني الأساسي", section: "A", pwd: "s1008" },
+            { id: 1112, name: "شام ايمن عليوي", grade: "الرابع الأساسي", section: "A", pwd: "sh1112" },
+            { id: 1317, name: "شايش شمس الدين العبدالله", grade: "الثاني الأساسي", section: "B", pwd: "sh1317" },
+            { id: 1376, name: "شهد احمد النطيح", grade: "الأول الأساسي", section: "B", pwd: "s1376" },
+            { id: 1161, name: "شيراز جمعه الحتاوش", grade: "الخامس الأساسي", section: "A", pwd: "sh1161" },
+            { id: 1324, name: "شيماء خلف الاحمد", grade: "الثاني الأساسي", section: "B", pwd: "sh1324" },
+            { id: 1147, name: "شيماء محمود الحتاوش", grade: "الخامس الأساسي", section: "A", pwd: "sh1147" },
             { id: 1304, name: "صفا علي الصغير", grade: "السادس الأساسي", section: "A", pwd: "s1304" },
+            { id: 919, name: "عامر محمد الحريري", grade: "الروضة الثالثة", section: "B", pwd: "a919" },
+            { id: 1303, name: "عباس محمد العيسى", grade: "الأول الأساسي", section: "A", pwd: "a1303" },
+            { id: 1325, name: "عبد العظيم عريف العيسى العريف", grade: "الثاني الأساسي", section: "A", pwd: "a1325" },
             { id: 1179, name: "عبد القادر عبد الحميد العوض", grade: "السادس الأساسي", section: "A", pwd: "a1179" },
+            { id: 1277, name: "عبدالرحمن خليل طوش", grade: "الثالث الأساسي", section: "A", pwd: "a1277" },
+            { id: 1341, name: "عبدالرحمن محمد الحماده", grade: "الروضة الثالثة", section: "A", pwd: "a1341" },
+            { id: 1327, name: "عبدالكريم اسعد المنصور", grade: "الخامس الأساسي", section: "A", pwd: "a1327" },
+            { id: 1307, name: "عبدالله احمد الهلال", grade: "الثاني الأساسي", section: "A", pwd: "a1307" },
+            { id: 1349, name: "عبدالله هيثم العبد", grade: "الرابع الأساسي", section: "A", pwd: "a1349" },
+            { id: 988, name: "عرب محمد الموسى", grade: "الثاني الأساسي", section: "A", pwd: "a988" },
+            { id: 1322, name: "علي احمد الحويجه", grade: "الثاني الأساسي", section: "B", pwd: "a1322" },
             { id: 1165, name: "علي آذاد حيدر", grade: "السادس الأساسي", section: "A", pwd: "a1165" },
+            { id: 1273, name: "علي حسن محمد", grade: "الثاني الأساسي", section: "B", pwd: "a1273" },
+            { id: 1344, name: "علي حسين المنصور", grade: "الثالث الأساسي", section: "A", pwd: "a1344" },
+            { id: 1030, name: "علي حسين محمد الموسى", grade: "الثاني الأساسي", section: "B", pwd: "a1030" },
+            { id: 939, name: "علي محمد المطير", grade: "الأول الأساسي", section: "A", pwd: "a939" },
+            { id: 1044, name: "علي محمد شادي غنيم", grade: "الثالث الأساسي", section: "A", pwd: "a1044" },
+            { id: 1266, name: "علي مصلح وكاع", grade: "الأول الأساسي", section: "B", pwd: "a1266" },
+            { id: 1354, name: "عمر جمعة السماعيل", grade: "الأول الأساسي", section: "A", pwd: "a1354" },
+            { id: 1336, name: "عمر طارق الاحمد", grade: "الخامس الأساسي", section: "A", pwd: "a1336" },
+            { id: 1006, name: "عمر محمد الحماده", grade: "الأول الأساسي", section: "B", pwd: "a1006" },
+            { id: 1260, name: "عمر محمد جوجان", grade: "الأول الأساسي", section: "B", pwd: "a1260" },
+            { id: 1123, name: "عيسى الحسن موسى الرميله", grade: "الرابع الأساسي", section: "A", pwd: "a1123" },
+            { id: 1225, name: "غزوة فادي الاحمد", grade: "الأول الأساسي", section: "B", pwd: "gh1225" },
+            { id: 1308, name: "غسان احمد الرحال", grade: "الثاني الأساسي", section: "A", pwd: "gh1308" },
+            { id: 1346, name: "فاتن يامن الشحاده", grade: "الثالث الأساسي", section: "A", pwd: "f1346" },
+            { id: 1032, name: "فاطمه جمعه عساف", grade: "الثالث الأساسي", section: "A", pwd: "f1032" },
+            { id: 1127, name: "فاطمه حسين المحمد", grade: "الرابع الأساسي", section: "A", pwd: "f1127" },
+            { id: 1367, name: "فاطمه علي العمر", grade: "الثاني الأساسي", section: "B", pwd: "f1367" },
+            { id: 1098, name: "فاطمه يوسف جاسم", grade: "الرابع الأساسي", section: "A", pwd: "f1098" },
+            { id: 1086, name: "فريحه زعيان المحمد", grade: "الرابع الأساسي", section: "A", pwd: "f1086" },
             { id: 1149, name: "فضل دحام الفرج", grade: "السادس الأساسي", section: "A", pwd: "f1149" },
+            { id: 1272, name: "كاترين راتب العلي", grade: "الأول الأساسي", section: "A", pwd: "k1272" },
+            { id: 1229, name: "كرم عبد الحميد العوض", grade: "الأول الأساسي", section: "B", pwd: "k1229" },
+            { id: 1079, name: "لافا محمد جوجان", grade: "الثالث الأساسي", section: "A", pwd: "l1079" },
+            { id: 1096, name: "لامار احمد الرحال", grade: "الرابع الأساسي", section: "A", pwd: "l1096" },
             { id: 1162, name: "لمى عبد المنعم الصفو المسلاتي", grade: "السادس الأساسي", section: "A", pwd: "l1162" },
             { id: 1150, name: "ليلى حمزه ساير", grade: "السادس الأساسي", section: "A", pwd: "l1150" },
-            { id: 1337, name: "محمود حسن احمد", grade: "السادس الأساسي", section: "A", pwd: "m1337" },
-            { id: 1180, name: "مريم حسن الحتاوش", grade: "السادس الأساسي", section: "A", pwd: "m1180" },
-            { id: 1152, name: "ملك حسن احمد", grade: "السادس الأساسي", section: "A", pwd: "m1152" },
-            { id: 1289, name: "هنادي حسن شعبوق", grade: "السادس الأساسي", section: "A", pwd: "h1289" },
-            { id: 1182, name: "ورود شمس الدين العبد الله", grade: "السادس الأساسي", section: "A", pwd: "w1182" },
-            { id: 1154, name: "يامن فادي المطير", grade: "السادس الأساسي", section: "A", pwd: "y1154" },
-            { id: 1268, name: "ريمه ايمن الهواري", grade: "السابع الأساسي", section: "A", pwd: "r1268" },
-            { id: 1288, name: "ميرا محمد حاج طالب", grade: "السابع الأساسي", section: "A", pwd: "m1288" },
-            { id: 1301, name: "احمد خضر الحسن", grade: "الروضة الثالثة", section: "A", pwd: "a1301" },
-            { id: 1364, name: "اسراء يوسف الشلاش", grade: "الروضة الثالثة", section: "A", pwd: "a1364" },
-            { id: 1306, name: "اسيل محمد العيسى", grade: "الروضة الثالثة", section: "A", pwd: "a1306" },
-            { id: 1356, name: "اكرم خالد الحريري", grade: "الروضة الثالثة", section: "A", pwd: "a1356" },
-            { id: 1366, name: "الاء موسى الرميله", grade: "الروضة الثالثة", section: "A", pwd: "a1366" },
-            { id: 1294, name: "امل احمد الهلال", grade: "الروضة الثالثة", section: "A", pwd: "a1294" },
-            { id: 1258, name: "امون عبدالله باجوق", grade: "الروضة الثالثة", section: "A", pwd: "a1258" },
-            { id: 1226, name: "امينة فادي الاحمد", grade: "الروضة الثالثة", section: "A", pwd: "a1226" },
-            { id: 1298, name: "ايناس حسين الحتاوش", grade: "الروضة الثالثة", section: "A", pwd: "a1298" },
-            { id: 1296, name: "جومانا حسن الحتاوش", grade: "الروضة الثالثة", section: "A", pwd: "j1296" },
-            { id: 1227, name: "حسن هيثم العبد", grade: "الروضة الثالثة", section: "A", pwd: "h1227" },
-            { id: 1361, name: "خولة فادي الشلاش", grade: "الروضة الثالثة", section: "A", pwd: "kh1361" },
-            { id: 1293, name: "دولفان لشتري جوجان", grade: "الروضة الثالثة", section: "A", pwd: "d1293" },
-            { id: 1358, name: "رغده قتيبه سلامه", grade: "الروضة الثالثة", section: "A", pwd: "r1358" },
-            { id: 1338, name: "ريتاج عدنان بلحس", grade: "الروضة الثالثة", section: "A", pwd: "r1338" },
-            { id: 1365, name: "زين العابدين احمد الاحمد", grade: "الروضة الثالثة", section: "A", pwd: "z1365" },
-            { id: 1297, name: "زينب عيسى العلي", grade: "الروضة الثالثة", section: "A", pwd: "z1297" },
-            { id: 919, name: "عامر محمد الحريري", grade: "الروضة الثالثة", section: "B", pwd: "a919" },
-            { id: 1341, name: "عبدالرحمن محمد الحماده", grade: "الروضة الثالثة", section: "A", pwd: "a1341" },
             { id: 1295, name: "مادلين ماجد الجاسم", grade: "الروضة الثالثة", section: "B", pwd: "m1295" },
+            { id: 1334, name: "مالك يوسف الشهاب", grade: "الخامس الأساسي", section: "A", pwd: "m1334" },
             { id: 1299, name: "ماهر بركات السليمان", grade: "الروضة الثالثة", section: "B", pwd: "m1299" },
+            { id: 1333, name: "مايا محمد الحريري", grade: "الخامس الأساسي", section: "A", pwd: "m1333" },
+            { id: 1087, name: "محمد احمد الحويجه", grade: "الثالث الأساسي", section: "A", pwd: "m1087" },
+            { id: 981, name: "محمد احمد الهلال", grade: "الثاني الأساسي", section: "A", pwd: "m981" },
+            { id: 1035, name: "محمد احمد عليوي", grade: "الثالث الأساسي", section: "A", pwd: "m1035" },
+            { id: 1036, name: "محمد حسن احمد", grade: "الثالث الأساسي", section: "A", pwd: "m1036" },
+            { id: 1242, name: "محمد حيدر حيدر", grade: "الأول الأساسي", section: "B", pwd: "m1242" },
+            { id: 949, name: "محمد خالد المرعي", grade: "الأول الأساسي", section: "B", pwd: "m949" },
+            { id: 997, name: "محمد خلف الاحمد", grade: "الثاني الأساسي", section: "B", pwd: "m997" },
+            { id: 1285, name: "محمد خليل طوش", grade: "الرابع الأساسي", section: "A", pwd: "m1285" },
+            { id: 1279, name: "محمد شادي حسين", grade: "الثالث الأساسي", section: "A", pwd: "m1279" },
             { id: 935, name: "محمد شمس الدين العبدالله", grade: "الروضة الثالثة", section: "B", pwd: "m935" },
+            { id: 1043, name: "محمد عبد الله عثمان", grade: "الثاني الأساسي", section: "B", pwd: "m1043" },
+            { id: 1064, name: "محمد عبد المنعم الصفو المسلاتي", grade: "الثالث الأساسي", section: "A", pwd: "m1064" },
+            { id: 1256, name: "محمد عبدالله باجوق", grade: "الأول الأساسي", section: "A", pwd: "m1256" },
+            { id: 1340, name: "محمد عدنان بلحس", grade: "الأول الأساسي", section: "B", pwd: "m1340" },
+            { id: 1081, name: "محمد عريف العيسى العريف", grade: "الرابع الأساسي", section: "A", pwd: "m1081" },
+            { id: 1253, name: "محمد علي نصر الدين العريف", grade: "الأول الأساسي", section: "A", pwd: "m1253" },
+            { id: 1082, name: "محمد غياث الحفيان", grade: "الثالث الأساسي", section: "A", pwd: "m1082" },
+            { id: 1300, name: "محمد محمود المرعي", grade: "الأول الأساسي", section: "A", pwd: "m1300" },
+            { id: 1274, name: "محمد هيثم العبد", grade: "الثالث الأساسي", section: "A", pwd: "m1274" },
+            { id: 1286, name: "محمد ياسر المرعي", grade: "الرابع الأساسي", section: "A", pwd: "m1286" },
+            { id: 1065, name: "محمد يوسف الشهاب", grade: "الثاني الأساسي", section: "A", pwd: "m1065" },
+            { id: 1337, name: "محمود حسن احمد", grade: "السادس الأساسي", section: "A", pwd: "m1337" },
+            { id: 1130, name: "مريم جمعه السماعيل", grade: "الرابع الأساسي", section: "A", pwd: "m1130" },
+            { id: 1180, name: "مريم حسن الحتاوش", grade: "السادس الأساسي", section: "A", pwd: "m1180" },
+            { id: 1228, name: "مريم فهد الهلال", grade: "الأول الأساسي", section: "B", pwd: "m1228" },
             { id: 1259, name: "ملاك عبدالله باجوق", grade: "الروضة الثالثة", section: "A", pwd: "m1259" },
+            { id: 1309, name: "ملاك ماجد الجاسم", grade: "الثاني الأساسي", section: "B", pwd: "m1309" },
+            { id: 1152, name: "ملك حسن احمد", grade: "السادس الأساسي", section: "A", pwd: "m1152" },
             { id: 1219, name: "ملك حسين حتاوش", grade: "الروضة الثالثة", section: "A", pwd: "m1219" },
-            { id: 1262, name: "مهى نصرالدين العريف", grade: "الروضة الثالثة", section: "A", pwd: "m1262" }
+            { id: 1276, name: "مها فهد الهلال", grade: "الثالث الأساسي", section: "A", pwd: "m1276" },
+            { id: 1002, name: "مهدي صالح الشحاده", grade: "الأول الأساسي", section: "B", pwd: "m1002" },
+            { id: 1262, name: "مهى نصرالدين العريف", grade: "الروضة الثالثة", section: "A", pwd: "m1262" },
+            { id: 1288, name: "ميرا محمد حاج طالب", grade: "السابع الأساسي", section: "A", pwd: "m1288" },
+            { id: 1153, name: "ميس فهد الهلال", grade: "الخامس الأساسي", section: "A", pwd: "m1153" },
+            { id: 1041, name: "نادر دحام الفرج", grade: "الثالث الأساسي", section: "A", pwd: "n1041" },
+            { id: 1271, name: "ناديا راتب العلي", grade: "الأول الأساسي", section: "A", pwd: "n1271" },
+            { id: 1292, name: "نايا الصادق محمد اسماعيل", grade: "الأول الأساسي", section: "B", pwd: "n1292" },
+            { id: 1243, name: "نايا محسن حميدي", grade: "الأول الأساسي", section: "A", pwd: "n1243" },
+            { id: 1269, name: "نسرين حسن الحتاوش", grade: "الأول الأساسي", section: "A", pwd: "n1269" },
+            { id: 1281, name: "نور احمد العباس", grade: "الخامس الأساسي", section: "A", pwd: "n1281" },
+            { id: 1241, name: "نور الهدى احمد عليوي", grade: "الأول الأساسي", section: "B", pwd: "n1241" },
+            { id: 1102, name: "نور صالح الموسى", grade: "الرابع الأساسي", section: "A", pwd: "n1102" },
+            { id: 1231, name: "نور محمد الحتاوش", grade: "الأول الأساسي", section: "A", pwd: "n1231" },
+            { id: 1237, name: "نورهان جمعة علي السماعيل", grade: "الأول الأساسي", section: "A", pwd: "n1237" },
+            { id: 1113, name: "هنادي بركات السليمان", grade: "الرابع الأساسي", section: "A", pwd: "h1113" },
+            { id: 1289, name: "هنادي حسن شعبوق", grade: "السادس الأساسي", section: "A", pwd: "h1289" },
+            { id: 1278, name: "ورده جمعه السماعيل", grade: "الثالث الأساسي", section: "A", pwd: "w1278" },
+            { id: 1182, name: "ورود شمس الدين العبد الله", grade: "السادس الأساسي", section: "A", pwd: "w1182" },
+            { id: 1321, name: "وفاء خليل طوش", grade: "الثاني الأساسي", section: "A", pwd: "w1321" },
+            { id: 1071, name: "وليد خالد المحمد", grade: "الثاني الأساسي", section: "B", pwd: "w1071" },
+            { id: 1377, name: "ياسمين فراس الخليل", grade: "الثاني الأساسي", section: "A", pwd: "a1377" },
+            { id: 1267, name: "يامن ايمن الهواري", grade: "الأول الأساسي", section: "A", pwd: "y1267" },
+            { id: 1085, name: "يامن خالد الهلال", grade: "الثالث الأساسي", section: "A", pwd: "y1085" },
+            { id: 1154, name: "يامن فادي المطير", grade: "السادس الأساسي", section: "A", pwd: "y1154" },
+            { id: 1118, name: "يحي حسين الحتاوش", grade: "الرابع الأساسي", section: "A", pwd: "y1118" },
+            { id: 1280, name: "يزن احمد العباس", grade: "الثالث الأساسي", section: "A", pwd: "y1280" },
+            { id: 1114, name: "يزن طارق الاحمد", grade: "الرابع الأساسي", section: "A", pwd: "y1114" },
+            { id: 1103, name: "يوسف ايمن الهواري", grade: "الثالث الأساسي", section: "A", pwd: "y1103" },
+            { id: 1302, name: "يوسف عبدالله باجوق", grade: "الثاني الأساسي", section: "A", pwd: "y1302" },
+            { id: 1115, name: "يوسف عمر الجاسم", grade: "الرابع الأساسي", section: "A", pwd: "y1115" },
+            { id: 1320, name: "يوسف مصطفى الباشان", grade: "الثاني الأساسي", section: "A", pwd: "y1320" }
         ];
+
+        function normalizeArabicName(name) {
+            return name.trim().replace(/[أإآ]/g, 'ا');
+        }
+        
+        // ترتيب قاعدة البيانات بالكامل أبجديًا حسب الاسم
+        schoolStudentsDatabase.sort((a, b) =>
+            normalizeArabicName(a.name).localeCompare(normalizeArabicName(b.name), 'ar')
+        );
 
         let currentUser = null;
 
@@ -995,7 +1022,7 @@
             if (studentGradeSelect) studentGradeSelect.innerHTML = gradesOptions;
             if (parentGradeSelect) parentGradeSelect.innerHTML = gradesOptions;
             
-            updateGradesPermissionButtonUI();
+            updateAdminPermissionsButtonsUI();
             updateAssignedDayName();
             updateDueDateDayName();
         };
@@ -1219,13 +1246,14 @@
                 showTab('calendar-view');
             }
             await checkNotificationsIndicator();
+            await checkTeacherGradingAccessState();
         }
 
         function populateAdminStudentDropdown() {
             const dropdown = document.getElementById('admin-select-target-student');
             if (!dropdown) return;
 
-            let availableStudents = schoolStudentsDatabase;
+            let availableStudents = [...schoolStudentsDatabase];
             if (currentUser.role === 'teacher') {
                 let teacherGrades = currentUser.grades || [];
                 availableStudents = schoolStudentsDatabase.filter(s => {
@@ -1233,6 +1261,9 @@
                     return teacherGrades.includes(fullG) || teacherGrades.includes(s.grade);
                 });
             }
+
+            // ضمان الترتيب الأبجدي داخل القائمة
+            availableStudents.sort((a, b) => normalizeArabicName(a.name).localeCompare(normalizeArabicName(b.name), 'ar'));
 
             dropdown.innerHTML = `<option value="">-- اضغط هنا لاختيار تلميذ لعرض بطاقته وأجندته --</option>` + 
                 availableStudents.map(st => `<option value="${st.id}">[رقم: ${st.id}] - ${st.name} (${st.grade} ${st.section})</option>`).join('');
@@ -1275,7 +1306,6 @@
             }
             if (gradesSelect) gradesSelect.innerHTML = optionsHtml;
             
-            // إضافة خيار "جميع الصفوف والشعب" كخيار أول في لوحة المدير لتصدير الكل
             if (adminViewGrade) {
                 if (currentUser.role === 'admin') {
                     adminViewGrade.innerHTML = `<option value="all_grades">📊 جميع الصفوف والشعب (تصدير شامل)</option>` + optionsHtml;
@@ -1331,6 +1361,9 @@
                 if (s.section && s.section !== targetSection) return false;
                 return true;
             });
+
+            // ترتيب أبجدي لأسماء الطلاب داخل خانات الاختيار
+            studentsList.sort((a, b) => normalizeArabicName(a.name).localeCompare(normalizeArabicName(b.name), 'ar'));
 
             if (studentsList.length === 0) {
                 container.innerHTML = `<div class="p-2 text-slate-400 col-span-4 text-center">لا توجد أسماء طلاب مسجلة لهذه الشعبة.</div>`;
@@ -1668,7 +1701,6 @@
             }
         }
 
-        // --- دوال جلب وحفظ العلامات وإذن الإدارة عبر سحابة Firebase ---
         async function fetchCloudGrades() {
             try {
                 const snapshot = await gradesDbRef.once('value');
@@ -1691,29 +1723,121 @@
             }
         }
 
-        async function getCloudGradesPermission() {
+        // --- دوال صلاحية ظهور العلامات للطلاب (مستقلة) ---
+        async function getStudentGradesVisibility() {
             try {
-                const snapshot = await gradesPermissionDbRef.once('value');
+                const snapshot = await studentGradesVisibilityDbRef.once('value');
                 const val = snapshot.val();
-                if (val !== null) {
-                    return val === true;
-                }
+                if (val !== null) return val === true;
             } catch (e) {}
-            return JSON.parse(localStorage.getItem('admin_grades_permission') || 'false');
+            return JSON.parse(localStorage.getItem('admin_student_grades_visibility') || 'false');
         }
 
-        async function setCloudGradesPermission(newState) {
-            localStorage.setItem('admin_grades_permission', JSON.stringify(newState));
+        async function setStudentGradesVisibility(newState) {
+            localStorage.setItem('admin_student_grades_visibility', JSON.stringify(newState));
             try {
-                await gradesPermissionDbRef.set(newState);
+                await studentGradesVisibilityDbRef.set(newState);
                 return true;
             } catch (e) {
                 return false;
             }
         }
-        // -------------------------------------------------------------
+
+        // --- دوال صلاحية رصد العلامات للمعلمين (مستقلة) ---
+        async function getTeacherGradingPermission() {
+            try {
+                const snapshot = await teacherGradingPermissionDbRef.once('value');
+                const val = snapshot.val();
+                if (val !== null) return val === true;
+            } catch (e) {}
+            return JSON.parse(localStorage.getItem('admin_teacher_grading_permission') || 'true');
+        }
+
+        async function setTeacherGradingPermission(newState) {
+            localStorage.setItem('admin_teacher_grading_permission', JSON.stringify(newState));
+            try {
+                await teacherGradingPermissionDbRef.set(newState);
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        async function toggleStudentGradesVisibility() {
+            if (!currentUser || currentUser.role !== 'admin') {
+                alert('عذراً، هذا الإجراء للمدير العام فقط!');
+                return;
+            }
+            let current = await getStudentGradesVisibility();
+            let newState = !current;
+            await setStudentGradesVisibility(newState);
+            await updateAdminPermissionsButtonsUI();
+            alert(newState ? 'تم السماح بظهور العلامات للطلاب وأولياء الأمور بنجاح!' : 'تم إخفاء العلامات عن الطلاب.');
+        }
+
+        async function toggleTeacherGradingPermission() {
+            if (!currentUser || currentUser.role !== 'admin') {
+                alert('عذراً، هذا الإجراء للمدير العام فقط!');
+                return;
+            }
+            let current = await getTeacherGradingPermission();
+            let newState = !current;
+            await setTeacherGradingPermission(newState);
+            await updateAdminPermissionsButtonsUI();
+            await checkTeacherGradingAccessState();
+            alert(newState ? 'تم السماح للمعلمين برصد وتعديل العلامات.' : 'تم توقيف رصد العلامات على الأساتذة تماماً.');
+        }
+
+        async function updateAdminPermissionsButtonsUI() {
+            const btnVisibility = document.getElementById('toggle-student-visibility-btn');
+            const btnGrading = document.getElementById('toggle-grading-permission-btn');
+            
+            if (btnVisibility) {
+                const vis = await getStudentGradesVisibility();
+                if (vis) {
+                    btnVisibility.innerText = "العلامات ظاهرة للطلاب (انقر للإخفاء)";
+                    btnVisibility.className = "bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded text-xs transition cursor-pointer";
+                } else {
+                    btnVisibility.innerText = "العلامات مخفية عن الطلاب (انقر للظهور)";
+                    btnVisibility.className = "bg-red-600 hover:bg-red-700 text-white font-bold px-3 py-1.5 rounded text-xs transition cursor-pointer";
+                }
+            }
+
+            if (btnGrading) {
+                const grad = await getTeacherGradingPermission();
+                if (grad) {
+                    btnGrading.innerText = "رصد العلامات متاح للأساتذة (انقر للإيقاف)";
+                    btnGrading.className = "bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded text-xs transition cursor-pointer";
+                } else {
+                    btnGrading.innerText = "رصد العلامات موقوف (انقر للسماح)";
+                    btnGrading.className = "bg-red-600 hover:bg-red-700 text-white font-bold px-3 py-1.5 rounded text-xs transition cursor-pointer";
+                }
+            }
+        }
+
+        async function checkTeacherGradingAccessState() {
+            if (!currentUser || currentUser.role !== 'teacher') return;
+            const canGrade = await getTeacherGradingPermission();
+            const banner = document.getElementById('teacher-grading-stopped-banner');
+            const saveBtn = document.getElementById('save-grades-btn');
+            const inputs = document.querySelectorAll('.student-grade-input');
+
+            if (!canGrade) {
+                if (banner) banner.classList.remove('hidden');
+                if (saveBtn) saveBtn.classList.add('hidden');
+                inputs.forEach(inp => inp.disabled = true);
+            } else {
+                if (banner) banner.classList.add('hidden');
+                if (saveBtn) saveBtn.classList.remove('hidden');
+                inputs.forEach(inp => inp.disabled = false);
+            }
+        }
 
         async function cleanCorruptedCloudRecords() {
+            if (!currentUser || currentUser.role !== 'admin') {
+                alert('عذراً، هذا الإجراء متاح للمدير العام فقط!');
+                return;
+            }
             if (!confirm('هل تريد تنظيف السحابة من السجلات التالفة أو الفارغة؟')) return;
             const cleanList = await fetchCloudHomeworks();
             const ok = await updateCloudHomeworks(cleanList);
@@ -1802,17 +1926,18 @@
             }
         }
 
+        // --- الحق الحصري للمدير في حذف أي واجب أو نشاط ---
         async function deleteHomeworkByAdmin(hwId) {
+            if (!currentUser || currentUser.role !== 'admin') {
+                alert('عذراً، الحق الحصري في حذف أي واجب أو نشاط متاح للمدير العام فقط!');
+                return;
+            }
+            
             const allHomeworks = await fetchCloudHomeworks();
             const hw = allHomeworks.find(h => String(h.id) === String(hwId));
             if (!hw) return;
 
-            if (currentUser.role !== 'admin' && hw.teacher !== currentUser.name) {
-                alert('عذراً، يمكنك تعديل الأنشطة التي كتبتها أنت فقط!');
-                return;
-            }
-
-            if (!confirm('هل أنت متأكد من حذف هذا العنصر نهائياً؟')) return;
+            if (!confirm('هل أنت متأكد من حذف هذا النشاط أو الواجب نهائياً بصفتك المدير العام؟')) return;
 
             try {
                 const filteredHomeworks = allHomeworks.filter(h => String(h.id) !== String(hwId));
@@ -1945,12 +2070,12 @@
             const gradesSec = document.getElementById('student-grades-section');
             if (gradesSec) gradesSec.style.display = 'block';
 
-            const gradesPermission = (currentUser.role === 'admin' || currentUser.role === 'teacher') ? true : await getCloudGradesPermission();
+            const studentGradesVisible = (currentUser.role === 'admin' || currentUser.role === 'teacher') ? true : await getStudentGradesVisibility();
             const lockedWarning = document.getElementById('grades-locked-warning');
             const gradesTableContainer = document.getElementById('grades-table-container');
             const examFilterVal = document.getElementById('student-exam-filter').value;
 
-            if (!gradesPermission) {
+            if (!studentGradesVisible) {
                 if(lockedWarning) lockedWarning.classList.remove('hidden');
                 if(gradesTableContainer) gradesTableContainer.classList.add('hidden');
             } else {
@@ -2051,7 +2176,8 @@
                 });
 
                 let hwTags = dayHws.map(h => {
-                    let canModify = isAdmin || (isTeacher && h.teacher === currentUser.name);
+                    let canEdit = isAdmin || (isTeacher && h.teacher === currentUser.name);
+                    let canDelete = isAdmin;
                     return `
                         <div onclick="openHwDetail('${h.id}')" class="mt-1 text-[10px] bg-amber-100 hover:bg-amber-200 text-purple-950 p-1.5 rounded font-bold flex flex-col gap-0.5 border border-amber-200 cursor-pointer shadow-xs">
                             <div class="flex justify-between items-center text-purple-900">
@@ -2061,8 +2187,8 @@
                             <div class="text-slate-900 font-extrabold">${h.type}</div>
                             <div class="text-[9px] text-emerald-800 bg-emerald-100 px-1 rounded">الموعد: ${h.dueDate || '-'}</div>
                             <div class="flex items-center gap-1 mt-0.5 justify-end">
-                                ${canModify ? `<button type="button" onclick="event.stopPropagation(); editHomework('${h.id}')" class="text-blue-700 hover:text-blue-900 bg-white px-1.5 py-0.5 rounded shadow-xs text-[9px]" title="تعديل"><i class="fa-solid fa-pen"></i> تعديل</button>` : ''}
-                                ${canModify ? `<button type="button" onclick="event.stopPropagation(); deleteHomeworkByAdmin('${h.id}')" class="text-red-600 hover:text-red-800 bg-white px-1.5 py-0.5 rounded shadow-xs text-[9px]" title="حذف"><i class="fa-solid fa-trash-can"></i> حذف</button>` : ''}
+                                ${canEdit ? `<button type="button" onclick="event.stopPropagation(); editHomework('${h.id}')" class="text-blue-700 hover:text-blue-900 bg-white px-1.5 py-0.5 rounded shadow-xs text-[9px]" title="تعديل"><i class="fa-solid fa-pen"></i> تعديل</button>` : ''}
+                                ${canDelete ? `<button type="button" onclick="event.stopPropagation(); deleteHomeworkByAdmin('${h.id}')" class="text-red-600 hover:text-red-800 bg-white px-1.5 py-0.5 rounded shadow-xs text-[9px]" title="حذف حصري للمدير"><i class="fa-solid fa-trash-can"></i> حذف</button>` : ''}
                             </div>
                         </div>
                     `;
@@ -2229,27 +2355,6 @@
             document.getElementById('notifications-modal').classList.add('hidden');
         }
 
-        async function toggleGradesPermission() {
-            let current = await getCloudGradesPermission();
-            let newState = !current;
-            await setCloudGradesPermission(newState);
-            await updateGradesPermissionButtonUI();
-            alert(newState ? 'تم فتح وإظهار العلامات والسعيات للطلاب وأولياء الأمور بنجاح!' : 'تم قفل وإخفاء العلامات.');
-        }
-
-        async function updateGradesPermissionButtonUI() {
-            const btn = document.getElementById('toggle-grades-permission-btn');
-            if (!btn) return;
-            const current = await getCloudGradesPermission();
-            if (current) {
-                btn.innerText = "العلامات ظاهرة للطلاب (انقر للقفل)";
-                btn.className = "bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded text-xs transition cursor-pointer";
-            } else {
-                btn.innerText = "العلامات مقفلة (انقر للسماح بالظهور)";
-                btn.className = "bg-red-600 hover:bg-red-700 text-white font-bold px-4 py-2 rounded text-xs transition cursor-pointer";
-            }
-        }
-
         async function renderStudentsTable() {
             const gradeSelect = document.getElementById('grades-grade-select').value;
             const subjectSelect = document.getElementById('grades-subject-select').value;
@@ -2268,6 +2373,9 @@
                 return true;
             });
             
+            // ترتيب الأسماء أبجديًا داخل الشعبة عند رصد العلامات
+            filteredStudents.sort((a, b) => normalizeArabicName(a.name).localeCompare(normalizeArabicName(b.name), 'ar'));
+
             countBadge.innerText = `${filteredStudents.length} طالب / طالبة`;
             
             const allGrades = await fetchCloudGrades();
@@ -2293,9 +2401,17 @@
                     </td>
                 </tr>
             `).join('');
+
+            await checkTeacherGradingAccessState();
         }
 
         async function saveStudentGrades() {
+            const canGrade = await getTeacherGradingPermission();
+            if (!canGrade && currentUser.role !== 'admin') {
+                alert('عذراً، تم إيقاف رصد وتعديل العلامات من قبل الإدارة.');
+                return;
+            }
+
             const gradeSelect = document.getElementById('grades-grade-select').value;
             const subjectSelect = document.getElementById('grades-subject-select').value;
             const typeSelect = document.getElementById('grades-type-select').value;
@@ -2333,13 +2449,12 @@
 
             const ok = await updateCloudGrades(allSchoolGradesData);
             if (ok) {
-                alert('تم حفظ وإرسال العلامات إلى السحابة بنجاح ليراها المدير والتلاميذ فور السماح!');
+                alert('تم حفظ وإرسال العلامات إلى السحابة بنجاح!');
             } else {
                 alert('تم الحفظ محلياً ولكن تعذر الاتصال بالسحابة.');
             }
         }
 
-        // --- دالة تصدير كشف العلامات المدمج الشامل (مع دعم "جميع الصفوف والشعب" وحصري للمدير) ---
         async function exportAdminMatrixToExcel() {
             const gradeSelect = document.getElementById('admin-view-grade').value;
             const examSelect = document.getElementById('admin-view-exam').value;
@@ -2347,7 +2462,14 @@
             let targetStudents = [];
 
             if (gradeSelect === 'all_grades') {
-                targetStudents = schoolStudentsDatabase;
+                targetStudents = [...schoolStudentsDatabase];
+                targetStudents.sort((a, b) => {
+                    let gC = a.grade.localeCompare(b.grade, 'ar');
+                    if (gC !== 0) return gC;
+                    let sC = (a.section || '').localeCompare(b.section || '', 'ar');
+                    if (sC !== 0) return sC;
+                    return normalizeArabicName(a.name).localeCompare(normalizeArabicName(b.name), 'ar');
+                });
             } else {
                 let targetGradeName = gradeSelect.replace(/[AB]/g, "").trim();
                 let targetSection = gradeSelect.includes(" B") ? "B" : "A";
@@ -2359,6 +2481,7 @@
                     if (s.section && s.section !== targetSection) return false;
                     return true;
                 });
+                targetStudents.sort((a, b) => normalizeArabicName(a.name).localeCompare(normalizeArabicName(b.name), 'ar'));
             }
 
             if (targetStudents.length === 0) {
@@ -2414,7 +2537,14 @@
 
             let filteredStudents = [];
             if (gradeSelect === 'all_grades') {
-                filteredStudents = schoolStudentsDatabase;
+                filteredStudents = [...schoolStudentsDatabase];
+                filteredStudents.sort((a, b) => {
+                    let gC = a.grade.localeCompare(b.grade, 'ar');
+                    if (gC !== 0) return gC;
+                    let sC = (a.section || '').localeCompare(b.section || '', 'ar');
+                    if (sC !== 0) return sC;
+                    return normalizeArabicName(a.name).localeCompare(normalizeArabicName(b.name), 'ar');
+                });
             } else {
                 let targetGradeName = gradeSelect.replace(/[AB]/g, "").trim();
                 let targetSection = gradeSelect.includes(" B") ? "B" : "A";
@@ -2426,6 +2556,8 @@
                     if (s.section && s.section !== targetSection) return false;
                     return true;
                 });
+                // ترتيب أبجدي لأسماء الطلاب داخل جدول كشف العلامات المدمج للمدير
+                filteredStudents.sort((a, b) => normalizeArabicName(a.name).localeCompare(normalizeArabicName(b.name), 'ar'));
             }
 
             adminCountBadge.innerText = `${filteredStudents.length} طالب / طالبة`;
@@ -2468,7 +2600,8 @@
             }
 
             tbody.innerHTML = allHomeworks.map(hw => {
-                let canModify = isAdmin || (isTeacher && hw.teacher === currentUser.name);
+                let canEdit = isAdmin || (isTeacher && hw.teacher === currentUser.name);
+                let canDelete = isAdmin;
                 return `
                     <tr class="hover:bg-slate-50">
                         <td class="p-3 font-bold text-purple-900">${hw.teacher} <br><span class="text-xs bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded font-bold">المادة: ${hw.subject}</span></td>
@@ -2478,14 +2611,16 @@
                         <td class="p-3 text-slate-700">${hw.desc} <br><span class="text-slate-500 font-bold text-[10px]"><i class="fa-regular fa-clock"></i> ووقت النشر: ${hw.timestamp || 'غير محدد'}</span> ${hw.pdfUrl ? '<br><span class="text-red-600 font-bold text-[10px]"><i class="fa-solid fa-file-pdf"></i> يحتوي ملف PDF</span>' : ''}</td>
                         <td class="p-3 text-center">
                             <div class="flex items-center justify-center gap-1.5 flex-wrap">
-                                ${canModify ? `
+                                ${canEdit ? `
                                     <button onclick="editHomework('${hw.id}')" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-2.5 py-1 rounded text-[11px] shadow-xs transition flex items-center gap-1 cursor-pointer">
                                         <i class="fa-solid fa-pen"></i> تعديل
                                     </button>
-                                    <button onclick="deleteHomeworkByAdmin('${hw.id}')" class="bg-red-600 hover:bg-red-700 text-white font-bold px-2.5 py-1 rounded text-[11px] shadow-xs transition flex items-center gap-1 cursor-pointer">
-                                        <i class="fa-solid fa-trash-can"></i> حذف
+                                ` : ''}
+                                ${canDelete ? `
+                                    <button onclick="deleteHomeworkByAdmin('${hw.id}')" class="bg-red-600 hover:bg-red-700 text-white font-bold px-2.5 py-1 rounded text-[11px] shadow-xs transition flex items-center gap-1 cursor-pointer" title="حذف حصري للمدير">
+                                        <i class="fa-solid fa-trash-can"></i> حذف المدير
                                     </button>
-                                ` : '<span class="text-slate-400 text-[10px]">لصاحب النشاط أو المدير</span>'}
+                                ` : '<span class="text-slate-400 text-[10px]">للمدير فقط</span>'}
                             </div>
                         </td>
                     </tr>
@@ -2509,7 +2644,10 @@
 
             if(tabId === 'calendar-view') renderCalendarGrid();
             if(tabId === 'grades-entry-view') await renderStudentsTable();
-            if(tabId === 'admin-all-grades-view') await renderAdminMatrixTable();
+            if(tabId === 'admin-all-grades-view') {
+                await renderAdminMatrixTable();
+                await updateAdminPermissionsButtonsUI();
+            }
             if(tabId === 'admin-monitor-view') await renderAdminTable();
             if(tabId === 'student-report-view') {
                 if (currentUser && currentUser.studentData) {
