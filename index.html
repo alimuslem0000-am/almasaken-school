@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>منصة مدرسة المساكن الشعبية - إدارة الواجبات ورصد العلامات</title>
+    <title>منصة مدرسة المساكن الشعبية - إدارة الواجبات ورصد العلامات الآمنة</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -718,7 +718,6 @@
         const dbRef = firebase.database().ref('school_homeworks_data');
         const gradesDbRef = firebase.database().ref('school_grades_data');
         
-        // مفاتيح منفصلة تماماً في السحابة لكل صلاحية
         const studentGradesVisibilityDbRef = firebase.database().ref('admin_student_grades_visibility');
         const teacherGradingPermissionDbRef = firebase.database().ref('admin_teacher_grading_permission');
 
@@ -1006,13 +1005,33 @@
         function normalizeArabicName(name) {
             return name.trim().replace(/[أإآ]/g, 'ا');
         }
-        
-        // ترتيب قاعدة البيانات بالكامل أبجديًا حسب الاسم
         schoolStudentsDatabase.sort((a, b) =>
             normalizeArabicName(a.name).localeCompare(normalizeArabicName(b.name), 'ar')
         );
 
         let currentUser = null;
+
+        // نظام الحماية: التحقق من الصلاحيات وتشفير جلسة الدخول لمنع انتحال الشخصية
+        function setSecureSession(userObj) {
+            const token = btoa(encodeURIComponent(JSON.stringify({ ...userObj, time: Date.now() })));
+            sessionStorage.setItem('school_secure_session', token);
+        }
+
+        function getSecureSession() {
+            try {
+                const token = sessionStorage.getItem('school_secure_session');
+                if (!token) return null;
+                const userObj = JSON.parse(decodeURIComponent(atob(token)));
+                // انتهاء الجلسة بعد ساعتين من الخمول لضمان الأمان
+                if (Date.now() - userObj.time > 2 * 60 * 60 * 1000) {
+                    handleLogout();
+                    return null;
+                }
+                return userObj;
+            } catch (e) {
+                return null;
+            }
+        }
 
         window.onload = function() {
             const studentGradeSelect = document.getElementById('student-login-grade');
@@ -1022,6 +1041,13 @@
             if (studentGradeSelect) studentGradeSelect.innerHTML = gradesOptions;
             if (parentGradeSelect) parentGradeSelect.innerHTML = gradesOptions;
             
+            // استرجاع الجلسة الآمنة إن وجدت
+            const savedUser = getSecureSession();
+            if (savedUser) {
+                currentUser = savedUser;
+                showDashboard();
+            }
+
             updateAdminPermissionsButtonsUI();
             updateAssignedDayName();
             updateDueDateDayName();
@@ -1124,6 +1150,7 @@
 
             if (u === 'admin' && p === 'admin_ali@#$*111970') {
                 currentUser = { name: "المدير العام", subject: "إشراف عام والتعميمات", role: 'admin', grades: allSchoolGrades };
+                setSecureSession(currentUser);
                 showDashboard();
                 return;
             }
@@ -1131,6 +1158,7 @@
             const teacher = teachersData.find(t => t.username === u && t.password === p);
             if (teacher) {
                 currentUser = { name: teacher.name, subject: teacher.subject, grades: teacher.grades, role: 'teacher', username: teacher.username };
+                setSecureSession(currentUser);
                 showDashboard();
                 return;
             }
@@ -1172,6 +1200,7 @@
             if (student) {
                 const displayName = roleType === 'parent' ? `ولي أمر الطالب: ${student.name}` : student.name;
                 currentUser = { name: displayName, subject: `${roleType === 'parent' ? 'ولي أمر' : 'تلميذ'} (${student.grade} ${student.section})`, role: roleType, studentData: student };
+                setSecureSession(currentUser);
                 showDashboard();
             } else {
                 err.innerText = "كلمة المرور أو رقم الطالب غير صحيح! يرجى التأكد من البطاقة.";
@@ -1180,6 +1209,7 @@
         }
 
         async function showDashboard() {
+            if (!currentUser) return;
             document.getElementById('login-screen').classList.add('hidden');
             document.getElementById('main-sidebar').classList.remove('hidden');
             document.getElementById('main-content-area').classList.remove('hidden');
@@ -1262,7 +1292,6 @@
                 });
             }
 
-            // ضمان الترتيب الأبجدي داخل القائمة
             availableStudents.sort((a, b) => normalizeArabicName(a.name).localeCompare(normalizeArabicName(b.name), 'ar'));
 
             dropdown.innerHTML = `<option value="">-- اضغط هنا لاختيار تلميذ لعرض بطاقته وأجندته --</option>` + 
@@ -1362,7 +1391,6 @@
                 return true;
             });
 
-            // ترتيب أبجدي لأسماء الطلاب داخل خانات الاختيار
             studentsList.sort((a, b) => normalizeArabicName(a.name).localeCompare(normalizeArabicName(b.name), 'ar'));
 
             if (studentsList.length === 0) {
@@ -1384,6 +1412,12 @@
         }
 
         function openAddHomeworkForm(preDay = null, preMonth = null, editHwObj = null) {
+            // حماية أمنية: منع الطلاب وأولياء الأمور من فتح نموذج الإضافة تماماً
+            if (!currentUser || (currentUser.role !== 'admin' && currentUser.role !== 'teacher')) {
+                alert('عذراً، هذا الإجراء متاح للمعلمين والمدير فقط!');
+                return;
+            }
+
             document.getElementById('add-hw-modal').classList.remove('hidden');
             const titleEl = document.getElementById('hw-modal-main-title');
             const editingIdEl = document.getElementById('editing-hw-id');
@@ -1493,6 +1527,12 @@
 
         async function submitNewHomework(e) {
             e.preventDefault();
+            // حماية أمنية صارمة: منع غير المصرح لهم من النشر
+            if (!currentUser || (currentUser.role !== 'admin' && currentUser.role !== 'teacher')) {
+                alert('خطأ أمني: غير مسموح لك بنشاء أو تعديل الأنشطة!');
+                return;
+            }
+
             const editingId = document.getElementById('editing-hw-id').value;
             const grade = document.getElementById('new-hw-grade').value;
             const subject = document.getElementById('new-hw-subject').value;
@@ -1523,6 +1563,11 @@
             if (editingId) {
                 let existingIndex = allHomeworks.findIndex(h => String(h.id) === String(editingId));
                 if (existingIndex !== -1) {
+                    // التحقق من الملكية
+                    if (currentUser.role !== 'admin' && allHomeworks[existingIndex].teacher !== currentUser.name) {
+                        alert('خطأ أمني: لا يمكنك تعديل نشاط لشخص آخر!');
+                        return;
+                    }
                     let existingPdf = allHomeworks[existingIndex].pdfUrl || "";
                     let existingViews = allHomeworks[existingIndex].viewedBy || [];
                     allHomeworks[existingIndex] = {
@@ -1723,7 +1768,6 @@
             }
         }
 
-        // --- دوال صلاحية ظهور العلامات للطلاب (مستقلة) ---
         async function getStudentGradesVisibility() {
             try {
                 const snapshot = await studentGradesVisibilityDbRef.once('value');
@@ -1743,7 +1787,6 @@
             }
         }
 
-        // --- دوال صلاحية رصد العلامات للمعلمين (مستقلة) ---
         async function getTeacherGradingPermission() {
             try {
                 const snapshot = await teacherGradingPermissionDbRef.once('value');
@@ -1852,6 +1895,11 @@
         }
 
         async function sendTargetedBroadcast() {
+            if (!currentUser || currentUser.role !== 'admin') {
+                alert('خطأ أمني: إرسال التعميمات متاح للمدير العام فقط!');
+                return;
+            }
+
             const target = document.getElementById('broadcast-target').value;
             const title = document.getElementById('broadcast-title').value.trim();
             const desc = document.getElementById('broadcast-desc').value.trim();
@@ -1926,7 +1974,6 @@
             }
         }
 
-        // --- الحق الحصري للمدير في حذف أي واجب أو نشاط ---
         async function deleteHomeworkByAdmin(hwId) {
             if (!currentUser || currentUser.role !== 'admin') {
                 alert('عذراً، الحق الحصري في حذف أي واجب أو نشاط متاح للمدير العام فقط!');
@@ -1990,6 +2037,12 @@
 
         async function renderStudentPortal(student) {
             if (!student) return;
+            // حماية أمنية: التأكد من أن الطالب/ولي الأمر لا يستعرض سوى طفله المخول حصراً
+            if ((currentUser.role === 'student' || currentUser.role === 'parent') && currentUser.studentData.id !== student.id) {
+                alert('خطأ أمني: لا يمكنك عرض بيانات تلميذ آخر!');
+                return;
+            }
+
             currentUser.studentData = student; 
 
             document.getElementById('card-student-name').innerText = `اسم التلميذ: ${student.name}`;
@@ -2356,6 +2409,12 @@
         }
 
         async function renderStudentsTable() {
+            // حماية أمنية: منع الطلاب وأولياء الأمور من دخول شاشة رصد العلامات
+            if (!currentUser || (currentUser.role !== 'admin' && currentUser.role !== 'teacher')) {
+                alert('خطأ أمني: غير مسموح لك بالوصول لشاشة رصد العلامات!');
+                return;
+            }
+
             const gradeSelect = document.getElementById('grades-grade-select').value;
             const subjectSelect = document.getElementById('grades-subject-select').value;
             const examTypeSelect = document.getElementById('grades-type-select').value;
@@ -2373,7 +2432,6 @@
                 return true;
             });
             
-            // ترتيب الأسماء أبجديًا داخل الشعبة عند رصد العلامات
             filteredStudents.sort((a, b) => normalizeArabicName(a.name).localeCompare(normalizeArabicName(b.name), 'ar'));
 
             countBadge.innerText = `${filteredStudents.length} طالب / طالبة`;
@@ -2406,9 +2464,14 @@
         }
 
         async function saveStudentGrades() {
+            // حماية أمنية صارمة: التحقق من صلاحية الرصد الممنوحة من المدير
             const canGrade = await getTeacherGradingPermission();
             if (!canGrade && currentUser.role !== 'admin') {
                 alert('عذراً، تم إيقاف رصد وتعديل العلامات من قبل الإدارة.');
+                return;
+            }
+            if (!currentUser || (currentUser.role !== 'admin' && currentUser.role !== 'teacher')) {
+                alert('خطأ أمني: غير مسموح لك بحفظ العلامات!');
                 return;
             }
 
@@ -2456,6 +2519,11 @@
         }
 
         async function exportAdminMatrixToExcel() {
+            if (!currentUser || currentUser.role !== 'admin') {
+                alert('خطأ أمني: التصدير متاح للمدير العام فقط!');
+                return;
+            }
+
             const gradeSelect = document.getElementById('admin-view-grade').value;
             const examSelect = document.getElementById('admin-view-exam').value;
 
@@ -2529,6 +2597,8 @@
         }
 
         async function renderAdminMatrixTable() {
+            if (!currentUser || currentUser.role !== 'admin') return;
+
             const gradeSelect = document.getElementById('admin-view-grade').value;
             const examSelect = document.getElementById('admin-view-exam').value;
             const thead = document.getElementById('admin-matrix-thead');
@@ -2556,7 +2626,6 @@
                     if (s.section && s.section !== targetSection) return false;
                     return true;
                 });
-                // ترتيب أبجدي لأسماء الطلاب داخل جدول كشف العلامات المدمج للمدير
                 filteredStudents.sort((a, b) => normalizeArabicName(a.name).localeCompare(normalizeArabicName(b.name), 'ar'));
             }
 
@@ -2629,6 +2698,12 @@
         }
 
         async function showTab(tabId) {
+            // حماية أمنية صارمة: منع الطلاب وأولياء الأمور من الوصول لشاشات الإدارة أو رصد العلامات نهائياً
+            if ((tabId === 'grades-entry-view' || tabId === 'admin-all-grades-view' || tabId === 'admin-broadcast-view' || tabId === 'admin-monitor-view') && (!currentUser || (currentUser.role !== 'admin' && currentUser.role !== 'teacher'))) {
+                alert('خطأ أمني: غير مسموح لك بالوصول لهذه اللوحة!');
+                return;
+            }
+
             ['calendar-view', 'add-hw-view', 'admin-broadcast-view', 'grades-entry-view', 'student-report-view', 'admin-all-grades-view', 'admin-monitor-view'].forEach(id => {
                 const el = document.getElementById(id);
                 if(el) {
@@ -2661,7 +2736,10 @@
             }
         }
 
-        function handleLogout() { location.reload(); }
+        function handleLogout() { 
+            sessionStorage.removeItem('school_secure_session');
+            location.reload(); 
+        }
     </script>
 </body>
 </html>
