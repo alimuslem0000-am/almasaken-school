@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>منصة مدرسة المساكن الشعبية - إدارة الواجبات ورصد العلامات الآمنة</title>
+    <title>منصة مدرسة المساكن الشعبية - إدارة الواجبات ورصد العلامات وإدخال معلومات التلاميذ</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
-    <!-- مكتبات Firebase المتوافقة للعمل بسلاسة على الهواتف والحاسوب -->
+    <!-- مكتبات Firebase المتوافقة -->
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
 
@@ -52,12 +52,12 @@
         <img src="logo.png" alt="شعار مدرسة المساكن الشعبية" onerror="this.src='https://i.ibb.co/3m3v35v/logo.png'">
     </div>
 
-    <!-- نافذة إضافة أو تعديل واجب منزلي / اختبار / سعي -->
+    <!-- نافذة إضافة واجب منزلي أو نشاط على الأجندة -->
     <div id="add-hw-modal" class="fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4 hidden">
         <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-6 text-right border border-slate-200 space-y-4 max-h-[92vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b pb-3">
                 <h3 id="hw-modal-main-title" class="font-bold text-base text-purple-900 flex items-center gap-2">
-                    <i class="fa-solid fa-plus-circle text-amber-500"></i> إضافة واجب أو سعي أو نشاط جديد
+                    <i class="fa-solid fa-plus-circle text-amber-500"></i> إضافة نشاط أو واجب مدرسي جديد (للأجندة)
                 </h3>
                 <button onclick="closeAddHomeworkForm()" class="text-slate-400 hover:text-red-600 font-bold text-lg"><i class="fa-solid fa-xmark"></i></button>
             </div>
@@ -69,14 +69,14 @@
                         <select id="new-hw-grade" onchange="populateStudentsCheckboxesForModal()" class="w-full p-2.5 border rounded bg-white outline-none font-semibold cursor-pointer"></select>
                     </div>
                     <div>
-                        <label class="block font-bold text-slate-700 mb-1">المادة الدراسية:</label>
+                        <label class="block font-bold text-slate-700 mb-1">المادة الدراسية (محصورة بمادتك):</label>
                         <select id="new-hw-subject" class="w-full p-2.5 border rounded bg-white outline-none font-semibold text-purple-900"></select>
                     </div>
                 </div>
 
                 <!-- تاريخ ووقت إعطاء النشاط -->
                 <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 space-y-2">
-                    <span class="font-bold text-slate-800 block border-b pb-1"><i class="fa-solid fa-calendar-day text-purple-900 ml-1"></i> تاريخ ويوم الإعطاء (تلقائي):</span>
+                    <span class="font-bold text-slate-800 block border-b pb-1"><i class="fa-solid fa-calendar-day text-purple-900 ml-1"></i> تاريخ ويوم الإعطاء:</span>
                     <div class="grid grid-cols-2 gap-2">
                         <div>
                             <label class="block font-semibold text-slate-600 mb-1">اليوم (رقم):</label>
@@ -136,10 +136,10 @@
                     </div>
                 </div>
 
-                <!-- قسم اختيار التلاميذ المستهدفين -->
+                <!-- قسم اختيار التلاميذ المستهدفين للواجب -->
                 <div class="bg-slate-50 p-3 rounded-lg border border-slate-300 space-y-2">
                     <div class="flex items-center justify-between border-b pb-2 flex-wrap gap-2">
-                        <span class="font-bold text-purple-900 text-xs"><i class="fa-solid fa-users ml-1"></i> التلاميذ المعنيون:</span>
+                        <span class="font-bold text-purple-900 text-xs"><i class="fa-solid fa-users ml-1"></i> التلاميذ المعنيون بالواجب (مرتبون أبجدياً):</span>
                         <div class="flex items-center gap-2">
                             <button type="button" onclick="selectAllModalStudents(true)" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-2.5 py-1 rounded text-[11px] transition cursor-pointer">اختيار الكل</button>
                             <button type="button" onclick="selectAllModalStudents(false)" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-2.5 py-1 rounded text-[11px] transition cursor-pointer">إلغاء الكل</button>
@@ -148,39 +148,40 @@
                     <div id="modal-students-checkboxes-container" class="grid grid-cols-2 md:grid-cols-4 gap-2 max-h-40 overflow-y-auto p-1 bg-white border rounded text-[11px]"></div>
                 </div>
 
-                <div>
-                    <label class="block font-bold text-slate-700 mb-1">نوع النشاط / العنوان:</label>
-                    <select id="new-hw-type" required class="w-full p-2.5 border rounded bg-white outline-none font-bold text-purple-900 cursor-pointer shadow-xs">
-                        <option value="">-- اختر نوع النشاط أو العنوان --</option>
-                        <option value="سعي أول">سعي أول</option>
-                        <option value="سعي ثاني">سعي ثاني</option>
-                        <option value="سعي ثالث">سعي ثالث</option>
-                        <option value="سعي رابع">سعي رابع</option>
-                        <option value="فصل أول">فصل أول</option>
-                        <option value="فصل ثاني">فصل ثاني</option>
-                        <option value="اختبار تكويني">اختبار تكويني</option>
-                        <option value="اختبار تحصيلي">اختبار تحصيلي</option>
-                        <option value="فروض">فروض</option>
-                        <option value="دروس يومية">دروس يومية</option>
-                        <option value="الامتحان الاول">الامتحان الاول</option>
-                        <option value="الامتحان الثاني">الامتحان الثاني</option>
-                        <option value="الامتحان الاخير">الامتحان الاخير</option>
-                        <option value="مستلزمات مدرسية">مستلزمات مدرسية</option>
-                        <option value="وسائل تربوية">وسائل تربوية</option>
-                        <option value="Online Communication 1">Online Communication 1</option>
-                        <option value="Online Communication 2">Online Communication 2</option>
-                        <option value="حصص تواصل مباشر مسجلة / Zoom">حصص تواصل مباشر مسجلة / Zoom</option>
-                        <option value="نموذج تصحيح / باريم">نموذج تصحيح / باريم</option>
-                        <option value="مستسخ اضافي">مستسخ اضافي</option>
-                        <option value="إكمال">إكمال</option>
-                        <option value="امتحان تقييمي">امتحان تقييمي</option>
-                        <option value="شرح درس (للمتعلمين عن بعد)">شرح درس (للمتعلمين عن بعد)</option>
-                        <option value="تسميع شفهي">تسميع شفهي</option>
-                    </select>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">نوع النشاط / الواجب:</label>
+                        <select id="new-hw-type" required class="w-full p-2.5 border rounded bg-white outline-none font-bold text-purple-900 cursor-pointer shadow-xs">
+                            <option value="واجب منزلي">واجب منزلي</option>
+                            <option value="فرض كتابي">فرض كتابي</option>
+                            <option value="درس يومي">درس يومي</option>
+                            <option value="مشروع بحث">مشروع بحث</option>
+                            <option value="تسميع">تسميع</option>
+                            <option value="سعي اول">سعي اول</option>
+                            <option value="سعي ثاني">سعي ثاني</option>
+                            <option value="سعي ثالث">سعي ثالث</option>
+                            <option value="سعي رابع">سعي رابع</option>
+                            <option value="امتحان اول">امتحان اول</option>
+                            <option value="امتحان ثاني">امتحان ثاني</option>
+                            <option value="فصل اول">فصل اول</option>
+                            <option value="فصل ثاني">فصل ثاني</option>
+                            <option value="فصل ثالث">فصل ثالث</option>
+                            <option value="امتحان اخير">امتحان اخير</option>
+                            <option value="مستنخ اضافي">مستنخ اضافي</option>
+                            <option value="نموذج تصحيح">نموذج تصحيح</option>
+                            <option value="تحضير درس جديد">تحضير درس جديد</option>
+                            <option value="نشاط صفي">نشاط صفي</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">عنوان النشاط / الواجب:</label>
+                        <input type="text" id="new-hw-category" value="واجب عادي" class="w-full p-2.5 border rounded outline-none text-xs font-bold" placeholder="عنوان الواجب...">
+                    </div>
                 </div>
+
                 <div>
                     <label class="block font-bold text-slate-700 mb-1">التفاصيل أو التعليمات:</label>
-                    <textarea id="new-hw-desc" rows="2" required placeholder="اكتب تفاصيل الواجب أو السعي هنا..." class="w-full p-2.5 border rounded outline-none"></textarea>
+                    <textarea id="new-hw-desc" rows="2" required placeholder="اكتب تفاصيل الواجب أو النشاط هنا..." class="w-full p-2.5 border rounded outline-none"></textarea>
                 </div>
                 <div class="bg-purple-50 p-2.5 rounded border border-purple-200 space-y-2">
                     <div class="flex items-center justify-between">
@@ -193,7 +194,7 @@
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" onclick="closeAddHomeworkForm()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-4 py-2 rounded">إغلاق</button>
-                    <button type="submit" id="submit-hw-btn" class="bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold px-6 py-2 rounded shadow">حفظ ونشر</button>
+                    <button type="submit" id="submit-hw-btn" class="bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold px-6 py-2 rounded shadow">حفظ ونشر على الأجندة</button>
                 </div>
             </form>
         </div>
@@ -278,7 +279,7 @@
 
             <form id="parent-login-form" onsubmit="handleParentLogin(event)" class="space-y-4 text-right hidden">
                 <div class="bg-purple-50 p-3 rounded-lg border border-purple-200 text-purple-900 text-[11px] font-semibold mb-2">
-                    <i class="fa-solid fa-circle-info text-amber-500 ml-1"></i> عزيزي ولي الأمر، يمكنك متابعة أجندة ابنك المدرسية وعلاماته بإدخال صفه وكلمة مروره.
+                    <i class="fa-solid fa-circle-info text-amber-500 ml-1"></i> عزيزي ولي الأمر، يمكنك متابعة أجندة ابنك المدرسية وعلاماته وملاحظاته بإدخال صفه وكلمة مروره.
                 </div>
                 <div>
                     <label class="block text-xs font-semibold mb-1 text-slate-700">اختر صف التلميذ والشعبة:</label>
@@ -319,7 +320,8 @@
                 </div>
                 <div id="submenu-items" class="bg-purple-950/40 py-1 space-y-1 pr-6 text-slate-200">
                     <a href="#" onclick="showTab('calendar-view')" class="block py-2 px-3 hover:text-yellow-400 font-semibold transition"><i class="fa-solid fa-pen-to-square ml-1"></i> الأجندة والواجبات المدرسية</a>
-                    <a href="#" id="add-hw-sidebar-link" onclick="openAddHomeworkForm()" class="py-2 px-3 hover:text-yellow-400 transition block font-bold text-amber-300"><i class="fa-solid fa-plus-circle ml-1"></i> إضافة نشاط أو سعي جديد</a>
+                    <a href="#" id="add-hw-sidebar-link" onclick="openAddHomeworkForm()" class="py-2 px-3 hover:text-yellow-400 transition block font-bold text-amber-300"><i class="fa-solid fa-plus-circle ml-1"></i> إضافة نشاط أو واجب جديد</a>
+                    <a href="#" onclick="showTab('student-info-entry-view')" class="block py-2 px-3 hover:text-yellow-400 font-bold text-emerald-300 transition"><i class="fa-solid fa-user-pen ml-1"></i> إدخال معلومات التلاميذ</a>
                 </div>
             </div>
 
@@ -368,13 +370,129 @@
             </div>
         </header>
 
+        <!-- صفحة إدخال معلومات التلاميذ -->
+        <main id="student-info-entry-view" class="p-6 space-y-4 hidden">
+            <div class="flex items-center justify-between border-b pb-2">
+                <h1 class="text-xl font-bold text-slate-800">إدخال معلومات التلاميذ</h1>
+                <img src="logo.png" alt="شعار" class="w-10 h-10 object-contain drop-shadow" onerror="this.src='https://i.ibb.co/3m3v35v/logo.png'">
+            </div>
+            
+            <div class="bg-white/95 backdrop-blur rounded-lg shadow-sm border p-6 space-y-4 text-xs">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- العمود الأيمن -->
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <label class="font-bold text-slate-700 w-32">العام الدراسي</label>
+                            <select id="info-academic-year" class="flex-1 p-2 border rounded bg-slate-50 font-bold outline-none cursor-not-allowed" disabled>
+                                <option value="2026 - 2027 (الحالي)">2026 - 2027 (الحالي)</option>
+                            </select>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <label class="font-bold text-slate-700 w-32">لغة التعليم</label>
+                            <select id="info-lang" class="flex-1 p-2 border rounded bg-slate-50 font-bold outline-none cursor-not-allowed" disabled>
+                                <option value="انكليزي">انكليزي</option>
+                            </select>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <label class="font-bold text-slate-700 w-32">المادة</label>
+                            <select id="info-subject" class="flex-1 p-2 border rounded bg-white font-bold text-purple-900 outline-none">
+                                <option value="">اختر المادة</option>
+                            </select>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <label class="font-bold text-slate-700 w-32">النوع</label>
+                            <select id="info-type" class="flex-1 p-2 border rounded bg-white font-bold text-purple-900 outline-none">
+                                <option value="">إختر النوع</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- العمود الأيسر -->
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <label class="font-bold text-slate-700 w-32">الحلقة</label>
+                            <select id="info-cycle" onchange="onCycleChange()" class="flex-1 p-2 border rounded bg-white font-semibold outline-none cursor-pointer">
+                                <option value="">الرجاء اختيار</option>
+                                <option value="الحلقة الأولى">الحلقة الأولى (الأول حتى الثالث)</option>
+                                <option value="الحلقة الثانية">الحلقة الثانية (الرابع حتى السادس)</option>
+                                <option value="الحلقة الثالثة">الحلقة الثالثة (السابع حتى التاسع)</option>
+                                <option value="رياض الأطفال">رياض الأطفال</option>
+                            </select>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <label class="font-bold text-slate-700 w-32">الصف والشعبة</label>
+                            <select id="info-grade-section" class="flex-1 p-2 border rounded bg-white font-semibold outline-none cursor-pointer">
+                                <option value="">الرجاء اختيار</option>
+                            </select>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <label class="font-bold text-slate-700 w-32">الفئة</label>
+                            <select id="info-category" onchange="onInfoCategoryChange()" class="flex-1 p-2 border rounded bg-white font-bold text-purple-900 outline-none cursor-pointer">
+                                <option value="">اختر فئة</option>
+                                <option value="تعليمية صفية">تعليمية صفية</option>
+                                <option value="سلوكية صفية">سلوكية صفية</option>
+                                <option value="ملاحظات ايجابية">ملاحظات ايجابية</option>
+                                <option value="آلية التعلم عن بعد">آلية التعلم عن بعد</option>
+                                <option value="ملاحظات بيان الرسوب">ملاحظات بيان الرسوب</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-end gap-3 pt-4 border-t">
+                    <button type="button" onclick="openAddHomeworkForm()" class="bg-red-500 hover:bg-red-600 text-white font-bold px-6 py-2 rounded text-xs shadow transition flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-plus"></i> إضافة واجب للأجندة +
+                    </button>
+                    <button type="button" onclick="searchStudentsForInfoEntry()" class="bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold px-8 py-2 rounded text-xs shadow transition flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-magnifying-glass"></i> بحث
+                    </button>
+                </div>
+            </div>
+
+            <!-- جدول نتائج البحث للطلاب واختيار التلميذ صاحب السلوك والملاحظة -->
+            <div id="student-info-results-box" class="bg-white/95 backdrop-blur rounded-lg shadow-sm border p-4 space-y-4 text-xs hidden">
+                <div class="flex items-center justify-between border-b pb-2">
+                    <h3 class="font-bold text-purple-900 text-sm"><i class="fa-solid fa-users ml-1"></i> نتائج البحث: حدد التلميذ المعني بالملاحظة أو السلوك</h3>
+                    <span id="info-search-count" class="bg-purple-900 text-white px-3 py-1 rounded-full font-bold text-[11px]">0 طالب</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-right border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 border-b text-slate-700">
+                                <th class="p-3 text-center w-16">اختيار</th>
+                                <th class="p-3">رقم التلميذ</th>
+                                <th class="p-3">اسم التلميذ الثلاثي</th>
+                                <th class="p-3">الصف والشعبة</th>
+                            </tr>
+                        </thead>
+                        <tbody id="info-search-tbody" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+                
+                <div class="bg-slate-50 p-4 rounded-lg border space-y-3">
+                    <label class="block font-bold text-slate-800">تفاصيل الملاحظة أو السلوك التربوي المراد إرسالها فوراً لولي الأمر:</label>
+                    <textarea id="info-behavior-desc" rows="3" placeholder="اكتب تفاصيل السلوك أو الملاحظة هنا..." class="w-full p-2.5 border rounded outline-none text-xs"></textarea>
+                    
+                    <div class="flex items-center justify-between flex-wrap gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-purple-900"><i class="fa-solid fa-file-pdf text-red-600 ml-1"></i> إرفاق ملف PDF (اختياري):</span>
+                            <input type="file" id="info-behavior-pdf" accept="application/pdf" class="p-1 border rounded bg-white text-[11px]">
+                        </div>
+                        <button type="button" onclick="submitBehaviorToParent()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-2 rounded text-xs shadow transition cursor-pointer">
+                            <i class="fa-solid fa-paper-plane ml-1"></i> إرسال فوري لولي الأمر
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
         <!-- صفحة الأجندة المدرسية -->
         <main id="calendar-view" class="p-6 space-y-4">
             <div class="flex items-center justify-between border-b pb-2">
                 <div class="flex items-center gap-3">
-                    <h1 class="text-xl font-bold text-slate-800">الأجندة المدرسية والأنشطة والاختبارات</h1>
+                    <h1 class="text-xl font-bold text-slate-800">الأجندة المدرسية والأنشطة والواجبات</h1>
                     <button onclick="openAddHomeworkForm()" id="quick-add-hw-btn" class="bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold px-3 py-1.5 rounded text-xs shadow transition flex items-center gap-1.5 cursor-pointer">
-                        <i class="fa-solid fa-plus-circle text-sm"></i> إضافة نشاط جديد
+                        <i class="fa-solid fa-plus-circle text-sm"></i> إضافة واجب جديد للأجندة
                     </button>
                     <button onclick="showTab('student-report-view')" id="student-quick-grades-btn" class="hidden bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-4 py-1.5 rounded text-xs shadow transition flex items-center gap-1.5 cursor-pointer">
                         <i class="fa-solid fa-award text-sm"></i> الانتقال إلى بطاقة العلامات
@@ -384,7 +502,7 @@
             </div>
             <div class="bg-white/90 backdrop-blur rounded-lg shadow-sm border p-4 space-y-4 text-xs">
                 <div class="flex justify-between items-center border-b pb-2">
-                    <span class="font-bold">لائحة الأنشطة والسعيات حسب الصف والشعبة (تظهر حسب تاريخ الاستحقاق)</span>
+                    <span class="font-bold">لائحة الأنشطة والواجبات المدرسية حسب الصف والشعبة</span>
                     <span id="admin-cal-hint" class="hidden text-red-600 font-bold"><i class="fa-solid fa-shield-halved ml-1"></i> وضع المدير: لك الحق الحصري في حذف أي نشاط</span>
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -422,18 +540,18 @@
             <div class="flex items-center justify-between border-b pb-2">
                 <div>
                     <h1 class="text-xl font-bold text-slate-800">إرسال التعميمات الرسمية للإدارة</h1>
-                    <p class="text-xs text-slate-500 mt-1">اختر فئة الاستهداف وأرفق ملف PDF إذا أردت ليتمكن المستلم من تحميله.</p>
+                    <p class="text-xs text-slate-500 mt-1">اختر فئة الاستهداف وأرفق ملف PDF إذا أردت.</p>
                 </div>
                 <img src="logo.png" alt="شعار" class="w-10 h-10 object-contain drop-shadow" onerror="this.src='https://i.ibb.co/3m3v35v/logo.png'">
             </div>
             <div class="bg-white/90 backdrop-blur rounded-lg shadow-sm border p-6 space-y-4 text-xs">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div class="space-y-1">
-                        <label class="block font-bold text-slate-700">وجهة التعميم (الجمهور المستهدف) <span class="text-red-500">*</span></label>
+                        <label class="block font-bold text-slate-700">وجهة التعميم <span class="text-red-500">*</span></label>
                         <select id="broadcast-target" class="w-full p-3 border rounded bg-white outline-none font-bold text-purple-900">
-                            <option value="teachers">تعميم خاص للمعلمين فقط (يظهر في جرس إشعارات الأساتذة)</option>
-                            <option value="parents">تعميم خاص بأولياء الأمور والطلاب فقط (يظهر في أجندة الطلاب والإشعارات)</option>
-                            <option value="both">تعميم عام شامل (للجميع: معلمين وطلاب وأولياء أمور)</option>
+                            <option value="teachers">تعميم خاص للمعلمين فقط</option>
+                            <option value="parents">تعميم خاص بأولياء الأمور والطلاب فقط</option>
+                            <option value="both">تعميم عام شامل (للجميع)</option>
                         </select>
                     </div>
                     <div class="space-y-1">
@@ -451,7 +569,7 @@
                         <input type="file" id="broadcast-pdf-file" accept="application/pdf" class="p-1.5 border rounded bg-white text-xs font-semibold cursor-pointer">
                     </div>
                     <div>
-                        <input type="url" id="broadcast-pdf-link" placeholder="أو ضع رابط مباشر لملف PDF كبير (من Google Drive أو Dropbox)..." class="w-full p-2 border rounded bg-white text-xs outline-none">
+                        <input type="url" id="broadcast-pdf-link" placeholder="أو ضع رابط مباشر لملف PDF كبير (من Google Drive)..." class="w-full p-2 border rounded bg-white text-xs outline-none">
                     </div>
                 </div>
                 <div class="flex justify-end gap-3 pt-4">
@@ -469,7 +587,6 @@
                 <img src="logo.png" alt="شعار" class="w-10 h-10 object-contain drop-shadow" onerror="this.src='https://i.ibb.co/3m3v35v/logo.png'">
             </div>
             
-            <!-- تنبيه للمدرس في حال تم توقيف الرصد من قبل المدير -->
             <div id="teacher-grading-stopped-banner" class="bg-red-50 border-2 border-red-300 text-red-900 p-4 rounded-lg font-bold hidden flex items-center gap-2">
                 <i class="fa-solid fa-triangle-exclamation text-red-600 text-lg"></i>
                 <span>تنبيه إداري: تم إيقاف رصد وتعديل العلامات مؤقتاً من قبل المدير العام. يمكنك مشاهدة السجلات فقط.</span>
@@ -527,14 +644,13 @@
             </div>
         </main>
 
-        <!-- صفحة بطاقة التلميذ والعلامات -->
+        <!-- صفحة بطاقة التلميذ والعلامات والملاحظات التربوية والسلوكية -->
         <main id="student-report-view" class="p-6 space-y-4 hidden">
             <div class="flex items-center justify-between border-b pb-2">
-                <h1 class="text-xl font-bold text-slate-800" id="portal-main-title">بطاقة التلميذ: العلامات والسعيات المدرسية والأجندة</h1>
+                <h1 class="text-xl font-bold text-slate-800" id="portal-main-title">بطاقة التلميذ: العلامات والسعيات والملاحظات التربوية والسلوكية</h1>
                 <img src="logo.png" alt="شعار" class="w-10 h-10 object-contain drop-shadow" onerror="this.src='https://i.ibb.co/3m3v35v/logo.png'">
             </div>
             
-            <!-- قسم اختيار التلميذ للمدير / المعلم -->
             <div id="admin-student-selector-box" class="bg-amber-50 border border-amber-300 p-4 rounded-lg shadow-sm flex items-center gap-3 text-xs hidden">
                 <label class="font-extrabold text-purple-900 whitespace-nowrap"><i class="fa-solid fa-user-graduate text-amber-600 ml-1"></i> اختر التلميذ لعرض بطاقته وأجندته:</label>
                 <select id="admin-select-target-student" onchange="onAdminSelectedStudentChange()" class="w-full p-2.5 border rounded bg-white outline-none font-bold text-purple-900 cursor-pointer shadow-xs"></select>
@@ -546,6 +662,16 @@
                     <span class="bg-purple-100 text-purple-900 px-3 py-1 rounded font-bold text-xs" id="card-student-id">رقم الطالب: -</span>
                 </div>
                 <div class="text-slate-700 font-semibold" id="card-student-grade">الصف والشعبة: -</div>
+            </div>
+
+            <!-- قسم الملاحظات التربوية والسلوكية الخاصة بالتلميذ (المنفصل تماماً عن الواجبات) -->
+            <div class="bg-white/95 backdrop-blur rounded-lg shadow-sm border-2 border-purple-600/30 p-6 space-y-4 text-xs">
+                <h3 class="font-bold text-purple-900 text-base flex items-center gap-2 border-b pb-3">
+                    <i class="fa-solid fa-comment-dots text-purple-700 text-lg"></i> الملاحظات التربوية والسلوكية الواردة من المعلمين:
+                </h3>
+                <div id="student-behaviors-list-container" class="space-y-3">
+                    <p class="text-slate-400 italic">لا توجد ملاحظات تربوية أو سلوكية مسجلة حتى الآن.</p>
+                </div>
             </div>
 
             <div id="student-grades-section" class="bg-white/95 backdrop-blur rounded-lg shadow-sm border-2 border-emerald-600/30 p-6 space-y-4 text-xs">
@@ -635,7 +761,6 @@
                         </div>
                     </div>
 
-                    <!-- أزرار الصلاحيات المستقلة للمدير -->
                     <div class="flex flex-col gap-2 bg-slate-50/90 p-3 rounded-lg border">
                         <div class="flex items-center justify-between gap-2">
                             <span class="font-bold text-slate-700">1. السماح بظهور العلامات للطلاب:</span>
@@ -660,7 +785,6 @@
                         <i class="fa-solid fa-file-excel"></i> تصدير كشف العلامات المدمج (Excel / CSV)
                     </button>
                 </div>
-                <!-- الجدول مع تثبيت رؤوس الأعمدة sticky top-0 لتبقى ثابتة أثناء التمرير -->
                 <table class="w-full text-right border-collapse relative">
                     <thead class="sticky top-0 z-20 shadow-sm">
                         <tr class="bg-slate-200 border-b text-slate-800" id="admin-matrix-thead"></tr>
@@ -674,8 +798,8 @@
         <main id="admin-monitor-view" class="p-6 space-y-4 hidden">
             <div class="flex items-center justify-between border-b pb-2 flex-wrap gap-2">
                 <div>
-                    <h1 class="text-xl font-bold text-slate-800">متابعة وتعديل وحذف الأنشطة والسعيات والتعميمات</h1>
-                    <p class="text-xs text-slate-500 mt-1">الحق الحصري للمدير في حذف أي واجب أو نشاط نهائياً.</p>
+                    <h1 class="text-xl font-bold text-slate-800">متابعة وتعديل وحذف الأنشطة والتعميمات</h1>
+                    <p class="text-xs text-slate-500 mt-1">الحق الحصري للمدير في حذف أي نشاط أو ملاحظة نهائياً.</p>
                 </div>
                 <div class="flex items-center gap-2">
                     <button onclick="cleanCorruptedCloudRecords()" class="bg-amber-600 hover:bg-amber-700 text-white font-bold px-3 py-1.5 rounded text-xs shadow transition flex items-center gap-1 cursor-pointer">
@@ -689,9 +813,9 @@
                     <thead>
                         <tr class="bg-slate-100/90 border-b text-slate-700">
                             <th class="p-3">المرسل والمادة</th>
-                            <th class="p-3">نوع النشاط / السعي</th>
+                            <th class="p-3">نوع النشاط / الملاحظة</th>
                             <th class="p-3">تاريخ الإعطاء</th>
-                            <th class="p-3">تاريخ الاستحقاق (موعد الظهور بالأجندة)</th>
+                            <th class="p-3">تاريخ الاستحقاق (موعد الأجندة)</th>
                             <th class="p-3">التفاصيل ووقت النشر</th>
                             <th class="p-3 text-center">إجراءات (تعديل / حذف)</th>
                         </tr>
@@ -703,7 +827,6 @@
     </div>
 
     <script>
-        // إعدادات Firebase لضمان المزامنة السريعة وتجاوز الحجب
         const firebaseConfig = {
             apiKey: "AIzaSyD-_0zUd7-qrW_OSDEe9jGchwK_1ZEiI1s",
             authDomain: "almasaken-school.firebaseapp.com",
@@ -736,8 +859,22 @@
             { name: "أيلول", days: 30, startDayOffset: 2, year: 2027, monthIndex: 8 }
         ];
         
-        let currentMonthIndex = 1; 
-        let studentMonthIndex = 1;
+        function getCurrentSystemMonthIndex() {
+            const now = new Date();
+            const sysMonth = now.getMonth();
+            const sysYear = now.getFullYear();
+
+            const exactMatch = monthsList.findIndex(
+                m => m.monthIndex === sysMonth && m.year === sysYear
+            );
+            if (exactMatch !== -1) return exactMatch;
+
+            const monthOnlyMatch = monthsList.findIndex(m => m.monthIndex === sysMonth);
+            return monthOnlyMatch !== -1 ? monthOnlyMatch : 1;
+        }
+
+        let currentMonthIndex = getCurrentSystemMonthIndex();
+        let studentMonthIndex = getCurrentSystemMonthIndex();
 
         const allSchoolGrades = [
             "الأول الأساسي A", "الأول الأساسي B", 
@@ -754,6 +891,48 @@
 
         const allSubjectsList = ["عربي", "اجنبي", "الرياضيات", "العلوم", "تربية وطنية", "جغرافيا", "صحي"];
 
+        const categoriesMapping = {
+            "تعليمية صفية": [
+                "عدم إحضار المفكرة",
+                "عدم إحضار الكتب",
+                "عدم درس",
+                "الإهمال في المحافظة على الكتب والدفاتر",
+                "عدم الإلتزام بالواجبات المدرسية",
+                "تحضير غير كاف للفروض",
+                "اللجوء إلى الغش في الامتحان",
+                "بطيء في النقل عن اللوحة"
+            ],
+            "سلوكية صفية": [
+                "الحركة الزائدة",
+                "الكلام بشكل دائم",
+                "الميل إلى اللهو الدائم",
+                "استعمال الألفاظ النابية",
+                "العدوانية في التعاطي مع الآخرين",
+                "عدم الإكتراث للملاحظات الموجهة إليه",
+                "عدم احترام القوانين والأنظمة الصفية"
+            ],
+            "ملاحظات ايجابية": [
+                "مشاركة ممتازة في الصف",
+                "إنجاز الواجبات بدقة ونظافة",
+                "التفاعل الإيجابي مع الأنشطة",
+                "الالتزام والانضباط النموذجي",
+                "مساعدة الزملاء وروح التعاون"
+            ],
+            "آلية التعلم عن بعد": [
+                "حصص تواصل مباشر مسجلة / Zoom",
+                "شرح درس (للمتعلمين عن بعد)",
+                "تسميع شفهي",
+                "Online Communication 1",
+                "Online Communication 2"
+            ],
+            "ملاحظات بيان الرسوب": [
+                "رسوب متكرر",
+                "رسوب لأول مرة",
+                "تقدم ملحوظ",
+                "تراجع ملحوظ"
+            ]
+        };
+
         const teachersData = [
             { name: "Hoda Youssef", subject: "عربي", grades: ["الثالث الأساسي A", "الرابع الأساسي A"], username: "hoda_y", password: "hoyo@1225" },
             { name: "Wafaa Skiki", subject: "عربي", grades: ["الخامس الأساسي A", "السادس الأساسي A"], username: "wafaa_s", password: "wask#1225" },
@@ -763,9 +942,9 @@
             { name: "Reem Mehdi", subject: "اجنبي", grades: ["الخامس الأساسي A", "السادس الأساسي A", "الرابع الأساسي A"], username: "reem_m", password: "reme&1225" },
             { name: "Joumana Srour", subject: "اجنبي", grades: ["الأول الأساسي A", "الأول الأساسي B"], username: "joumana_s", password: "josr@1225" },
             { name: "Ayman Sweidan", subject: "الرياضيات", grades: ["الخامس الأساسي A", "الرابع الأساسي A"], username: "ayman_s", password: "aysw#1225" },
-            { name: "Zeinab Mahfouz", subject: "الرياضيات", grades: ["الثاني الأساسي B"], username: "zeinab_m", password: "zema$1225" },
+            { name: "Zeinab Mahfouz", subject: "الرياضيات", grades: ["الأول الأساسي B", "الأول الأساسي A"], username: "zeinab_m", password: "zema$1225" },
             { name: "Amani Saklawi", subject: "الرياضيات", grades: ["الثالث الأساسي A"], username: "amani_s", password: "amsa!1225" },
-            { name: "Yola Allawi", subject: "الرياضيات", grades: ["الأول الأساسي A", "الأول الأساسي B"], username: "yola_a", password: "yoal%1225" },
+            { name: "Yola Allawi", subject: "الرياضيات", grades: ["الثاني الأساسي B", "الثالث الأساسيA "], username: "yola_a", password: "yoal%1225" },
             { name: "Nawal Jaber", subject: "الرياضيات", grades: ["الثاني الأساسي A"], username: "nawal_j", password: "naja&1225" },
             { name: "Nour", subject: "الرياضيات", grades: ["السادس الأساسي A"], username: "nour_m", password: "nosc@1225" },
             { name: "Rasha Saad", subject: "تربية وطنية", grades: ["الأول الأساسي B", "الثاني الأساسي B", "الأول الأساسي A", "الثاني الأساسي A"], username: "rasha_s", password: "rasa#1225" },
@@ -1005,13 +1184,17 @@
         function normalizeArabicName(name) {
             return name.trim().replace(/[أإآ]/g, 'ا');
         }
-        schoolStudentsDatabase.sort((a, b) =>
-            normalizeArabicName(a.name).localeCompare(normalizeArabicName(b.name), 'ar')
-        );
+        
+        schoolStudentsDatabase.sort((a, b) => {
+            let sectionA = `${a.grade} ${a.section}`;
+            let sectionB = `${b.grade} ${b.section}`;
+            let gradeCompare = sectionA.localeCompare(sectionB, 'ar');
+            if (gradeCompare !== 0) return gradeCompare;
+            return normalizeArabicName(a.name).localeCompare(normalizeArabicName(b.name), 'ar');
+        });
 
         let currentUser = null;
 
-        // نظام الحماية: التحقق من الصلاحيات وتشفير جلسة الدخول لمنع انتحال الشخصية
         function setSecureSession(userObj) {
             const token = btoa(encodeURIComponent(JSON.stringify({ ...userObj, time: Date.now() })));
             sessionStorage.setItem('school_secure_session', token);
@@ -1022,7 +1205,6 @@
                 const token = sessionStorage.getItem('school_secure_session');
                 if (!token) return null;
                 const userObj = JSON.parse(decodeURIComponent(atob(token)));
-                // انتهاء الجلسة بعد ساعتين من الخمول لضمان الأمان
                 if (Date.now() - userObj.time > 2 * 60 * 60 * 1000) {
                     handleLogout();
                     return null;
@@ -1041,7 +1223,6 @@
             if (studentGradeSelect) studentGradeSelect.innerHTML = gradesOptions;
             if (parentGradeSelect) parentGradeSelect.innerHTML = gradesOptions;
             
-            // استرجاع الجلسة الآمنة إن وجدت
             const savedUser = getSecureSession();
             if (savedUser) {
                 currentUser = savedUser;
@@ -1051,7 +1232,164 @@
             updateAdminPermissionsButtonsUI();
             updateAssignedDayName();
             updateDueDateDayName();
+            onInfoCategoryChange();
         };
+
+        function onInfoCategoryChange() {
+            const categorySelect = document.getElementById('info-category');
+            const typeSelect = document.getElementById('info-type');
+            if (!categorySelect || !typeSelect) return;
+
+            const selectedCategory = categorySelect.value;
+            const options = categoriesMapping[selectedCategory] || [];
+
+            if (options.length === 0) {
+                typeSelect.innerHTML = `<option value="">-- اختر الفئة أولاً --</option>`;
+            } else {
+                typeSelect.innerHTML = `<option value="">-- إختر النوع --</option>` + 
+                    options.map(opt => `<option value="${opt}">${opt}</option>`).join('');
+            }
+        }
+
+        function onCycleChange() {
+            const cycleVal = document.getElementById('info-cycle').value;
+            const gradeSectionSelect = document.getElementById('info-grade-section');
+            if (!gradeSectionSelect) return;
+
+            let allowedGrades = [];
+            if (currentUser && currentUser.role !== 'admin') {
+                allowedGrades = currentUser.grades || [];
+            } else {
+                allowedGrades = allSchoolGrades;
+            }
+
+            let filtered = allowedGrades.filter(g => {
+                if (cycleVal === 'الحلقة الأولى') return g.includes('الأول') || g.includes('الثاني') || g.includes('الثالث');
+                if (cycleVal === 'الحلقة الثانية') return g.includes('الرابع') || g.includes('الخامس') || g.includes('السادس');
+                if (cycleVal === 'الحلقة الثالثة') return g.includes('السابع') || g.includes('الثامن') || g.includes('التاسع');
+                if (cycleVal === 'رياض الأطفال') return g.includes('الروضة');
+                return true;
+            });
+
+            gradeSectionSelect.innerHTML = `<option value="">الرجاء اختيار</option>` + filtered.map(g => `<option value="${g}">${g}</option>`).join('');
+        }
+
+        function searchStudentsForInfoEntry() {
+            const gradeSec = document.getElementById('info-grade-section').value;
+            const subject = document.getElementById('info-subject').value;
+            const category = document.getElementById('info-category').value;
+            const type = document.getElementById('info-type').value;
+
+            if (!gradeSec || !subject || !category || !type) {
+                alert('يرجى اختيار (الصف والشعبة، المادة، الفئة، والنوع) أولاً قبل البحث.');
+                return;
+            }
+
+            let targetGradeName = gradeSec.replace(/[AB]/g, "").trim();
+            let targetSection = gradeSec.includes(" B") ? "B" : "A";
+
+            const students = schoolStudentsDatabase.filter(s => {
+                let stGradeBase = s.grade.trim();
+                let matchG = (stGradeBase === targetGradeName || targetGradeName.includes(stGradeBase));
+                if (!matchG) return false;
+                if (s.section && s.section !== targetSection) return false;
+                return true;
+            });
+
+            students.sort((a, b) => normalizeArabicName(a.name).localeCompare(normalizeArabicName(b.name), 'ar'));
+
+            const resultsBox = document.getElementById('student-info-results-box');
+            const tbody = document.getElementById('info-search-tbody');
+            const countBadge = document.getElementById('info-search-count');
+            
+            if (resultsBox) resultsBox.classList.remove('hidden');
+            if (countBadge) countBadge.innerText = `${students.length} طالب`;
+
+            if (students.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-slate-400">لا توجد أسماء طلاب في هذه الشعبة.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = students.map(st => `
+                <tr class="hover:bg-slate-50">
+                    <td class="p-3 text-center">
+                        <input type="radio" name="selected-student-radio" value="${st.id}" class="w-4 h-4 text-purple-900 cursor-pointer">
+                    </td>
+                    <td class="p-3 font-bold">${st.id}</td>
+                    <td class="p-3 font-semibold text-slate-900">${st.name}</td>
+                    <td class="p-3">${st.grade} (${st.section})</td>
+                </tr>
+            `).join('');
+        }
+
+        async function submitBehaviorToParent() {
+            const radio = document.querySelector('input[name="selected-student-radio"]:checked');
+            if (!radio) {
+                alert('يرجى تحديد تلميذ واحد على الأقل من الجدول.');
+                return;
+            }
+
+            const studentId = parseInt(radio.value);
+            const student = schoolStudentsDatabase.find(s => s.id === studentId);
+            const gradeSec = document.getElementById('info-grade-section').value;
+            const subject = document.getElementById('info-subject').value;
+            const category = document.getElementById('info-category').value;
+            const type = document.getElementById('info-type').value;
+            const desc = document.getElementById('info-behavior-desc').value.trim();
+            const pdfInput = document.getElementById('info-behavior-pdf');
+
+            if (!desc) {
+                alert('يرجى كتابة تفاصيل الملاحظة أو السلوك قبل الإرسال.');
+                return;
+            }
+
+            const payload = {
+                id: Date.now() + Math.random(),
+                isBehaviorRecord: true,
+                teacher: currentUser.name,
+                subject: subject,
+                grade: gradeSec,
+                category: category,
+                type: type,
+                desc: desc,
+                pdfUrl: "",
+                day: new Date().getDate(),
+                month: monthsList[getCurrentSystemMonthIndex()].name,
+                assignedDayName: getFormattedDayAndDate(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()),
+                dueDate: "فوري",
+                targetAudience: "student_behavior",
+                targetStudentIds: [student.id],
+                viewedBy: [],
+                timestamp: getCurrentFormattedDateTime()
+            };
+
+            let allHomeworks = await fetchCloudHomeworks();
+
+            if (pdfInput && pdfInput.files[0]) {
+                const file = pdfInput.files[0];
+                if (file.size > 75 * 1024) {
+                    alert('حجم ملف الـ PDF كبير جداً (> 75KB).');
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = async function(e) {
+                    payload.pdfUrl = e.target.result;
+                    allHomeworks.push(payload);
+                    await updateCloudHomeworks(allHomeworks);
+                    alert(`تم إرسال الملاحظة والسلوك بنجاح فوراً لولي أمر التلميذ: ${student.name}!`);
+                    document.getElementById('info-behavior-desc').value = '';
+                    if (pdfInput) pdfInput.value = '';
+                    document.getElementById('student-info-results-box').classList.add('hidden');
+                };
+                reader.readAsDataURL(file);
+            } else {
+                allHomeworks.push(payload);
+                await updateCloudHomeworks(allHomeworks);
+                alert(`تم إرسال الملاحظة والسلوك بنجاح فوراً لولي أمر التلميذ: ${student.name}!`);
+                document.getElementById('info-behavior-desc').value = '';
+                document.getElementById('student-info-results-box').classList.add('hidden');
+            }
+        }
 
         function getFormattedDayAndDate(year, monthIndex, day) {
             const date = new Date(year, monthIndex, day);
@@ -1079,7 +1417,7 @@
                 }
             }
 
-            const mObj = monthsList.find(m => m.name === monthSelect.value) || monthsList[1];
+            const mObj = monthsList.find(m => m.name === monthSelect.value) || monthsList[getCurrentSystemMonthIndex()];
             const dayNum = parseInt(dayInput.value) || 1;
             const displayEl = document.getElementById('assigned-day-name-display');
             if (displayEl) {
@@ -1101,7 +1439,7 @@
                 }
             }
 
-            const mObj = monthsList.find(m => m.name === monthSelect.value) || monthsList[1];
+            const mObj = monthsList.find(m => m.name === monthSelect.value) || monthsList[getCurrentSystemMonthIndex()];
             const dayNum = parseInt(dayInput.value) || 1;
             const displayEl = document.getElementById('due-day-name-display');
             if (displayEl) {
@@ -1210,6 +1548,8 @@
 
         async function showDashboard() {
             if (!currentUser) return;
+            currentMonthIndex = getCurrentSystemMonthIndex();
+            studentMonthIndex = getCurrentSystemMonthIndex();
             document.getElementById('login-screen').classList.add('hidden');
             document.getElementById('main-sidebar').classList.remove('hidden');
             document.getElementById('main-content-area').classList.remove('hidden');
@@ -1227,6 +1567,16 @@
             if (studentGradesBtn) studentGradesBtn.classList.add('hidden');
 
             const adminSelectorBox = document.getElementById('admin-student-selector-box');
+
+            const infoSubjectSelect = document.getElementById('info-subject');
+            if (infoSubjectSelect) {
+                if (currentUser.role === 'admin') {
+                    infoSubjectSelect.innerHTML = allSubjectsList.map(s => `<option value="${s}">${s}</option>`).join('');
+                } else {
+                    infoSubjectSelect.innerHTML = `<option value="${currentUser.subject}">${currentUser.subject}</option>`;
+                    infoSubjectSelect.disabled = true;
+                }
+            }
 
             if (currentUser.role === 'admin' || currentUser.role === 'teacher') {
                 if (currentUser.role === 'admin') {
@@ -1292,7 +1642,13 @@
                 });
             }
 
-            availableStudents.sort((a, b) => normalizeArabicName(a.name).localeCompare(normalizeArabicName(b.name), 'ar'));
+            availableStudents.sort((a, b) => {
+                let sectionA = `${a.grade} ${a.section}`;
+                let sectionB = `${b.grade} ${b.section}`;
+                let gradeCmp = sectionA.localeCompare(sectionB, 'ar');
+                if (gradeCmp !== 0) return gradeCmp;
+                return normalizeArabicName(a.name).localeCompare(normalizeArabicName(b.name), 'ar');
+            });
 
             dropdown.innerHTML = `<option value="">-- اضغط هنا لاختيار تلميذ لعرض بطاقته وأجندته --</option>` + 
                 availableStudents.map(st => `<option value="${st.id}">[رقم: ${st.id}] - ${st.name} (${st.grade} ${st.section})</option>`).join('');
@@ -1412,7 +1768,6 @@
         }
 
         function openAddHomeworkForm(preDay = null, preMonth = null, editHwObj = null) {
-            // حماية أمنية: منع الطلاب وأولياء الأمور من فتح نموذج الإضافة تماماً
             if (!currentUser || (currentUser.role !== 'admin' && currentUser.role !== 'teacher')) {
                 alert('عذراً، هذا الإجراء متاح للمعلمين والمدير فقط!');
                 return;
@@ -1424,15 +1779,17 @@
 
             const now = new Date();
             const currentDayNum = now.getDate();
-            const currentMonthIdx = now.getMonth(); 
-            const currentMonthName = monthsList.find(m => m.monthIndex === currentMonthIdx)?.name || "تشرين الثاني";
+            const sysMonthIndexInList = getCurrentSystemMonthIndex();
+            const currentMonthName = monthsList[sysMonthIndexInList].name;
+            currentMonthIndex = sysMonthIndexInList;
 
             if (editHwObj) {
-                titleEl.innerHTML = `<i class="fa-solid fa-pen-to-square text-amber-500"></i> تعديل نشاط أو سعي منزلي`;
+                titleEl.innerHTML = `<i class="fa-solid fa-pen-to-square text-amber-500"></i> تعديل نشاط أو واجب مدرسي`;
                 editingIdEl.value = editHwObj.id;
                 document.getElementById('new-hw-grade').value = editHwObj.grade || allSchoolGrades[0];
                 document.getElementById('new-hw-subject').value = editHwObj.subject || currentUser.subject;
-                document.getElementById('new-hw-type').value = editHwObj.type || '';
+                document.getElementById('new-hw-category').value = editHwObj.category || "واجب عادي";
+                document.getElementById('new-hw-type').value = editHwObj.type || 'واجب منزلي';
                 document.getElementById('new-hw-desc').value = editHwObj.desc || '';
                 
                 document.getElementById('new-hw-day').value = editHwObj.day || currentDayNum;
@@ -1451,9 +1808,8 @@
                     });
                 }
             } else {
-                titleEl.innerHTML = `<i class="fa-solid fa-plus-circle text-amber-500"></i> إضافة نشاط أو سعي أو اختبار جديد`;
+                titleEl.innerHTML = `<i class="fa-solid fa-plus-circle text-amber-500"></i> إضافة نشاط أو واجب مدرسي جديد`;
                 editingIdEl.value = "";
-                document.getElementById('new-hw-type').value = "";
                 document.getElementById('new-hw-desc').value = "";
                 
                 let targetDay = preDay !== null ? preDay : currentDayNum;
@@ -1482,7 +1838,7 @@
                 return;
             }
             if (currentUser.role !== 'admin' && hw.teacher !== currentUser.name) {
-                alert('عذراً، يمكنك تعديل الأنشطة التي كتبتها أنت فقط!');
+                alert('عذراً، يمكنك تعديل الواجبات التي كتبتها أنت فقط!');
                 return;
             }
             openAddHomeworkForm(null, null, hw);
@@ -1514,7 +1870,7 @@
                 document.body.removeChild(a);
                 window.open(blobUrl, '_blank');
             } catch (e) {
-                alert('تعذر فتح الملف. يرجى التأكد من سلامته.');
+                alert('تعذر فتح الملف.');
             }
         }
 
@@ -1527,15 +1883,15 @@
 
         async function submitNewHomework(e) {
             e.preventDefault();
-            // حماية أمنية صارمة: منع غير المصرح لهم من النشر
             if (!currentUser || (currentUser.role !== 'admin' && currentUser.role !== 'teacher')) {
-                alert('خطأ أمني: غير مسموح لك بنشاء أو تعديل الأنشطة!');
+                alert('خطأ أمني: غير مسموح لك بنشاء أو تعديل الواجبات!');
                 return;
             }
 
             const editingId = document.getElementById('editing-hw-id').value;
             const grade = document.getElementById('new-hw-grade').value;
             const subject = document.getElementById('new-hw-subject').value;
+            const category = document.getElementById('new-hw-category').value;
             const day = document.getElementById('new-hw-day').value;
             const month = document.getElementById('new-hw-month').value;
             const assignedFormatted = document.getElementById('assigned-day-name-display').innerText;
@@ -1547,11 +1903,6 @@
             const type = document.getElementById('new-hw-type').value;
             const desc = document.getElementById('new-hw-desc').value.trim();
             
-            if (!type) {
-                alert('يرجى اختيار نوع النشاط أو العنوان.');
-                return;
-            }
-
             const selectedStudentIds = Array.from(document.querySelectorAll('input[name="modal-student-chk"]:checked')).map(chk => parseInt(chk.value));
 
             const pdfInput = document.getElementById('new-hw-pdf');
@@ -1563,7 +1914,6 @@
             if (editingId) {
                 let existingIndex = allHomeworks.findIndex(h => String(h.id) === String(editingId));
                 if (existingIndex !== -1) {
-                    // التحقق من الملكية
                     if (currentUser.role !== 'admin' && allHomeworks[existingIndex].teacher !== currentUser.name) {
                         alert('خطأ أمني: لا يمكنك تعديل نشاط لشخص آخر!');
                         return;
@@ -1572,9 +1922,11 @@
                     let existingViews = allHomeworks[existingIndex].viewedBy || [];
                     allHomeworks[existingIndex] = {
                         ...allHomeworks[existingIndex],
+                        isBehaviorRecord: false,
                         teacher: currentUser.name,
                         subject: subject,
                         grade: grade,
+                        category: category,
                         type: type,
                         desc: desc,
                         pdfUrl: externalLink || existingPdf,
@@ -1611,9 +1963,11 @@
 
             const homeworkPayload = {
                 id: Date.now() + Math.random(),
+                isBehaviorRecord: false,
                 teacher: currentUser.name,
                 subject: subject,
                 grade: grade,
+                category: category,
                 type: type,
                 desc: desc,
                 pdfUrl: externalLink || "",
@@ -1661,11 +2015,10 @@
             if (!success) {
                 alert('تنبيه: تم الحفظ محلياً ولكن حدث خطأ في مزامنة السحابة.');
             } else {
-                alert(isNew ? 'تم نشر النشاط أو السعي وتحديد تاريخ الاستحقاق على الأجندة بنجاح!' : 'تم تحديث وتعديل النشاط بنجاح!');
+                alert(isNew ? 'تم نشر الواجب على الأجندة بنجاح!' : 'تم تحديث الواجب بنجاح!');
             }
             closeAddHomeworkForm();
             document.getElementById('editing-hw-id').value = '';
-            document.getElementById('new-hw-type').value = '';
             document.getElementById('new-hw-desc').value = '';
             document.getElementById('new-hw-pdf').value = '';
             if (document.getElementById('new-hw-pdf-link')) document.getElementById('new-hw-pdf-link').value = '';
@@ -1700,18 +2053,20 @@
                 (item.teacher || item.type || item.desc)
             ).map(item => ({
                 id: item.id || (Date.now() + Math.random()),
+                isBehaviorRecord: item.isBehaviorRecord === true,
                 teacher: item.teacher || "إدارة المدرسة",
                 subject: item.subject || "تعميم مدرسي",
                 grade: item.grade || "جميع الصفوف والشعب",
+                category: item.category || "واجب عادي",
                 type: item.type || "تعميم / إشعار",
                 desc: item.desc || "",
                 pdfUrl: item.pdfUrl || "",
                 day: item.day || 1,
-                month: item.month || "تشرين الثاني",
+                month: item.month || monthsList[getCurrentSystemMonthIndex()].name,
                 assignedDayName: item.assignedDayName || "الإثنين 20-11-2026",
                 dueDate: item.dueDate || "غير محدد",
                 dueDayNum: item.dueDayNum || item.day || 1,
-                dueMonthName: item.dueMonthName || item.month || "تشرين الثاني",
+                dueMonthName: item.dueMonthName || item.month || monthsList[getCurrentSystemMonthIndex()].name,
                 targetAudience: item.targetAudience || "both",
                 targetStudentIds: item.targetStudentIds || null,
                 viewedBy: item.viewedBy || [],
@@ -1807,28 +2162,22 @@
         }
 
         async function toggleStudentGradesVisibility() {
-            if (!currentUser || currentUser.role !== 'admin') {
-                alert('عذراً، هذا الإجراء للمدير العام فقط!');
-                return;
-            }
+            if (!currentUser || currentUser.role !== 'admin') return;
             let current = await getStudentGradesVisibility();
             let newState = !current;
             await setStudentGradesVisibility(newState);
             await updateAdminPermissionsButtonsUI();
-            alert(newState ? 'تم السماح بظهور العلامات للطلاب وأولياء الأمور بنجاح!' : 'تم إخفاء العلامات عن الطلاب.');
+            alert(newState ? 'تم السماح بظهور العلامات للطلاب!' : 'تم إخفاء العلامات عن الطلاب.');
         }
 
         async function toggleTeacherGradingPermission() {
-            if (!currentUser || currentUser.role !== 'admin') {
-                alert('عذراً، هذا الإجراء للمدير العام فقط!');
-                return;
-            }
+            if (!currentUser || currentUser.role !== 'admin') return;
             let current = await getTeacherGradingPermission();
             let newState = !current;
             await setTeacherGradingPermission(newState);
             await updateAdminPermissionsButtonsUI();
             await checkTeacherGradingAccessState();
-            alert(newState ? 'تم السماح للمعلمين برصد وتعديل العلامات.' : 'تم توقيف رصد العلامات على الأساتذة تماماً.');
+            alert(newState ? 'تم السماح للمعلمين برصد العلامات.' : 'تم توقيف رصد العلامات على الأساتذة.');
         }
 
         async function updateAdminPermissionsButtonsUI() {
@@ -1839,10 +2188,10 @@
                 const vis = await getStudentGradesVisibility();
                 if (vis) {
                     btnVisibility.innerText = "العلامات ظاهرة للطلاب (انقر للإخفاء)";
-                    btnVisibility.className = "bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded text-xs transition cursor-pointer";
+                    btnVisibility.className = "bg-emerald-600 text-white font-bold px-3 py-1.5 rounded text-xs transition cursor-pointer";
                 } else {
                     btnVisibility.innerText = "العلامات مخفية عن الطلاب (انقر للظهور)";
-                    btnVisibility.className = "bg-red-600 hover:bg-red-700 text-white font-bold px-3 py-1.5 rounded text-xs transition cursor-pointer";
+                    btnVisibility.className = "bg-red-600 text-white font-bold px-3 py-1.5 rounded text-xs transition cursor-pointer";
                 }
             }
 
@@ -1850,10 +2199,10 @@
                 const grad = await getTeacherGradingPermission();
                 if (grad) {
                     btnGrading.innerText = "رصد العلامات متاح للأساتذة (انقر للإيقاف)";
-                    btnGrading.className = "bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded text-xs transition cursor-pointer";
+                    btnGrading.className = "bg-emerald-600 text-white font-bold px-3 py-1.5 rounded text-xs transition cursor-pointer";
                 } else {
                     btnGrading.innerText = "رصد العلامات موقوف (انقر للسماح)";
-                    btnGrading.className = "bg-red-600 hover:bg-red-700 text-white font-bold px-3 py-1.5 rounded text-xs transition cursor-pointer";
+                    btnGrading.className = "bg-red-600 text-white font-bold px-3 py-1.5 rounded text-xs transition cursor-pointer";
                 }
             }
         }
@@ -1877,11 +2226,8 @@
         }
 
         async function cleanCorruptedCloudRecords() {
-            if (!currentUser || currentUser.role !== 'admin') {
-                alert('عذراً، هذا الإجراء متاح للمدير العام فقط!');
-                return;
-            }
-            if (!confirm('هل تريد تنظيف السحابة من السجلات التالفة أو الفارغة؟')) return;
+            if (!currentUser || currentUser.role !== 'admin') return;
+            if (!confirm('هل تريد تنظيف السحابة من السجلات التالفة؟')) return;
             const cleanList = await fetchCloudHomeworks();
             const ok = await updateCloudHomeworks(cleanList);
             if (ok) {
@@ -1889,16 +2235,11 @@
                 renderAdminTable();
                 renderCalendarGrid();
                 await checkNotificationsIndicator();
-            } else {
-                alert('تعذر الاتصال بالسحابة حالياً.');
             }
         }
 
         async function sendTargetedBroadcast() {
-            if (!currentUser || currentUser.role !== 'admin') {
-                alert('خطأ أمني: إرسال التعميمات متاح للمدير العام فقط!');
-                return;
-            }
+            if (!currentUser || currentUser.role !== 'admin') return;
 
             const target = document.getElementById('broadcast-target').value;
             const title = document.getElementById('broadcast-title').value.trim();
@@ -1914,15 +2255,16 @@
 
             const broadcastPayload = {
                 id: Date.now() + Math.random(),
+                isBehaviorRecord: false,
                 teacher: "المدير العام (إدارة المدرسة)",
                 subject: target === 'teachers' ? "تعميم للمعلمين فقط" : (target === 'parents' ? "تعميم لأولياء الأمور" : "تعميم شامل للجميع"),
                 grade: target === 'teachers' ? "الهيئة التعليمية فقط" : "جميع الصفوف والشعب",
                 type: `تعميم: ${title}`,
                 desc: desc,
                 pdfUrl: externalLink || "",
-                day: 1,
-                month: "تشرين الثاني",
-                assignedDayName: "الإثنين 01-11-2026",
+                day: new Date().getDate(),
+                month: monthsList[getCurrentSystemMonthIndex()].name,
+                assignedDayName: getFormattedDayAndDate(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()),
                 dueDate: "فوري",
                 targetAudience: target,
                 targetStudentIds: null,
@@ -1939,7 +2281,7 @@
             if (pdfInput && pdfInput.files[0]) {
                 const file = pdfInput.files[0];
                 if (file.size > 75 * 1024) {
-                    alert('تنبيه: حجم ملف الـ PDF كبير جداً (> 75KB).');
+                    alert('حجم ملف الـ PDF كبير جداً (> 75KB).');
                     return;
                 }
                 const reader = new FileReader();
@@ -1954,63 +2296,41 @@
         }
 
         async function saveBroadcastRecord(payload) {
-            try {
-                let allHomeworks = await fetchCloudHomeworks();
-                allHomeworks.push(payload);
-                const cloudSuccess = await updateCloudHomeworks(allHomeworks);
-                if (!cloudSuccess) {
-                    alert('تنبيه: تعذر الحفظ في السحابة!');
-                } else {
-                    alert('تم إرسال التعميم بنجاح للفئة المحددة!');
-                }
-                document.getElementById('broadcast-title').value = '';
-                document.getElementById('broadcast-desc').value = '';
-                document.getElementById('broadcast-pdf-file').value = '';
-                if (document.getElementById('broadcast-pdf-link')) document.getElementById('broadcast-pdf-link').value = '';
-                await checkNotificationsIndicator();
-                showTab('admin-monitor-view');
-            } catch (error) {
-                alert('حدث خطأ أثناء الاتصال بالسحاب.');
-            }
+            let allHomeworks = await fetchCloudHomeworks();
+            allHomeworks.push(payload);
+            await updateCloudHomeworks(allHomeworks);
+            alert('تم إرسال التعميم بنجاح!');
+            document.getElementById('broadcast-title').value = '';
+            document.getElementById('broadcast-desc').value = '';
+            document.getElementById('broadcast-pdf-file').value = '';
+            await checkNotificationsIndicator();
+            showTab('admin-monitor-view');
         }
 
         async function deleteHomeworkByAdmin(hwId) {
-            if (!currentUser || currentUser.role !== 'admin') {
-                alert('عذراً، الحق الحصري في حذف أي واجب أو نشاط متاح للمدير العام فقط!');
-                return;
-            }
-            
+            if (!currentUser || currentUser.role !== 'admin') return;
             const allHomeworks = await fetchCloudHomeworks();
-            const hw = allHomeworks.find(h => String(h.id) === String(hwId));
-            if (!hw) return;
-
-            if (!confirm('هل أنت متأكد من حذف هذا النشاط أو الواجب نهائياً بصفتك المدير العام؟')) return;
-
-            try {
-                const filteredHomeworks = allHomeworks.filter(h => String(h.id) !== String(hwId));
-                await updateCloudHomeworks(filteredHomeworks);
-                alert('تم الحذف بنجاح!');
-                renderAdminTable();
-                renderCalendarGrid();
-                await checkNotificationsIndicator();
-            } catch (error) {
-                alert('حدث خطأ أثناء الحذف.');
-            }
+            if (!confirm('هل أنت متأكد من حذف هذا السجل نهائياً بصفتك المدير العام؟')) return;
+            const filteredHomeworks = allHomeworks.filter(h => String(h.id) !== String(hwId));
+            await updateCloudHomeworks(filteredHomeworks);
+            alert('تم الحذف بنجاح!');
+            renderAdminTable();
+            renderCalendarGrid();
+            await checkNotificationsIndicator();
         }
 
         function filterNotificationsForCurrentUser(allHomeworks) {
             const cleanList = sanitizeHomeworksList(allHomeworks);
             if (!currentUser || currentUser.role === 'admin') return cleanList;
             if (currentUser.role === 'teacher') {
-                return cleanList.filter(h => 
-                    h.targetAudience === 'teachers' || 
-                    h.targetAudience === 'both' || 
-                    (h.subject && (h.subject.includes('معلمين') || h.subject.includes('عام')))
-                );
+                return cleanList.filter(h => h.targetAudience === 'teachers' || h.targetAudience === 'both' || (h.subject && h.subject.includes('معلمين')));
             } else if (currentUser.role === 'student' || currentUser.role === 'parent') {
                 const stGradeFull = currentUser.studentData ? `${currentUser.studentData.grade} ${currentUser.studentData.section}` : "";
                 const stId = currentUser.studentData ? currentUser.studentData.id : null;
                 return cleanList.filter(h => {
+                    if (h.isBehaviorRecord) {
+                        return h.targetStudentIds && h.targetStudentIds.includes(stId);
+                    }
                     if (h.targetAudience === 'teachers') return false;
                     if (h.targetAudience === 'class_homework') {
                         let gradeMatch = (h.grade || "").trim() === stGradeFull;
@@ -2030,19 +2350,12 @@
             const allHomeworks = await fetchCloudHomeworks();
             const notifText = document.getElementById('notification-text-content');
             if (!notifText) return;
-
             const relevantHws = filterNotificationsForCurrentUser(allHomeworks);
-            notifText.innerText = relevantHws.length > 0 ? `لديك ${relevantHws.length} إشعار أو تعميم جديد! (انقر للعرض)` : `لا توجد تعميمات جديدة`;
+            notifText.innerText = relevantHws.length > 0 ? `لديك ${relevantHws.length} إشعار أو تعميم جديد!` : `لا توجد تعميمات جديدة`;
         }
 
         async function renderStudentPortal(student) {
             if (!student) return;
-            // حماية أمنية: التأكد من أن الطالب/ولي الأمر لا يستعرض سوى طفله المخول حصراً
-            if ((currentUser.role === 'student' || currentUser.role === 'parent') && currentUser.studentData.id !== student.id) {
-                alert('خطأ أمني: لا يمكنك عرض بيانات تلميذ آخر!');
-                return;
-            }
-
             currentUser.studentData = student; 
 
             document.getElementById('card-student-name').innerText = `اسم التلميذ: ${student.name}`;
@@ -2052,6 +2365,26 @@
             await checkNotificationsIndicator();
             const allHomeworks = await fetchCloudHomeworks();
             
+            const studentBehaviorsContainer = document.getElementById('student-behaviors-list-container');
+            if (studentBehaviorsContainer) {
+                const studentBehaviors = allHomeworks.filter(h => h.isBehaviorRecord === true && h.targetStudentIds && h.targetStudentIds.includes(student.id));
+                if (studentBehaviors.length === 0) {
+                    studentBehaviorsContainer.innerHTML = `<p class="text-slate-400 italic">لا توجد ملاحظات تربوية أو سلوكية مسجلة حتى الآن.</p>`;
+                } else {
+                    studentBehaviorsContainer.innerHTML = studentBehaviors.slice().reverse().map(b => `
+                        <div class="bg-purple-50/70 border border-purple-200 p-3 rounded-lg space-y-1.5 shadow-xs">
+                            <div class="flex justify-between items-center text-purple-900 font-bold border-b pb-1 text-[11px]">
+                                <span>المعلم: ${b.teacher} (${b.subject}) - الفئة: [${b.category}]</span>
+                                <span class="bg-purple-200 text-purple-950 px-2 py-0.5 rounded">${b.timestamp}</span>
+                            </div>
+                            <div class="text-slate-900 font-bold text-xs"><i class="fa-solid fa-tag text-amber-600 ml-1"></i> ${b.type}</div>
+                            <p class="text-slate-700 leading-relaxed">${b.desc}</p>
+                            ${b.pdfUrl ? `<div class="pt-1"><button type="button" onclick="downloadOrOpenPdf('${b.pdfUrl}', 'Behavior_Doc.pdf')" class="bg-red-600 text-white font-bold px-3 py-1 rounded text-[10px] cursor-pointer"><i class="fa-solid fa-file-pdf ml-1"></i> تحميل ملف الملاحظة PDF</button></div>` : ''}
+                        </div>
+                    `).join('');
+                }
+            }
+
             const currentMonthObj = monthsList[studentMonthIndex];
             document.getElementById('student-calendar-header-title').innerText = currentMonthObj.name;
 
@@ -2064,10 +2397,10 @@
 
                 for (let day = 1; day <= currentMonthObj.days; day++) {
                     let dayHws = allHomeworks.filter(h => {
+                        if (h.isBehaviorRecord === true) return false;
                         if (h.targetAudience === 'teachers') return false;
                         let hMonth = h.dueMonthName ? h.dueMonthName.trim() : (h.month ? h.month.trim() : "تشرين الثاني");
-                        let curMonth = currentMonthObj.name.trim();
-                        if (hMonth !== curMonth) return false;
+                        if (hMonth !== currentMonthObj.name.trim()) return false;
                         if (parseInt(h.dueDayNum || h.day) !== day) return false;
                         
                         let hwGradeFull = h.grade ? h.grade.trim() : "";
@@ -2080,31 +2413,24 @@
                             }
                             return true;
                         }
-
-                        if (h.grade === "جميع الصفوف والشعب" || h.targetAudience === 'both' || (h.targetAudience === 'parents' && h.type && h.type.startsWith('تعميم:'))) {
-                            return true;
-                        }
-                        
-                        return hwGradeFull === stGradeFull;
+                        return h.grade === "جميع الصفوف والشعب" || h.targetAudience === 'both' || hwGradeFull === stGradeFull;
                     });
 
                     let hwTags = dayHws.map((h) => `
                         <div onclick="openHwDetail('${h.id}')" class="bg-amber-100 hover:bg-amber-200 text-purple-950 p-1.5 rounded text-[11px] font-bold cursor-pointer transition shadow-xs border border-amber-300 mb-1">
                             <div class="text-[10px] text-purple-900 font-extrabold flex justify-between items-center">
                                 <span>المادة: ${h.subject} (${h.teacher}):</span>
-                                ${h.pdfUrl ? '<i class="fa-solid fa-file-pdf text-red-600" title="يحتوي مرفق PDF"></i>' : ''}
+                                ${h.pdfUrl ? '<i class="fa-solid fa-file-pdf text-red-600"></i>' : ''}
                             </div>
                             <div class="text-purple-900 font-bold mt-0.5">${h.type}</div>
-                            <div class="text-[9px] text-emerald-800 mt-0.5">الموعد: ${h.dueDate || '-'}</div>
                         </div>
                     `).join('');
 
-                    let isCurrentDay = (currentMonthObj.name === "تشرين الثاني" && day === 20);
                     html += `
                         <div class="p-2 min-h-[110px] bg-white border border-slate-100 relative font-semibold flex flex-col justify-between">
                             <div class="flex justify-between items-center mb-1 border-b pb-1">
-                                <span class="${isCurrentDay ? 'bg-amber-400 text-slate-900 px-2 py-0.5 rounded-full font-extrabold shadow-xs text-xs' : 'text-slate-800 text-xs font-bold'}">${day}</span>
-                                <span class="text-[10px] text-slate-600 font-extrabold bg-slate-100 px-1.5 py-0.5 rounded">${day} ${currentMonthObj.name}</span>
+                                <span class="text-slate-800 text-xs font-bold">${day}</span>
+                                <span class="text-[10px] text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded">${day} ${currentMonthObj.name}</span>
                             </div>
                             <div class="flex-1 overflow-y-auto max-h-[85px] space-y-1">${hwTags || ''}</div>
                         </div>
@@ -2112,14 +2438,12 @@
                 }
                 grid.innerHTML = html;
             }
-
             await renderStudentPortalGradesOnly();
         }
 
         async function renderStudentPortalGradesOnly() {
             if (!currentUser || !currentUser.studentData) return;
             const student = currentUser.studentData;
-
             const gradesSec = document.getElementById('student-grades-section');
             if (gradesSec) gradesSec.style.display = 'block';
 
@@ -2136,25 +2460,17 @@
                 if(gradesTableContainer) gradesTableContainer.classList.remove('hidden');
 
                 const allGrades = await fetchCloudGrades();
-                
                 const studentGrades = allGrades.filter(g => {
-                    let matchId = parseInt(g.studentId) === student.id;
-                    if (!matchId) return false;
-                    
-                    let gradeRecord = (g.grade || "").trim();
+                    if (parseInt(g.studentId) !== student.id) return false;
                     let stFull = `${student.grade} ${student.section}`;
-                    let matchGrade = (gradeRecord === stFull || gradeRecord.includes(student.grade.trim()));
-                    if (!matchGrade) return false;
-
+                    if (!g.grade.includes(student.grade.trim())) return false;
                     if (examFilterVal !== 'all' && g.examType !== examFilterVal) return false;
-
                     return true;
                 });
 
                 const tbody = document.getElementById('student-report-tbody');
-
                 if (studentGrades.length === 0) {
-                    tbody.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-slate-400 italic">لا توجد علامات مرصودة لهذا السعي حالياً.</td></tr>`;
+                    tbody.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-slate-400 italic">لا توجد علامات مرصودة حالياً.</td></tr>`;
                 } else {
                     tbody.innerHTML = studentGrades.map(item => `
                         <tr class="hover:bg-slate-50">
@@ -2172,43 +2488,28 @@
             const grid = document.getElementById('calendar-days-grid');
             const filterGradeEl = document.getElementById('filter-grade');
             const headerTitleEl = document.getElementById('calendar-header-title');
-            
             if (!grid) return;
 
             let selectedGrade = "";
             if (currentUser && (currentUser.role === 'student' || currentUser.role === 'parent') && currentUser.studentData) {
                 selectedGrade = `${currentUser.studentData.grade} ${currentUser.studentData.section}`;
-                if (filterGradeEl) {
-                    filterGradeEl.innerHTML = `<option value="${selectedGrade}">${selectedGrade}</option>`;
-                    filterGradeEl.disabled = true;
-                }
-                const subjDisplay = document.getElementById('filter-subject-display');
-                if (subjDisplay) subjDisplay.value = "جميع المواد الدراسية";
             } else {
                 selectedGrade = filterGradeEl ? filterGradeEl.value : (currentUser && currentUser.grades ? currentUser.grades[0] : "الثالث الأساسي A");
             }
 
             const currentMonthObj = monthsList[currentMonthIndex];
-
             if (headerTitleEl) {
                 headerTitleEl.innerText = `${currentMonthObj.name} (أجندة صف: ${selectedGrade})`;
             }
 
             const allHomeworks = await fetchCloudHomeworks();
             const gradeHomeworks = allHomeworks.filter(h => {
+                if (h.isBehaviorRecord === true) return false;
                 if (h.targetAudience === 'teachers' && (!currentUser || currentUser.role !== 'admin')) return false;
-
                 let hg = h.grade ? h.grade.trim() : "";
                 let sg = selectedGrade.trim();
-
-                if (h.targetAudience === 'class_homework') {
-                    return hg === sg;
-                }
-
-                if (h.grade === "جميع الصفوف والشعب" || h.targetAudience === 'both' || (h.targetAudience === 'parents' && h.type && h.type.startsWith('تعميم:'))) {
-                    return true;
-                }
-
+                if (h.targetAudience === 'class_homework') return hg === sg;
+                if (h.grade === "جميع الصفوف والشعب" || h.targetAudience === 'both') return true;
                 return hg === sg;
             });
 
@@ -2223,8 +2524,7 @@
             for (let day = 1; day <= currentMonthObj.days; day++) {
                 let dayHws = gradeHomeworks.filter(h => {
                     let hMonth = h.dueMonthName ? h.dueMonthName.trim() : (h.month ? h.month.trim() : "تشرين الثاني");
-                    let curMonth = currentMonthObj.name.trim();
-                    if (hMonth !== curMonth) return false;
+                    if (hMonth !== currentMonthObj.name.trim()) return false;
                     return parseInt(h.dueDayNum || h.day) === day;
                 });
 
@@ -2235,22 +2535,19 @@
                         <div onclick="openHwDetail('${h.id}')" class="mt-1 text-[10px] bg-amber-100 hover:bg-amber-200 text-purple-950 p-1.5 rounded font-bold flex flex-col gap-0.5 border border-amber-200 cursor-pointer shadow-xs">
                             <div class="flex justify-between items-center text-purple-900">
                                 <span>المادة: <b>${h.subject}</b> (${h.teacher})</span>
-                                ${h.pdfUrl ? '<i class="fa-solid fa-file-pdf text-red-600" title="يحتوي مرفق PDF"></i>' : ''}
+                                ${h.pdfUrl ? '<i class="fa-solid fa-file-pdf text-red-600"></i>' : ''}
                             </div>
                             <div class="text-slate-900 font-extrabold">${h.type}</div>
-                            <div class="text-[9px] text-emerald-800 bg-emerald-100 px-1 rounded">الموعد: ${h.dueDate || '-'}</div>
                             <div class="flex items-center gap-1 mt-0.5 justify-end">
-                                ${canEdit ? `<button type="button" onclick="event.stopPropagation(); editHomework('${h.id}')" class="text-blue-700 hover:text-blue-900 bg-white px-1.5 py-0.5 rounded shadow-xs text-[9px]" title="تعديل"><i class="fa-solid fa-pen"></i> تعديل</button>` : ''}
-                                ${canDelete ? `<button type="button" onclick="event.stopPropagation(); deleteHomeworkByAdmin('${h.id}')" class="text-red-600 hover:text-red-800 bg-white px-1.5 py-0.5 rounded shadow-xs text-[9px]" title="حذف حصري للمدير"><i class="fa-solid fa-trash-can"></i> حذف</button>` : ''}
+                                ${canEdit ? `<button type="button" onclick="event.stopPropagation(); editHomework('${h.id}')" class="text-blue-700 bg-white px-1.5 py-0.5 rounded text-[9px]"><i class="fa-solid fa-pen"></i> تعديل</button>` : ''}
+                                ${canDelete ? `<button type="button" onclick="event.stopPropagation(); deleteHomeworkByAdmin('${h.id}')" class="text-red-600 bg-white px-1.5 py-0.5 rounded text-[9px]"><i class="fa-solid fa-trash-can"></i> حذف</button>` : ''}
                             </div>
                         </div>
                     `;
                 }).join('');
 
-                let isCurrentDay = (currentMonthObj.name === "تشرين الثاني" && day === 20);
-                
                 let plusButtonHtml = (isTeacher || isAdmin) ? `
-                    <button type="button" onclick="openAddHomeworkForm(${day}, '${currentMonthObj.name}')" class="bg-emerald-600 hover:bg-emerald-700 text-white w-5 h-5 rounded-full flex items-center justify-center text-[10px] shadow transition cursor-pointer" title="إضافة نشاط في هذا اليوم">
+                    <button type="button" onclick="openAddHomeworkForm(${day}, '${currentMonthObj.name}')" class="bg-emerald-600 text-white w-5 h-5 rounded-full flex items-center justify-center text-[10px] shadow cursor-pointer" title="إضافة واجب في هذا اليوم">
                         <i class="fa-solid fa-plus"></i>
                     </button>
                 ` : '';
@@ -2258,9 +2555,9 @@
                 html += `
                     <div class="p-2 min-h-[110px] bg-white border border-slate-100 relative font-semibold flex flex-col justify-between">
                         <div class="flex justify-between items-center mb-1 border-b pb-1">
-                            <span class="${isCurrentDay ? 'bg-yellow-300 px-2 py-0.5 rounded-full font-bold text-xs' : 'text-slate-800 text-xs font-bold'}">${day}</span>
+                            <span class="text-slate-800 text-xs font-bold">${day}</span>
                             <div class="flex items-center gap-1.5">
-                                <span class="text-[10px] text-slate-600 font-extrabold bg-slate-100 px-1.5 py-0.5 rounded">${day} ${currentMonthObj.name}</span>
+                                <span class="text-[10px] text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded">${day} ${currentMonthObj.name}</span>
                                 ${plusButtonHtml}
                             </div>
                         </div>
@@ -2286,7 +2583,6 @@
             }
 
             window._currentActivePdf = hw.pdfUrl || "";
-
             let targetStudentsNamesStr = "جميع طلاب الشعبة";
             if (hw.targetStudentIds && Array.isArray(hw.targetStudentIds) && hw.targetStudentIds.length > 0) {
                 let matchedSts = schoolStudentsDatabase.filter(s => hw.targetStudentIds.includes(s.id));
@@ -2295,41 +2591,37 @@
 
             let viewedByHtml = "";
             if (currentUser && (currentUser.role === 'admin' || currentUser.role === 'teacher')) {
-                let viewedList = hw.viewedBy && hw.viewedBy.length > 0 ? hw.viewedBy.map(v => `<span class="bg-emerald-100 text-emerald-900 px-2 py-0.5 rounded font-bold">${v}</span>`).join(' ') : `<span class="text-slate-400">لم يقم أي تلميذ بالفتح أو الاطلاع حتى الآن.</span>`;
+                let viewedList = hw.viewedBy && hw.viewedBy.length > 0 ? hw.viewedBy.map(v => `<span class="bg-emerald-100 text-emerald-900 px-2 py-0.5 rounded font-bold">${v}</span>`).join(' ') : `<span class="text-slate-400">لم يقم أي تلميذ بالاطلاع بعد.</span>`;
                 viewedByHtml = `
                     <div class="bg-emerald-50 p-3 rounded-lg border border-emerald-200 space-y-1 mt-2">
-                        <strong class="block text-emerald-900"><i class="fa-solid fa-eye ml-1"></i> سجل التلاميذ المطلعين على هذا النشاط:</strong>
+                        <strong class="block text-emerald-900"><i class="fa-solid fa-eye ml-1"></i> سجل التلاميذ المطلعين:</strong>
                         <div class="flex flex-wrap gap-1.5 mt-1 text-[11px]">${viewedList}</div>
                     </div>
                 `;
             }
 
             const modalContent = document.getElementById('hw-modal-content');
-            let pdfDownloadHtml = "";
-            if (hw.pdfUrl) {
-                pdfDownloadHtml = `
-                    <div class="bg-red-50 p-3 rounded-lg border border-red-200 flex items-center justify-between">
-                        <span class="font-bold text-red-900"><i class="fa-solid fa-file-pdf text-red-600 ml-1"></i> ملف PDF مرفق مع هذا النشاط:</span>
-                        <button type="button" onclick="downloadOrOpenPdf(window._currentActivePdf, 'School_Document.pdf')" class="bg-red-600 hover:bg-red-700 text-white font-bold px-4 py-2 rounded text-xs shadow transition flex items-center gap-1.5 cursor-pointer">
-                            <i class="fa-solid fa-download"></i> فتح / تحميل الملف
-                        </button>
-                    </div>
-                `;
-            }
+            let pdfDownloadHtml = hw.pdfUrl ? `
+                <div class="bg-red-50 p-3 rounded-lg border border-red-200 flex items-center justify-between">
+                    <span class="font-bold text-red-900"><i class="fa-solid fa-file-pdf text-red-600 ml-1"></i> ملف PDF مرفق:</span>
+                    <button type="button" onclick="downloadOrOpenPdf(window._currentActivePdf, 'School_Document.pdf')" class="bg-red-600 text-white font-bold px-4 py-2 rounded text-xs shadow cursor-pointer">
+                        <i class="fa-solid fa-download"></i> فتح / تحميل الملف
+                    </button>
+                </div>
+            ` : '';
 
             modalContent.innerHTML = `
                 <div class="bg-purple-50 p-3 rounded-lg border border-purple-200 space-y-2">
-                    <p><strong>المعلم المرسل:</strong> <span class="text-purple-900 font-bold">${hw.teacher}</span></p>
-                    <p><strong>المادة الدراسية:</strong> <span class="bg-amber-100 text-amber-900 px-2 py-0.5 rounded font-bold">${hw.subject}</span></p>
+                    <p><strong>المعلم:</strong> <span class="text-purple-900 font-bold">${hw.teacher}</span></p>
+                    <p><strong>المادة:</strong> <span class="bg-amber-100 text-amber-900 px-2 py-0.5 rounded font-bold">${hw.subject}</span></p>
                     <p><strong>الصف والشعبة:</strong> <span class="font-bold text-purple-900">${hw.grade || 'جميع الصفوف'}</span></p>
                     <p><strong>الطلاب المستهدفون:</strong> <span class="font-bold text-emerald-800">${targetStudentsNamesStr}</span></p>
-                    <p><strong>نوع النشاط / العنوان:</strong> <span class="font-bold text-purple-900">${hw.type}</span></p>
-                    <p><strong>تاريخ إعطاء النشاط:</strong> <span class="font-bold text-emerald-800">${hw.assignedDayName || '-'}</span></p>
-                    <p><strong>تاريخ الاستحقاق (موعد الأجندة):</strong> <span class="font-bold text-amber-700">${hw.dueDate || 'غير محدد'}</span></p>
-                    <p><strong>تاريخ ووقت النشر / التعديل:</strong> <span class="text-slate-600 font-semibold">${hw.timestamp || 'غير محدد'}</span></p>
+                    <p><strong>نوع النشاط:</strong> <span class="font-bold text-purple-900">${hw.type}</span></p>
+                    <p><strong>تاريخ الإعطاء:</strong> <span class="font-bold text-emerald-800">${hw.assignedDayName || '-'}</span></p>
+                    <p><strong>موعد الأجندة:</strong> <span class="font-bold text-amber-700">${hw.dueDate || 'غير محدد'}</span></p>
                 </div>
                 <div class="bg-slate-50 p-3 rounded-lg border space-y-1">
-                    <strong class="block text-slate-800">التفاصيل والتعليمات:</strong>
+                    <strong class="block text-slate-800">التفاصيل:</strong>
                     <p class="text-slate-700 leading-relaxed">${hw.desc}</p>
                 </div>
                 ${viewedByHtml}
@@ -2344,7 +2636,7 @@
 
         async function openNotificationsModal() {
             const listEl = document.getElementById('notifications-modal-list');
-            listEl.innerHTML = `<p class="text-center text-purple-900 py-6 font-bold"><i class="fa-solid fa-spinner fa-spin ml-2"></i> جاري تحميل الإشعارات والتعميمات...</p>`;
+            listEl.innerHTML = `<p class="text-center text-purple-900 py-6 font-bold"><i class="fa-solid fa-spinner fa-spin ml-2"></i> جاري التحميل...</p>`;
             document.getElementById('notifications-modal').classList.remove('hidden');
 
             const allHomeworks = await fetchCloudHomeworks();
@@ -2362,9 +2654,7 @@
                         }
                     }
                 });
-                if (needsUpdate) {
-                    await updateCloudHomeworks(allHomeworks);
-                }
+                if (needsUpdate) await updateCloudHomeworks(allHomeworks);
             }
 
             window._notifPdfsMap = {};
@@ -2373,34 +2663,18 @@
             });
 
             if (relevantHws.length === 0) {
-                listEl.innerHTML = `<p class="text-center text-slate-400 py-6 italic font-semibold">لا توجد تعميمات أو إشعارات موجهة لك حالياً.</p>`;
+                listEl.innerHTML = `<p class="text-center text-slate-400 py-6 italic font-semibold">لا توجد تعميمات جديدة.</p>`;
             } else {
-                listEl.innerHTML = relevantHws.slice().reverse().map((hw) => {
-                    let adminViewedListHtml = "";
-                    if (currentUser && currentUser.role === 'admin' && hw.type && hw.type.startsWith('تعميم:')) {
-                        let viewers = hw.viewedByBroadcast && hw.viewedByBroadcast.length > 0 ? hw.viewedByBroadcast.map(v => `<span class="bg-blue-100 text-blue-900 px-2 py-0.5 rounded font-bold">${v}</span>`).join(' ') : `<span class="text-slate-400">لم يقم أحد بالاطلاع بعد.</span>`;
-                        adminViewedListHtml = `
-                            <div class="bg-blue-50 p-2.5 rounded border border-blue-200 mt-2 text-[11px]">
-                                <strong class="text-blue-900 block mb-1"><i class="fa-solid fa-users-viewfinder"></i> المدير - سجل المطلعين على هذا التعميم (معلمين وأولياء أمور):</strong>
-                                <div class="flex flex-wrap gap-1">${viewers}</div>
-                            </div>
-                        `;
-                    }
-
-                    return `
-                        <div class="bg-amber-50/80 border border-amber-200 p-3 rounded-lg space-y-2 shadow-xs">
-                            <div class="flex justify-between items-center font-bold text-purple-900">
-                                <span>${hw.teacher} (${hw.grade || 'عام'}) - [${hw.type}]</span>
-                                <span class="text-[10px] bg-amber-200 text-amber-900 px-2 py-0.5 rounded font-extrabold">المادة: ${hw.subject}</span>
-                            </div>
-                            <p class="text-slate-700 text-xs">${hw.desc}</p>
-                            <p class="text-[10px] text-emerald-800 font-bold">موعد الاستحقاق: ${hw.dueDate || '-'}</p>
-                            <p class="text-[10px] text-slate-500 font-semibold"><i class="fa-regular fa-clock ml-1"></i> ${hw.timestamp || 'غير محدد'}</p>
-                            ${adminViewedListHtml}
-                            ${hw.pdfUrl ? `<div class="pt-1"><button type="button" onclick="downloadOrOpenPdf(window._notifPdfsMap['${hw.id}'], 'Document.pdf')" class="inline-flex items-center gap-1 bg-red-600 hover:bg-red-700 text-white font-bold px-3 py-1 rounded text-[11px] shadow-xs cursor-pointer"><i class="fa-solid fa-download"></i> فتح / تحميل ملف PDF المرفق</button></div>` : ''}
+                listEl.innerHTML = relevantHws.slice().reverse().map((hw) => `
+                    <div class="bg-amber-50/80 border border-amber-200 p-3 rounded-lg space-y-2 shadow-xs">
+                        <div class="flex justify-between items-center font-bold text-purple-900">
+                            <span>${hw.teacher} - [${hw.type}]</span>
+                            <span class="text-[10px] bg-amber-200 text-amber-900 px-2 py-0.5 rounded font-extrabold">${hw.subject}</span>
                         </div>
-                    `;
-                }).join('');
+                        <p class="text-slate-700 text-xs">${hw.desc}</p>
+                        ${hw.pdfUrl ? `<div class="pt-1"><button type="button" onclick="downloadOrOpenPdf(window._notifPdfsMap['${hw.id}'], 'Document.pdf')" class="bg-red-600 text-white font-bold px-3 py-1 rounded text-[11px] cursor-pointer"><i class="fa-solid fa-download"></i> تحميل المرفق</button></div>` : ''}
+                    </div>
+                `).join('');
             }
         }
 
@@ -2409,11 +2683,7 @@
         }
 
         async function renderStudentsTable() {
-            // حماية أمنية: منع الطلاب وأولياء الأمور من دخول شاشة رصد العلامات
-            if (!currentUser || (currentUser.role !== 'admin' && currentUser.role !== 'teacher')) {
-                alert('خطأ أمني: غير مسموح لك بالوصول لشاشة رصد العلامات!');
-                return;
-            }
+            if (!currentUser || (currentUser.role !== 'admin' && currentUser.role !== 'teacher')) return;
 
             const gradeSelect = document.getElementById('grades-grade-select').value;
             const subjectSelect = document.getElementById('grades-subject-select').value;
@@ -2433,7 +2703,6 @@
             });
             
             filteredStudents.sort((a, b) => normalizeArabicName(a.name).localeCompare(normalizeArabicName(b.name), 'ar'));
-
             countBadge.innerText = `${filteredStudents.length} طالب / طالبة`;
             
             const allGrades = await fetchCloudGrades();
@@ -2444,7 +2713,7 @@
             });
 
             if (filteredStudents.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-slate-400 italic">لا توجد سجلات طلاب لهذه الشعبة.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-slate-400 italic">لا توجد سجلات طلاب.</td></tr>`;
                 return;
             }
 
@@ -2464,14 +2733,9 @@
         }
 
         async function saveStudentGrades() {
-            // حماية أمنية صارمة: التحقق من صلاحية الرصد الممنوحة من المدير
             const canGrade = await getTeacherGradingPermission();
             if (!canGrade && currentUser.role !== 'admin') {
                 alert('عذراً، تم إيقاف رصد وتعديل العلامات من قبل الإدارة.');
-                return;
-            }
-            if (!currentUser || (currentUser.role !== 'admin' && currentUser.role !== 'teacher')) {
-                alert('خطأ أمني: غير مسموح لك بحفظ العلامات!');
                 return;
             }
 
@@ -2511,78 +2775,32 @@
             });
 
             const ok = await updateCloudGrades(allSchoolGradesData);
-            if (ok) {
-                alert('تم حفظ وإرسال العلامات إلى السحابة بنجاح!');
-            } else {
-                alert('تم الحفظ محلياً ولكن تعذر الاتصال بالسحابة.');
-            }
+            alert(ok ? 'تم حفظ العلامات بنجاح!' : 'تم الحفظ محلياً.');
         }
 
         async function exportAdminMatrixToExcel() {
-            if (!currentUser || currentUser.role !== 'admin') {
-                alert('خطأ أمني: التصدير متاح للمدير العام فقط!');
-                return;
-            }
-
+            if (!currentUser || currentUser.role !== 'admin') return;
             const gradeSelect = document.getElementById('admin-view-grade').value;
             const examSelect = document.getElementById('admin-view-exam').value;
 
-            let targetStudents = [];
-
-            if (gradeSelect === 'all_grades') {
-                targetStudents = [...schoolStudentsDatabase];
-                targetStudents.sort((a, b) => {
-                    let gC = a.grade.localeCompare(b.grade, 'ar');
-                    if (gC !== 0) return gC;
-                    let sC = (a.section || '').localeCompare(b.section || '', 'ar');
-                    if (sC !== 0) return sC;
-                    return normalizeArabicName(a.name).localeCompare(normalizeArabicName(b.name), 'ar');
-                });
-            } else {
-                let targetGradeName = gradeSelect.replace(/[AB]/g, "").trim();
-                let targetSection = gradeSelect.includes(" B") ? "B" : "A";
-
-                targetStudents = schoolStudentsDatabase.filter(s => {
-                    let stGradeBase = s.grade.trim();
-                    let matchGrade = (stGradeBase === targetGradeName || targetGradeName.includes(stGradeBase));
-                    if (!matchGrade) return false;
-                    if (s.section && s.section !== targetSection) return false;
-                    return true;
-                });
-                targetStudents.sort((a, b) => normalizeArabicName(a.name).localeCompare(normalizeArabicName(b.name), 'ar'));
-            }
-
-            if (targetStudents.length === 0) {
-                alert('لا توجد بيانات طلاب للتصدير.');
-                return;
-            }
-
+            let targetStudents = gradeSelect === 'all_grades' ? [...schoolStudentsDatabase] : schoolStudentsDatabase.filter(s => `${s.grade} ${s.section}` === gradeSelect);
             const allGrades = await fetchCloudGrades();
 
-            let csvContent = "\uFEFFرقم الطالب,اسم التلميذ الثلاثي,الصف والشعبة,السعي أو الفصل";
-            allSubjectsList.forEach(sub => {
-                csvContent += `,${sub}`;
-            });
+            let csvContent = "\uFEFFرقم الطالب,اسم التلميذ,الصف,السعي";
+            allSubjectsList.forEach(sub => csvContent += `,${sub}`);
             csvContent += ",المجموع\n";
 
             targetStudents.forEach(st => {
                 let stGrades = allGrades.filter(g => parseInt(g.studentId) === st.id && g.examType === examSelect);
                 let row = `${st.id},"${st.name}","${st.grade} (${st.section})","${examSelect}"`;
-                let total = 0;
-                let count = 0;
-
+                let total = 0, count = 0;
                 allSubjectsList.forEach(sub => {
                     let f = stGrades.find(g => g.subject === sub);
                     let sc = f ? f.score : '-';
                     row += `,${sc}`;
-                    if (f && !isNaN(f.score)) {
-                        total += parseFloat(f.score);
-                        count++;
-                    }
+                    if (f && !isNaN(f.score)) { total += parseFloat(f.score); count++; }
                 });
-
-                let finalTotal = count > 0 ? total : '-';
-                row += `,${finalTotal}\n`;
+                row += `,${count > 0 ? total : '-'}\n`;
                 csvContent += row;
             });
 
@@ -2590,65 +2808,38 @@
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.setAttribute('href', url);
-            a.setAttribute('download', `School_Grades_${gradeSelect}_${examSelect}.csv`);
-            document.body.appendChild(a);
+            a.setAttribute('download', `Grades_${gradeSelect}.csv`);
             a.click();
-            document.body.removeChild(a);
         }
 
         async function renderAdminMatrixTable() {
             if (!currentUser || currentUser.role !== 'admin') return;
-
             const gradeSelect = document.getElementById('admin-view-grade').value;
             const examSelect = document.getElementById('admin-view-exam').value;
             const thead = document.getElementById('admin-matrix-thead');
             const tbody = document.getElementById('admin-matrix-tbody');
             const adminCountBadge = document.getElementById('admin-student-count-badge');
 
-            let filteredStudents = [];
-            if (gradeSelect === 'all_grades') {
-                filteredStudents = [...schoolStudentsDatabase];
-                filteredStudents.sort((a, b) => {
-                    let gC = a.grade.localeCompare(b.grade, 'ar');
-                    if (gC !== 0) return gC;
-                    let sC = (a.section || '').localeCompare(b.section || '', 'ar');
-                    if (sC !== 0) return sC;
-                    return normalizeArabicName(a.name).localeCompare(normalizeArabicName(b.name), 'ar');
-                });
-            } else {
-                let targetGradeName = gradeSelect.replace(/[AB]/g, "").trim();
-                let targetSection = gradeSelect.includes(" B") ? "B" : "A";
-
-                filteredStudents = schoolStudentsDatabase.filter(s => {
-                    let stGradeBase = s.grade.trim();
-                    let matchGrade = (stGradeBase === targetGradeName || targetGradeName.includes(stGradeBase));
-                    if (!matchGrade) return false;
-                    if (s.section && s.section !== targetSection) return false;
-                    return true;
-                });
-                filteredStudents.sort((a, b) => normalizeArabicName(a.name).localeCompare(normalizeArabicName(b.name), 'ar'));
-            }
-
+            let filteredStudents = gradeSelect === 'all_grades' ? [...schoolStudentsDatabase] : schoolStudentsDatabase.filter(s => `${s.grade} ${s.section}` === gradeSelect);
             adminCountBadge.innerText = `${filteredStudents.length} طالب / طالبة`;
 
             const allGrades = await fetchCloudGrades();
-
-            let theadHtml = `<th class="p-3">رقم الطالب</th><th class="p-3">اسم التلميذ</th><th class="p-3">الصف والشعبة</th><th class="p-3">السعي / الفصل</th>`;
+            let theadHtml = `<th class="p-3">رقم الطالب</th><th class="p-3">اسم التلميذ</th><th class="p-3">الصف</th><th class="p-3">السعي</th>`;
             allSubjectsList.forEach(sub => theadHtml += `<th class="p-3 text-center bg-purple-50 text-purple-900 border-r">${sub}</th>`);
             thead.innerHTML = theadHtml + `<th class="p-3 text-center bg-amber-50 text-amber-900 border-r">المجموع</th>`;
 
             if (filteredStudents.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="${allSubjectsList.length + 5}" class="p-4 text-center text-slate-400 italic">لا توجد سجلات طلاب.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="${allSubjectsList.length + 5}" class="p-4 text-center text-slate-400">لا توجد بيانات.</td></tr>`;
                 return;
             }
 
             tbody.innerHTML = filteredStudents.map(st => {
                 let stGrades = allGrades.filter(g => parseInt(g.studentId) === st.id && g.examType === examSelect);
-                let row = `<tr class="hover:bg-slate-50"><td class="p-3 font-bold">${st.id}</td><td class="p-3 font-semibold">${st.name}</td><td class="p-3 font-bold text-purple-900">${st.grade} (${st.section})</td><td class="p-3">${examSelect}</td>`;
+                let row = `<tr class="hover:bg-slate-50"><td class="p-3 font-bold">${st.id}</td><td class="p-3 font-semibold">${st.name}</td><td class="p-3">${st.grade} (${st.section})</td><td class="p-3">${examSelect}</td>`;
                 let total = 0, count = 0;
                 allSubjectsList.forEach(sub => {
                     let f = stGrades.find(g => g.subject === sub);
-                    let val = f ? `${f.score} <span class="block text-[9px] text-slate-400 font-normal">${f.timestamp || ''}</span>` : '-';
+                    let val = f ? f.score : '-';
                     if (f && !isNaN(f.score)) { total += parseFloat(f.score); count++; }
                     row += `<td class="p-3 text-center font-bold text-emerald-700 border-r">${val}</td>`;
                 });
@@ -2664,32 +2855,25 @@
             const isTeacher = currentUser && currentUser.role === 'teacher';
 
             if (allHomeworks.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400 italic">لا توجد أنشطة أو سعيات منشورة حالياً.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400">لا توجد سجلات.</td></tr>`;
                 return;
             }
 
             tbody.innerHTML = allHomeworks.map(hw => {
                 let canEdit = isAdmin || (isTeacher && hw.teacher === currentUser.name);
                 let canDelete = isAdmin;
+                let recordTypeLabel = hw.isBehaviorRecord ? `<span class="bg-purple-100 text-purple-900 px-1.5 py-0.5 rounded text-[10px]">ملاحظة سلوكية</span>` : `<span class="bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded text-[10px]">واجب / نشاط</span>`;
                 return `
                     <tr class="hover:bg-slate-50">
-                        <td class="p-3 font-bold text-purple-900">${hw.teacher} <br><span class="text-xs bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded font-bold">المادة: ${hw.subject}</span></td>
-                        <td class="p-3 font-semibold text-purple-950">${hw.type} <br><span class="text-[10px] text-slate-500">${hw.grade || ''}</span></td>
+                        <td class="p-3 font-bold text-purple-900">${hw.teacher} <br><span class="text-xs bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded font-bold">${hw.subject}</span></td>
+                        <td class="p-3 font-semibold text-purple-950">${recordTypeLabel} - ${hw.type}</td>
                         <td class="p-3 font-bold text-emerald-700">${hw.assignedDayName || '-'}</td>
-                        <td class="p-3 font-bold text-amber-700">${hw.dueDate || 'غير محدد'} <span class="block text-[10px] text-purple-900 font-bold">(موعد الأجندة)</span></td>
-                        <td class="p-3 text-slate-700">${hw.desc} <br><span class="text-slate-500 font-bold text-[10px]"><i class="fa-regular fa-clock"></i> ووقت النشر: ${hw.timestamp || 'غير محدد'}</span> ${hw.pdfUrl ? '<br><span class="text-red-600 font-bold text-[10px]"><i class="fa-solid fa-file-pdf"></i> يحتوي ملف PDF</span>' : ''}</td>
+                        <td class="p-3 font-bold text-amber-700">${hw.dueDate || '-'}</td>
+                        <td class="p-3 text-slate-700">${hw.desc}</td>
                         <td class="p-3 text-center">
-                            <div class="flex items-center justify-center gap-1.5 flex-wrap">
-                                ${canEdit ? `
-                                    <button onclick="editHomework('${hw.id}')" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-2.5 py-1 rounded text-[11px] shadow-xs transition flex items-center gap-1 cursor-pointer">
-                                        <i class="fa-solid fa-pen"></i> تعديل
-                                    </button>
-                                ` : ''}
-                                ${canDelete ? `
-                                    <button onclick="deleteHomeworkByAdmin('${hw.id}')" class="bg-red-600 hover:bg-red-700 text-white font-bold px-2.5 py-1 rounded text-[11px] shadow-xs transition flex items-center gap-1 cursor-pointer" title="حذف حصري للمدير">
-                                        <i class="fa-solid fa-trash-can"></i> حذف المدير
-                                    </button>
-                                ` : '<span class="text-slate-400 text-[10px]">للمدير فقط</span>'}
+                            <div class="flex items-center justify-center gap-1.5">
+                                ${(!hw.isBehaviorRecord && canEdit) ? `<button onclick="editHomework('${hw.id}')" class="bg-blue-600 text-white px-2.5 py-1 rounded text-[11px]"><i class="fa-solid fa-pen"></i> تعديل</button>` : ''}
+                                ${canDelete ? `<button onclick="deleteHomeworkByAdmin('${hw.id}')" class="bg-red-600 text-white px-2.5 py-1 rounded text-[11px]"><i class="fa-solid fa-trash-can"></i> حذف</button>` : ''}
                             </div>
                         </td>
                     </tr>
@@ -2698,42 +2882,17 @@
         }
 
         async function showTab(tabId) {
-            // حماية أمنية صارمة: منع الطلاب وأولياء الأمور من الوصول لشاشات الإدارة أو رصد العلامات نهائياً
-            if ((tabId === 'grades-entry-view' || tabId === 'admin-all-grades-view' || tabId === 'admin-broadcast-view' || tabId === 'admin-monitor-view') && (!currentUser || (currentUser.role !== 'admin' && currentUser.role !== 'teacher'))) {
-                alert('خطأ أمني: غير مسموح لك بالوصول لهذه اللوحة!');
-                return;
-            }
-
-            ['calendar-view', 'add-hw-view', 'admin-broadcast-view', 'grades-entry-view', 'student-report-view', 'admin-all-grades-view', 'admin-monitor-view'].forEach(id => {
+            ['calendar-view', 'student-info-entry-view', 'admin-broadcast-view', 'grades-entry-view', 'student-report-view', 'admin-all-grades-view', 'admin-monitor-view'].forEach(id => {
                 const el = document.getElementById(id);
-                if(el) {
-                    el.classList.add('hidden');
-                    el.classList.remove('block');
-                }
+                if(el) { el.classList.add('hidden'); el.classList.remove('block'); }
             });
             const target = document.getElementById(tabId);
-            if(target) {
-                target.classList.add('block');
-                target.classList.remove('hidden');
-            }
+            if(target) { target.classList.add('block'); target.classList.remove('hidden'); }
 
             if(tabId === 'calendar-view') renderCalendarGrid();
             if(tabId === 'grades-entry-view') await renderStudentsTable();
-            if(tabId === 'admin-all-grades-view') {
-                await renderAdminMatrixTable();
-                await updateAdminPermissionsButtonsUI();
-            }
+            if(tabId === 'admin-all-grades-view') { await renderAdminMatrixTable(); await updateAdminPermissionsButtonsUI(); }
             if(tabId === 'admin-monitor-view') await renderAdminTable();
-            if(tabId === 'student-report-view') {
-                if (currentUser && currentUser.studentData) {
-                    await renderStudentPortal(currentUser.studentData);
-                } else if ((currentUser.role === 'admin' || currentUser.role === 'teacher')) {
-                    const dropdown = document.getElementById('admin-select-target-student');
-                    if (dropdown && dropdown.value) {
-                        onAdminSelectedStudentChange();
-                    }
-                }
-            }
         }
 
         function handleLogout() { 
