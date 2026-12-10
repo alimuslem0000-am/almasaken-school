@@ -321,7 +321,7 @@
                 <div id="submenu-items" class="bg-purple-950/40 py-1 space-y-1 pr-6 text-slate-200">
                     <a href="#" onclick="showTab('calendar-view')" class="block py-2 px-3 hover:text-yellow-400 font-semibold transition"><i class="fa-solid fa-pen-to-square ml-1"></i> الأجندة والواجبات المدرسية</a>
                     <a href="#" id="add-hw-sidebar-link" onclick="openAddHomeworkForm()" class="py-2 px-3 hover:text-yellow-400 transition block font-bold text-amber-300"><i class="fa-solid fa-plus-circle ml-1"></i> إضافة نشاط أو واجب جديد</a>
-                    <a href="#" onclick="showTab('student-info-entry-view')" class="block py-2 px-3 hover:text-yellow-400 font-bold text-emerald-300 transition"><i class="fa-solid fa-user-pen ml-1"></i> إدخال معلومات التلاميذ</a>
+                    <a href="#" id="student-info-entry-sidebar-link" onclick="showTab('student-info-entry-view')" class="block py-2 px-3 hover:text-yellow-400 font-bold text-emerald-300 transition"><i class="fa-solid fa-user-pen ml-1"></i> إدخال معلومات التلاميذ</a>
                 </div>
             </div>
 
@@ -634,6 +634,8 @@
                             <th class="p-3">الصف والشعبة</th>
                             <th class="p-3">المادة</th>
                             <th class="p-3">العلامة المرصودة</th>
+                            <th class="p-3 text-center">النتيجة (50%)</th>
+                            <th class="p-3 text-center">التقدير</th>
                         </tr>
                     </thead>
                     <tbody id="students-grades-tbody" class="divide-y divide-slate-100"></tbody>
@@ -700,18 +702,41 @@
                     لم يتم السماح بظهور واعتماد العلامات والسعيات للطلاب من قبل المدير بعد. ستظهر هنا فور إذن المدير بذلك.
                 </div>
 
-                <div id="grades-table-container" class="overflow-x-auto">
-                    <table class="w-full text-right border-collapse">
-                        <thead>
-                            <tr class="bg-slate-100/90 border-b text-slate-700">
-                                <th class="p-3">المادة الدراسية</th>
-                                <th class="p-3">اسم المعلم</th>
-                                <th class="p-3">نوع السعي / الفصل</th>
-                                <th class="p-3">العلامة المرصودة</th>
-                            </tr>
-                        </thead>
-                        <tbody id="student-report-tbody" class="divide-y divide-slate-100"></tbody>
-                    </table>
+                <div id="grades-table-container" class="space-y-4">
+                    <div id="student-summary-cards" class="grid grid-cols-2 md:grid-cols-4 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                        <div class="bg-white p-3 rounded-lg border text-center shadow-2xs">
+                            <span class="block text-[11px] text-slate-500 font-bold mb-1">المعدل العام (%)</span>
+                            <span id="summary-student-avg" class="text-base font-extrabold text-purple-900">-</span>
+                        </div>
+                        <div class="bg-white p-3 rounded-lg border text-center shadow-2xs">
+                            <span class="block text-[11px] text-slate-500 font-bold mb-1">النتيجة النهائية</span>
+                            <span id="summary-student-result" class="text-sm font-extrabold px-2.5 py-0.5 rounded">-</span>
+                        </div>
+                        <div class="bg-white p-3 rounded-lg border text-center shadow-2xs">
+                            <span class="block text-[11px] text-slate-500 font-bold mb-1">التقدير العام</span>
+                            <span id="summary-student-appreciation" class="text-sm font-extrabold px-2.5 py-0.5 rounded">-</span>
+                        </div>
+                        <div class="bg-white p-3 rounded-lg border text-center shadow-2xs">
+                            <span class="block text-[11px] text-slate-500 font-bold mb-1">الترتيب في الصف</span>
+                            <span id="summary-student-rank" class="text-sm font-extrabold text-amber-700">-</span>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100/90 border-b text-slate-700">
+                                    <th class="p-3">المادة الدراسية</th>
+                                    <th class="p-3">اسم المعلم</th>
+                                    <th class="p-3">نوع السعي / الفصل</th>
+                                    <th class="p-3">العلامة المرصودة</th>
+                                    <th class="p-3 text-center">النتيجة</th>
+                                    <th class="p-3 text-center">التقدير</th>
+                                </tr>
+                            </thead>
+                            <tbody id="student-report-tbody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
 
@@ -1275,6 +1300,11 @@
         }
 
         function searchStudentsForInfoEntry() {
+            if (!currentUser || (currentUser.role !== 'admin' && currentUser.role !== 'teacher')) {
+                alert('عذراً، هذا الإجراء متاح للمعلمين والمدير فقط! يمكن لولي الأمر قراءة الملاحظات من بطاقة التلميذ فقط.');
+                return;
+            }
+
             const gradeSec = document.getElementById('info-grade-section').value;
             const subject = document.getElementById('info-subject').value;
             const category = document.getElementById('info-category').value;
@@ -1323,6 +1353,11 @@
         }
 
         async function submitBehaviorToParent() {
+            if (!currentUser || (currentUser.role !== 'admin' && currentUser.role !== 'teacher')) {
+                alert('عذراً، هذا الإجراء متاح للمعلمين والمدير فقط! يمكن لولي الأمر قراءة الملاحظات من بطاقة التلميذ فقط.');
+                return;
+            }
+
             const radio = document.querySelector('input[name="selected-student-radio"]:checked');
             if (!radio) {
                 alert('يرجى تحديد تلميذ واحد على الأقل من الجدول.');
@@ -1495,7 +1530,14 @@
 
             const teacher = teachersData.find(t => t.username === u && t.password === p);
             if (teacher) {
-                currentUser = { name: teacher.name, subject: teacher.subject, grades: teacher.grades, role: 'teacher', username: teacher.username };
+                const isNaziraAdmin = teacher.username === 'nazira_m';
+                currentUser = {
+                    name: teacher.name,
+                    subject: isNaziraAdmin ? "إشراف عام والتعميمات" : teacher.subject,
+                    grades: isNaziraAdmin ? allSchoolGrades : teacher.grades,
+                    role: isNaziraAdmin ? 'admin' : 'teacher',
+                    username: teacher.username
+                };
                 setSecureSession(currentUser);
                 showDashboard();
                 return;
@@ -1559,10 +1601,12 @@
             document.getElementById('user-badge').innerText = currentUser.subject;
 
             const addHwLink = document.getElementById('add-hw-sidebar-link');
+            const studentInfoLink = document.getElementById('student-info-entry-sidebar-link');
             const quickAddBtn = document.getElementById('quick-add-hw-btn');
             const studentGradesBtn = document.getElementById('student-quick-grades-btn');
             
             if (addHwLink) addHwLink.classList.remove('hidden');
+            if (studentInfoLink) studentInfoLink.classList.remove('hidden');
             if (quickAddBtn) quickAddBtn.classList.remove('hidden');
             if (studentGradesBtn) studentGradesBtn.classList.add('hidden');
 
@@ -1572,7 +1616,8 @@
             if (infoSubjectSelect) {
                 if (currentUser.role === 'admin') {
                     infoSubjectSelect.innerHTML = allSubjectsList.map(s => `<option value="${s}">${s}</option>`).join('');
-                } else {
+                    infoSubjectSelect.disabled = false;
+                } else if (currentUser.role === 'teacher') {
                     infoSubjectSelect.innerHTML = `<option value="${currentUser.subject}">${currentUser.subject}</option>`;
                     infoSubjectSelect.disabled = true;
                 }
@@ -1604,6 +1649,7 @@
                 document.getElementById('admin-monitor-menu').classList.add('hidden');
                 document.getElementById('teacher-grades-link').classList.add('hidden');
                 if (addHwLink) addHwLink.classList.add('hidden');
+                if (studentInfoLink) studentInfoLink.classList.add('hidden');
                 if (quickAddBtn) quickAddBtn.classList.add('hidden');
                 if (studentGradesBtn) studentGradesBtn.classList.remove('hidden');
                 
@@ -2441,6 +2487,120 @@
             await renderStudentPortalGradesOnly();
         }
 
+                function getMaxScoreForGrade(gradeStr) {
+            if (!gradeStr) return 20;
+            const g = String(gradeStr);
+            if (g.includes('الأول الأساسي') || g.includes('الثاني الأساسي') || g.includes('الثالث الأساسي')) {
+                return 5;
+            }
+            return 20;
+        }
+
+        function scoreToPercentage(scoreVal, gradeStr = '') {
+            const num = parseFloat(scoreVal);
+            if (isNaN(num)) return NaN;
+            const maxScore = getMaxScoreForGrade(gradeStr);
+            if (maxScore === 5) {
+                return Math.round(((num / 5) * 100) * 100) / 100;
+            }
+            // للصفوف الأعلى: إذا كانت العلامة ضمن 20 نحسب من 20 وإلا نعتبرها مئوية مباشرة إذا تجاوزت 20
+            if (num <= 20) {
+                return Math.round(((num / 20) * 100) * 100) / 100;
+            }
+            return Math.round(num * 100) / 100;
+        }
+
+        function getGradeEvaluation(scoreVal) {
+            const num = parseFloat(scoreVal);
+            if (isNaN(num)) {
+                return {
+                    resultText: '-',
+                    resultClass: 'text-slate-400',
+                    appreciationText: '-',
+                    appreciationClass: 'text-slate-400'
+                };
+            }
+            const isPass = num >= 50;
+            const resultText = isPass ? 'ناجح' : 'راسب';
+            const resultClass = isPass
+                ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                : 'bg-red-100 text-red-700 border border-red-200';
+
+            let appreciationText = 'دون المقبول';
+            let appreciationClass = 'bg-red-50 text-red-700';
+
+            if (num >= 90) {
+                appreciationText = 'امتياز';
+                appreciationClass = 'bg-purple-100 text-purple-900 border border-purple-200';
+            } else if (num >= 80) {
+                appreciationText = 'جيد جداً';
+                appreciationClass = 'bg-emerald-100 text-emerald-800 border border-emerald-200';
+            } else if (num >= 70) {
+                appreciationText = 'جيد';
+                appreciationClass = 'bg-blue-100 text-blue-800 border border-blue-200';
+            } else if (num >= 50) {
+                appreciationText = 'مقبول';
+                appreciationClass = 'bg-amber-100 text-amber-800 border border-amber-200';
+            }
+
+            return { resultText, resultClass, appreciationText, appreciationClass };
+        }
+
+        function formatOrdinalRank(rankNumber) {
+            const ordinals = {
+                1: 'الأول',
+                2: 'الثاني',
+                3: 'الثالث',
+                4: 'الرابع',
+                5: 'الخامس',
+                6: 'السادس',
+                7: 'السابع',
+                8: 'الثامن',
+                9: 'التاسع',
+                10: 'العاشر'
+            };
+            return ordinals[rankNumber] || '-';
+        }
+
+        function computeStudentClassRank(student, allGrades, examFilterVal) {
+            const classStudents = schoolStudentsDatabase.filter(s =>
+                s.grade.trim() === student.grade.trim() && s.section.trim() === student.section.trim()
+            );
+
+            const averages = classStudents.map(st => {
+                const stGrades = allGrades.filter(g => {
+                    if (parseInt(g.studentId) !== st.id) return false;
+                    if (!g.grade || !g.grade.includes(st.grade.trim())) return false;
+                    if (g.grade.includes(' B') && st.section.trim() !== 'B') return false;
+                    if (g.grade.includes(' A') && st.section.trim() !== 'A') return false;
+                    if (examFilterVal !== 'all' && g.examType !== examFilterVal) return false;
+                    return !isNaN(parseFloat(g.score));
+                });
+
+                if (stGrades.length === 0) return { id: st.id, avg: null };
+                const pcts = stGrades.map(item => scoreToPercentage(item.score, item.grade || `${st.grade} ${st.section}`)).filter(n => !isNaN(n));
+                if (pcts.length === 0) return { id: st.id, avg: null };
+                const sumPct = pcts.reduce((acc, p) => acc + p, 0);
+                return { id: st.id, avg: sumPct / pcts.length };
+            }).filter(item => item.avg !== null);
+
+            if (averages.length === 0) return '-';
+
+            // Sort descending by average; dense/competition ranking (ties get same rank)
+            averages.sort((a, b) => b.avg - a.avg);
+
+            let currentRank = 1;
+            for (let i = 0; i < averages.length; i++) {
+                if (i > 0 && averages[i].avg < averages[i - 1].avg) {
+                    currentRank = i + 1;
+                }
+                if (averages[i].id === student.id) {
+                    return currentRank <= 10 ? formatOrdinalRank(currentRank) : 'خارج المراتب العشر الأولى';
+                }
+            }
+            return '-';
+        }
+
         async function renderStudentPortalGradesOnly() {
             if (!currentUser || !currentUser.studentData) return;
             const student = currentUser.studentData;
@@ -2462,24 +2622,68 @@
                 const allGrades = await fetchCloudGrades();
                 const studentGrades = allGrades.filter(g => {
                     if (parseInt(g.studentId) !== student.id) return false;
-                    let stFull = `${student.grade} ${student.section}`;
-                    if (!g.grade.includes(student.grade.trim())) return false;
+                    if (!g.grade || !g.grade.includes(student.grade.trim())) return false;
+                    if (g.grade.includes(' B') && student.section.trim() !== 'B') return false;
+                    if (g.grade.includes(' A') && student.section.trim() !== 'A') return false;
                     if (examFilterVal !== 'all' && g.examType !== examFilterVal) return false;
                     return true;
                 });
 
+                const avgEl = document.getElementById('summary-student-avg');
+                const resEl = document.getElementById('summary-student-result');
+                const appEl = document.getElementById('summary-student-appreciation');
+                const rankEl = document.getElementById('summary-student-rank');
+
+                const pctScores = studentGrades.map(g => scoreToPercentage(g.score, g.grade || `${student.grade} ${student.section}`)).filter(n => !isNaN(n));
+                if (pctScores.length > 0) {
+                    const avg = pctScores.reduce((a, b) => a + b, 0) / pctScores.length;
+                    const avgRounded = Math.round(avg * 100) / 100;
+                    const overallEval = getGradeEvaluation(avgRounded);
+
+                    if (avgEl) avgEl.innerText = `${avgRounded}%`;
+                    if (resEl) {
+                        resEl.innerText = overallEval.resultText;
+                        resEl.className = `text-xs font-extrabold px-2.5 py-0.5 rounded inline-block ${overallEval.resultClass}`;
+                    }
+                    if (appEl) {
+                        appEl.innerText = overallEval.appreciationText;
+                        appEl.className = `text-xs font-extrabold px-2.5 py-0.5 rounded inline-block ${overallEval.appreciationClass}`;
+                    }
+                    if (rankEl) {
+                        rankEl.innerText = computeStudentClassRank(student, allGrades, examFilterVal);
+                    }
+                } else {
+                    if (avgEl) avgEl.innerText = '-';
+                    if (resEl) {
+                        resEl.innerText = '-';
+                        resEl.className = 'text-sm font-extrabold text-slate-400';
+                    }
+                    if (appEl) {
+                        appEl.innerText = '-';
+                        appEl.className = 'text-sm font-extrabold text-slate-400';
+                    }
+                    if (rankEl) rankEl.innerText = '-';
+                }
+
                 const tbody = document.getElementById('student-report-tbody');
                 if (studentGrades.length === 0) {
-                    tbody.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-slate-400 italic">لا توجد علامات مرصودة حالياً.</td></tr>`;
+                    tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-slate-400 italic">لا توجد علامات مرصودة حالياً.</td></tr>`;
                 } else {
-                    tbody.innerHTML = studentGrades.map(item => `
-                        <tr class="hover:bg-slate-50">
-                            <td class="p-3 font-bold text-purple-900">${item.subject}</td>
-                            <td class="p-3 font-semibold">${item.teacherName}</td>
-                            <td class="p-3"><span class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-[10px] font-bold">${item.examType}</span></td>
-                            <td class="p-3 font-bold text-emerald-700 text-sm">${item.score}</td>
-                        </tr>
-                    `).join('');
+                    tbody.innerHTML = studentGrades.map(item => {
+                        const itemPct = scoreToPercentage(item.score, item.grade || `${student.grade} ${student.section}`);
+                        const maxLbl = getMaxScoreForGrade(item.grade || `${student.grade} ${student.section}`);
+                        const evalObj = getGradeEvaluation(itemPct);
+                        return `
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-3 font-bold text-purple-900">${item.subject}</td>
+                                <td class="p-3 font-semibold">${item.teacherName}</td>
+                                <td class="p-3"><span class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-[10px] font-bold">${item.examType}</span></td>
+                                <td class="p-3 font-bold text-emerald-700 text-sm">${item.score} <span class="text-[11px] text-slate-500 font-semibold">/ ${maxLbl}</span></td>
+                                <td class="p-3 text-center"><span class="px-2.5 py-0.5 rounded text-[11px] font-bold ${evalObj.resultClass}">${evalObj.resultText}</span></td>
+                                <td class="p-3 text-center"><span class="px-2.5 py-0.5 rounded text-[11px] font-bold ${evalObj.appreciationClass}">${evalObj.appreciationText}</span></td>
+                            </tr>
+                        `;
+                    }).join('');
                 }
             }
         }
@@ -2682,6 +2886,25 @@
             document.getElementById('notifications-modal').classList.add('hidden');
         }
 
+        function updateLiveGradeRowEval(inputEl) {
+            const row = inputEl.closest('tr');
+            if (!row) return;
+            const gradeEl = document.getElementById('grades-grade-select');
+            const gradeStr = gradeEl ? gradeEl.value : '';
+            const pct = scoreToPercentage(inputEl.value, gradeStr);
+            const evalObj = getGradeEvaluation(pct);
+            const resBadge = row.querySelector('.live-res-badge');
+            const appBadge = row.querySelector('.live-app-badge');
+            if (resBadge) {
+                resBadge.innerText = evalObj.resultText;
+                resBadge.className = `live-res-badge px-2.5 py-0.5 rounded text-[11px] font-bold ${evalObj.resultClass}`;
+            }
+            if (appBadge) {
+                appBadge.innerText = evalObj.appreciationText;
+                appBadge.className = `live-app-badge px-2.5 py-0.5 rounded text-[11px] font-bold ${evalObj.appreciationClass}`;
+            }
+        }
+
         async function renderStudentsTable() {
             if (!currentUser || (currentUser.role !== 'admin' && currentUser.role !== 'teacher')) return;
 
@@ -2713,21 +2936,33 @@
             });
 
             if (filteredStudents.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-slate-400 italic">لا توجد سجلات طلاب.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-slate-400 italic">لا توجد سجلات طلاب.</td></tr>`;
                 return;
             }
 
-            tbody.innerHTML = filteredStudents.map(st => `
-                <tr class="hover:bg-slate-50">
-                    <td class="p-3 font-bold">${st.id}</td>
-                    <td class="p-3 font-semibold text-slate-900">${st.name}</td>
-                    <td class="p-3">${st.grade} (${st.section})</td>
-                    <td class="p-3 text-purple-900 font-bold">${subjectSelect}</td>
-                    <td class="p-3">
-                        <input type="number" min="0" max="100" class="student-grade-input w-24 p-1.5 border rounded text-center font-bold" data-id="${st.id}" value="${savedGrades[st.id] !== undefined ? savedGrades[st.id] : ''}" placeholder="0">
-                    </td>
-                </tr>
-            `).join('');
+            tbody.innerHTML = filteredStudents.map(st => {
+                const initVal = savedGrades[st.id] !== undefined ? savedGrades[st.id] : '';
+                const maxForGrade = getMaxScoreForGrade(gradeSelect);
+                const initPct = scoreToPercentage(initVal, gradeSelect);
+                const evalObj = getGradeEvaluation(initPct);
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="p-3 font-bold">${st.id}</td>
+                        <td class="p-3 font-semibold text-slate-900">${st.name}</td>
+                        <td class="p-3">${st.grade} (${st.section})</td>
+                        <td class="p-3 text-purple-900 font-bold">${subjectSelect} <span class="text-[10px] text-slate-500">(من ${maxForGrade})</span></td>
+                        <td class="p-3">
+                            <input type="number" min="0" max="${maxForGrade}" step="0.25" oninput="updateLiveGradeRowEval(this)" class="student-grade-input w-24 p-1.5 border rounded text-center font-bold" data-id="${st.id}" value="${initVal}" placeholder="/${maxForGrade}">
+                        </td>
+                        <td class="p-3 text-center">
+                            <span class="live-res-badge px-2.5 py-0.5 rounded text-[11px] font-bold ${evalObj.resultClass}">${evalObj.resultText}</span>
+                        </td>
+                        <td class="p-3 text-center">
+                            <span class="live-app-badge px-2.5 py-0.5 rounded text-[11px] font-bold ${evalObj.appreciationClass}">${evalObj.appreciationText}</span>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
 
             await checkTeacherGradingAccessState();
         }
@@ -2778,6 +3013,68 @@
             alert(ok ? 'تم حفظ العلامات بنجاح!' : 'تم الحفظ محلياً.');
         }
 
+                function computeMatrixStudentMetrics(st, allGrades, examSelect) {
+            const stGrades = allGrades.filter(g => parseInt(g.studentId) === st.id && g.examType === examSelect);
+            let total = 0;
+            let count = 0;
+            const subjectScores = {};
+
+            allSubjectsList.forEach(sub => {
+                const f = stGrades.find(g => g.subject === sub);
+                if (f && f.score !== '' && f.score !== null && !isNaN(parseFloat(f.score))) {
+                    const numVal = parseFloat(f.score);
+                    subjectScores[sub] = numVal;
+                    total += numVal;
+                    count++;
+                } else {
+                    subjectScores[sub] = '-';
+                }
+            });
+
+            if (count === 0) {
+                return {
+                    subjectScores,
+                    totalText: '-',
+                    pct: null,
+                    avgText: '-',
+                    evalObj: getGradeEvaluation(NaN)
+                };
+            }
+
+            const totalRounded = Math.round(total * 100) / 100;
+            const stFullGrade = `${st.grade} ${st.section}`;
+            const maxPerSubject = getMaxScoreForGrade(stFullGrade);
+            const pct = Math.round(((totalRounded / (count * maxPerSubject)) * 100) * 100) / 100;
+            const evalObj = getGradeEvaluation(pct);
+
+            return {
+                subjectScores,
+                totalText: `${totalRounded}`,
+                pct,
+                avgText: `${pct}%`,
+                evalObj
+            };
+        }
+
+        function computeMatrixRankMap(studentsList, allGrades, examSelect) {
+            const items = studentsList.map(st => {
+                const m = computeMatrixStudentMetrics(st, allGrades, examSelect);
+                return { id: st.id, pct: m.pct };
+            }).filter(x => x.pct !== null);
+
+            items.sort((a, b) => b.pct - a.pct);
+
+            const rankMap = {};
+            let currentRank = 1;
+            for (let i = 0; i < items.length; i++) {
+                if (i > 0 && items[i].pct < items[i - 1].pct) {
+                    currentRank = i + 1;
+                }
+                rankMap[items[i].id] = currentRank <= 10 ? formatOrdinalRank(currentRank) : 'خارج العشرة الأوائل';
+            }
+            return rankMap;
+        }
+
         async function exportAdminMatrixToExcel() {
             if (!currentUser || currentUser.role !== 'admin') return;
             const gradeSelect = document.getElementById('admin-view-grade').value;
@@ -2788,19 +3085,18 @@
 
             let csvContent = "\uFEFFرقم الطالب,اسم التلميذ,الصف,السعي";
             allSubjectsList.forEach(sub => csvContent += `,${sub}`);
-            csvContent += ",المجموع\n";
+            csvContent += ",المجموع,المعدل (%),النتيجة,التقدير,الترتيب\n";
+
+            const rankMap = computeMatrixRankMap(targetStudents, allGrades, examSelect);
 
             targetStudents.forEach(st => {
-                let stGrades = allGrades.filter(g => parseInt(g.studentId) === st.id && g.examType === examSelect);
+                const m = computeMatrixStudentMetrics(st, allGrades, examSelect);
+                const rankLabel = m.pct !== null ? (rankMap[st.id] || '-') : '-';
                 let row = `${st.id},"${st.name}","${st.grade} (${st.section})","${examSelect}"`;
-                let total = 0, count = 0;
                 allSubjectsList.forEach(sub => {
-                    let f = stGrades.find(g => g.subject === sub);
-                    let sc = f ? f.score : '-';
-                    row += `,${sc}`;
-                    if (f && !isNaN(f.score)) { total += parseFloat(f.score); count++; }
+                    row += `,${m.subjectScores[sub]}`;
                 });
-                row += `,${count > 0 ? total : '-'}\n`;
+                row += `,${m.totalText},"${m.avgText}","${m.evalObj.resultText}","${m.evalObj.appreciationText}","${rankLabel}"\n`;
                 csvContent += row;
             });
 
@@ -2824,26 +3120,38 @@
             adminCountBadge.innerText = `${filteredStudents.length} طالب / طالبة`;
 
             const allGrades = await fetchCloudGrades();
+            const rankMap = computeMatrixRankMap(filteredStudents, allGrades, examSelect);
+
             let theadHtml = `<th class="p-3">رقم الطالب</th><th class="p-3">اسم التلميذ</th><th class="p-3">الصف</th><th class="p-3">السعي</th>`;
             allSubjectsList.forEach(sub => theadHtml += `<th class="p-3 text-center bg-purple-50 text-purple-900 border-r">${sub}</th>`);
-            thead.innerHTML = theadHtml + `<th class="p-3 text-center bg-amber-50 text-amber-900 border-r">المجموع</th>`;
+            thead.innerHTML = theadHtml + `
+                <th class="p-3 text-center bg-amber-50 text-amber-900 border-r">المجموع</th>
+                <th class="p-3 text-center bg-indigo-50 text-indigo-900 border-r">المعدل (%)</th>
+                <th class="p-3 text-center bg-emerald-50 text-emerald-900 border-r">النتيجة</th>
+                <th class="p-3 text-center bg-blue-50 text-blue-900 border-r">التقدير</th>
+                <th class="p-3 text-center bg-amber-100/70 text-amber-950 border-r">الترتيب</th>
+            `;
 
             if (filteredStudents.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="${allSubjectsList.length + 5}" class="p-4 text-center text-slate-400">لا توجد بيانات.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="${allSubjectsList.length + 9}" class="p-4 text-center text-slate-400">لا توجد بيانات.</td></tr>`;
                 return;
             }
 
             tbody.innerHTML = filteredStudents.map(st => {
-                let stGrades = allGrades.filter(g => parseInt(g.studentId) === st.id && g.examType === examSelect);
+                const m = computeMatrixStudentMetrics(st, allGrades, examSelect);
+                const rankLabel = m.pct !== null ? (rankMap[st.id] || '-') : '-';
                 let row = `<tr class="hover:bg-slate-50"><td class="p-3 font-bold">${st.id}</td><td class="p-3 font-semibold">${st.name}</td><td class="p-3">${st.grade} (${st.section})</td><td class="p-3">${examSelect}</td>`;
-                let total = 0, count = 0;
                 allSubjectsList.forEach(sub => {
-                    let f = stGrades.find(g => g.subject === sub);
-                    let val = f ? f.score : '-';
-                    if (f && !isNaN(f.score)) { total += parseFloat(f.score); count++; }
+                    const val = m.subjectScores[sub];
                     row += `<td class="p-3 text-center font-bold text-emerald-700 border-r">${val}</td>`;
                 });
-                return row + `<td class="p-3 text-center font-bold text-amber-800 border-r bg-amber-50/50">${count > 0 ? total : '-'}</td></tr>`;
+                return row + `
+                    <td class="p-3 text-center font-bold text-amber-800 border-r bg-amber-50/50">${m.totalText}</td>
+                    <td class="p-3 text-center font-extrabold text-indigo-900 border-r bg-indigo-50/30">${m.avgText}</td>
+                    <td class="p-3 text-center border-r"><span class="px-2.5 py-0.5 rounded text-[11px] font-bold ${m.evalObj.resultClass}">${m.evalObj.resultText}</span></td>
+                    <td class="p-3 text-center border-r"><span class="px-2.5 py-0.5 rounded text-[11px] font-bold ${m.evalObj.appreciationClass}">${m.evalObj.appreciationText}</span></td>
+                    <td class="p-3 text-center font-extrabold text-amber-900 border-r bg-amber-50/40">${rankLabel}</td>
+                </tr>`;
             }).join('');
         }
 
@@ -2882,6 +3190,10 @@
         }
 
         async function showTab(tabId) {
+            if (tabId === 'student-info-entry-view' && currentUser && (currentUser.role === 'student' || currentUser.role === 'parent')) {
+                tabId = 'student-report-view';
+            }
+
             ['calendar-view', 'student-info-entry-view', 'admin-broadcast-view', 'grades-entry-view', 'student-report-view', 'admin-all-grades-view', 'admin-monitor-view'].forEach(id => {
                 const el = document.getElementById(id);
                 if(el) { el.classList.add('hidden'); el.classList.remove('block'); }
@@ -2893,6 +3205,7 @@
             if(tabId === 'grades-entry-view') await renderStudentsTable();
             if(tabId === 'admin-all-grades-view') { await renderAdminMatrixTable(); await updateAdminPermissionsButtonsUI(); }
             if(tabId === 'admin-monitor-view') await renderAdminTable();
+            if(tabId === 'student-report-view' && currentUser && currentUser.studentData) await renderStudentPortal(currentUser.studentData);
         }
 
         function handleLogout() { 
