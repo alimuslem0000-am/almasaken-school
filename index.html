@@ -449,17 +449,27 @@
                 </div>
             </div>
 
-            <!-- جدول نتائج البحث للطلاب واختيار التلميذ صاحب السلوك والملاحظة -->
+            <!-- جدول نتائج البحث للطلاب واختيار التلاميذ أصحاب السلوك والملاحظة -->
             <div id="student-info-results-box" class="bg-white/95 backdrop-blur rounded-lg shadow-sm border p-4 space-y-4 text-xs hidden">
-                <div class="flex items-center justify-between border-b pb-2">
-                    <h3 class="font-bold text-purple-900 text-sm"><i class="fa-solid fa-users ml-1"></i> نتائج البحث: حدد التلميذ المعني بالملاحظة أو السلوك</h3>
-                    <span id="info-search-count" class="bg-purple-900 text-white px-3 py-1 rounded-full font-bold text-[11px]">0 طالب</span>
+                <div class="flex items-center justify-between border-b pb-2 flex-wrap gap-2">
+                    <h3 class="font-bold text-purple-900 text-sm"><i class="fa-solid fa-users ml-1"></i> نتائج البحث: حدد تلميذاً أو عدة تلاميذ معنيين بالملاحظة أو السلوك</h3>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <button type="button" onclick="toggleAllInfoSearchStudents(true)" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-2.5 py-1 rounded text-[11px] transition cursor-pointer">تحديد الكل</button>
+                        <button type="button" onclick="toggleAllInfoSearchStudents(false)" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-2.5 py-1 rounded text-[11px] transition cursor-pointer">إلغاء التحديد</button>
+                        <span id="info-selected-count" class="bg-emerald-700 text-white px-3 py-1 rounded-full font-bold text-[11px]">المحدد: 0</span>
+                        <span id="info-search-count" class="bg-purple-900 text-white px-3 py-1 rounded-full font-bold text-[11px]">0 طالب</span>
+                    </div>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-right border-collapse">
                         <thead>
                             <tr class="bg-slate-100 border-b text-slate-700">
-                                <th class="p-3 text-center w-16">اختيار</th>
+                                <th class="p-3 text-center w-20">
+                                    <label class="inline-flex items-center gap-1 cursor-pointer select-none">
+                                        <input type="checkbox" id="info-select-all-master" onchange="toggleAllInfoSearchStudents(this.checked)" class="w-4 h-4 text-purple-900 rounded cursor-pointer">
+                                        <span>الكل</span>
+                                    </label>
+                                </th>
                                 <th class="p-3">رقم التلميذ</th>
                                 <th class="p-3">اسم التلميذ الثلاثي</th>
                                 <th class="p-3">الصف والشعبة</th>
@@ -920,6 +930,8 @@
             "تعليمية صفية": [
                 "عدم إحضار المفكرة",
                 "عدم إحضار الكتب",
+                "عدم إحضار الواجب",
+                "عدم انجاز الفرص",
                 "عدم درس",
                 "الإهمال في المحافظة على الكتب والدفاتر",
                 "عدم الإلتزام بالواجبات المدرسية",
@@ -930,6 +942,7 @@
             "سلوكية صفية": [
                 "الحركة الزائدة",
                 "الكلام بشكل دائم",
+                "الاكل والشرب في الصف",
                 "الميل إلى اللهو الدائم",
                 "استعمال الألفاظ النابية",
                 "العدوانية في التعاطي مع الآخرين",
@@ -1331,25 +1344,62 @@
             const resultsBox = document.getElementById('student-info-results-box');
             const tbody = document.getElementById('info-search-tbody');
             const countBadge = document.getElementById('info-search-count');
+            const masterChk = document.getElementById('info-select-all-master');
             
             if (resultsBox) resultsBox.classList.remove('hidden');
             if (countBadge) countBadge.innerText = `${students.length} طالب`;
+            if (masterChk) masterChk.checked = false;
 
             if (students.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-slate-400">لا توجد أسماء طلاب في هذه الشعبة.</td></tr>`;
+                updateInfoSelectedCount();
                 return;
             }
 
             tbody.innerHTML = students.map(st => `
-                <tr class="hover:bg-slate-50">
+                <tr class="hover:bg-purple-50/50 transition cursor-pointer" onclick="if(event.target.tagName !== 'INPUT'){ const c = this.querySelector('input[type=checkbox]'); c.checked = !c.checked; updateInfoSelectedCount(); }">
                     <td class="p-3 text-center">
-                        <input type="radio" name="selected-student-radio" value="${st.id}" class="w-4 h-4 text-purple-900 cursor-pointer">
+                        <input type="checkbox" name="selected-student-chk" value="${st.id}" onchange="updateInfoSelectedCount()" class="w-4 h-4 text-purple-900 rounded border-slate-300 cursor-pointer">
                     </td>
                     <td class="p-3 font-bold">${st.id}</td>
                     <td class="p-3 font-semibold text-slate-900">${st.name}</td>
                     <td class="p-3">${st.grade} (${st.section})</td>
                 </tr>
             `).join('');
+            updateInfoSelectedCount();
+        }
+
+        function toggleAllInfoSearchStudents(status) {
+            const checkboxes = document.querySelectorAll('input[name="selected-student-chk"]');
+            checkboxes.forEach(chk => chk.checked = status);
+            const masterChk = document.getElementById('info-select-all-master');
+            if (masterChk) masterChk.checked = status && checkboxes.length > 0;
+            updateInfoSelectedCount();
+        }
+
+        function updateInfoSelectedCount() {
+            const checkboxes = document.querySelectorAll('input[name="selected-student-chk"]');
+            const checked = document.querySelectorAll('input[name="selected-student-chk"]:checked');
+            const selectedBadge = document.getElementById('info-selected-count');
+            const masterChk = document.getElementById('info-select-all-master');
+
+            if (selectedBadge) {
+                selectedBadge.innerText = `المحدد: ${checked.length}`;
+            }
+            if (masterChk) {
+                masterChk.checked = checkboxes.length > 0 && checked.length === checkboxes.length;
+                masterChk.indeterminate = checked.length > 0 && checked.length < checkboxes.length;
+            }
+            checkboxes.forEach(chk => {
+                const row = chk.closest('tr');
+                if (row) {
+                    if (chk.checked) {
+                        row.classList.add('bg-purple-50');
+                    } else {
+                        row.classList.remove('bg-purple-50');
+                    }
+                }
+            });
         }
 
         async function submitBehaviorToParent() {
@@ -1358,14 +1408,15 @@
                 return;
             }
 
-            const radio = document.querySelector('input[name="selected-student-radio"]:checked');
-            if (!radio) {
+            const checkedBoxes = Array.from(document.querySelectorAll('input[name="selected-student-chk"]:checked'));
+            if (checkedBoxes.length === 0) {
                 alert('يرجى تحديد تلميذ واحد على الأقل من الجدول.');
                 return;
             }
 
-            const studentId = parseInt(radio.value);
-            const student = schoolStudentsDatabase.find(s => s.id === studentId);
+            const selectedStudentIds = checkedBoxes.map(chk => parseInt(chk.value));
+            const selectedStudents = schoolStudentsDatabase.filter(s => selectedStudentIds.includes(s.id));
+            const selectedNamesStr = selectedStudents.map(s => s.name).join('، ');
             const gradeSec = document.getElementById('info-grade-section').value;
             const subject = document.getElementById('info-subject').value;
             const category = document.getElementById('info-category').value;
@@ -1393,12 +1444,16 @@
                 assignedDayName: getFormattedDayAndDate(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()),
                 dueDate: "فوري",
                 targetAudience: "student_behavior",
-                targetStudentIds: [student.id],
+                targetStudentIds: selectedStudentIds,
                 viewedBy: [],
                 timestamp: getCurrentFormattedDateTime()
             };
 
             let allHomeworks = await fetchCloudHomeworks();
+
+            const successAlertMsg = selectedStudents.length === 1
+                ? `تم إرسال الملاحظة والسلوك بنجاح فوراً لولي أمر التلميذ: ${selectedStudents[0].name}!`
+                : `تم إرسال الملاحظة والسلوك بنجاح فوراً لأولياء أمور (${selectedStudents.length}) تلاميذ:\n${selectedNamesStr}`;
 
             if (pdfInput && pdfInput.files[0]) {
                 const file = pdfInput.files[0];
@@ -1411,7 +1466,7 @@
                     payload.pdfUrl = e.target.result;
                     allHomeworks.push(payload);
                     await updateCloudHomeworks(allHomeworks);
-                    alert(`تم إرسال الملاحظة والسلوك بنجاح فوراً لولي أمر التلميذ: ${student.name}!`);
+                    alert(successAlertMsg);
                     document.getElementById('info-behavior-desc').value = '';
                     if (pdfInput) pdfInput.value = '';
                     document.getElementById('student-info-results-box').classList.add('hidden');
@@ -1420,7 +1475,7 @@
             } else {
                 allHomeworks.push(payload);
                 await updateCloudHomeworks(allHomeworks);
-                alert(`تم إرسال الملاحظة والسلوك بنجاح فوراً لولي أمر التلميذ: ${student.name}!`);
+                alert(successAlertMsg);
                 document.getElementById('info-behavior-desc').value = '';
                 document.getElementById('student-info-results-box').classList.add('hidden');
             }
@@ -2487,7 +2542,7 @@
             await renderStudentPortalGradesOnly();
         }
 
-                function getMaxScoreForGrade(gradeStr) {
+        function getMaxScoreForGrade(gradeStr) {
             if (!gradeStr) return 20;
             const g = String(gradeStr);
             if (g.includes('الأول الأساسي') || g.includes('الثاني الأساسي') || g.includes('الثالث الأساسي')) {
@@ -2503,7 +2558,6 @@
             if (maxScore === 5) {
                 return Math.round(((num / 5) * 100) * 100) / 100;
             }
-            // للصفوف الأعلى: إذا كانت العلامة ضمن 20 نحسب من 20 وإلا نعتبرها مئوية مباشرة إذا تجاوزت 20
             if (num <= 20) {
                 return Math.round(((num / 20) * 100) * 100) / 100;
             }
@@ -2586,7 +2640,6 @@
 
             if (averages.length === 0) return '-';
 
-            // Sort descending by average; dense/competition ranking (ties get same rank)
             averages.sort((a, b) => b.avg - a.avg);
 
             let currentRank = 1;
@@ -3013,7 +3066,7 @@
             alert(ok ? 'تم حفظ العلامات بنجاح!' : 'تم الحفظ محلياً.');
         }
 
-                function computeMatrixStudentMetrics(st, allGrades, examSelect) {
+        function computeMatrixStudentMetrics(st, allGrades, examSelect) {
             const stGrades = allGrades.filter(g => parseInt(g.studentId) === st.id && g.examType === examSelect);
             let total = 0;
             let count = 0;
