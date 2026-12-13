@@ -44,6 +44,35 @@
         }
 
         @media print { .no-print { display: none !important; } }
+        /* ===== بطاقة العلامات المدرسية ===== */
+        .rc-page{width:210mm;min-height:296mm;box-sizing:border-box;padding:10mm 9mm;background:#fff;color:#000;direction:rtl;font-family:'Cairo',sans-serif;break-after:page;page-break-after:always;box-shadow:0 2px 12px rgba(0,0,0,.25)}
+        .rc-page:last-child{break-after:auto;page-break-after:auto}
+        .rc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8mm}
+        .rc-head .rc-min{font-size:10px;line-height:1.7;text-align:center;width:60mm}
+        .rc-head .rc-title{font-weight:700;font-size:15px;text-align:center;flex:1}
+        .rc-head .rc-title img{width:16mm;height:16mm;object-fit:contain;display:block;margin:0 auto 3mm}
+        .rc-tbl{border-collapse:collapse;width:100%}
+        .rc-tbl td,.rc-tbl th{border:1px solid #000;padding:2px 5px;font-size:9px}
+        .rc-info{width:62mm}.rc-info th{background:#f3f3f3;text-align:right;width:24mm}.rc-info td{text-align:center}
+        .rc-who{margin-bottom:6mm}.rc-who th{background:#f3f3f3;text-align:right;width:24mm;font-size:10px}.rc-who td{font-size:11px;font-weight:700;padding:5px 8px}
+        .rc-grid{text-align:center}
+        .rc-grid th{background:#f3f3f3;font-size:9px;line-height:1.35;padding:4px 1px}
+        .rc-grid td{height:9mm;font-size:11px;font-weight:600}
+        .rc-grid td.rc-sub{text-align:right;font-weight:700;font-size:10px;padding-right:6px;width:30mm}
+        .rc-grid tr.rc-sum td{background:#fafafa;font-weight:800}
+        .rc-foot{display:flex;gap:6mm;margin-top:9mm;font-size:10px;font-weight:700}
+        .rc-notes{width:62mm}.rc-notes .rc-n-h{border:1px solid #000;text-align:center;padding:3px}
+        .rc-notes .rc-n-l{border:1px solid #000;border-top:none;height:8mm;border-bottom:1px dashed #000}
+        .rc-sign{flex:1;text-align:center;padding-top:3mm}
+        #cards-modal{scrollbar-gutter:stable}
+        @media print{
+            body.printing-cards > *:not(#cards-modal){display:none!important}
+            body.printing-cards #cards-modal{position:static!important;display:block!important;background:none!important;padding:0!important;overflow:visible!important;width:100%}
+            body.printing-cards #cards-modal .no-print{display:none!important}
+            body.printing-cards #cards-print-root{display:block!important}
+            body.printing-cards .rc-page{box-shadow:none!important;margin:0!important}
+        }
+
     </style>
 </head>
 <body class="min-h-screen flex text-slate-800">
@@ -513,7 +542,7 @@
             <div class="bg-white/90 backdrop-blur rounded-lg shadow-sm border p-4 space-y-4 text-xs">
                 <div class="flex justify-between items-center border-b pb-2">
                     <span class="font-bold">لائحة الأنشطة والواجبات المدرسية حسب الصف والشعبة</span>
-                    <span id="admin-cal-hint" class="hidden text-red-600 font-bold"><i class="fa-solid fa-shield-halved ml-1"></i> وضع المدير: لك الحق الحصري في حذف أي نشاط</span>
+                    <span id="admin-cal-hint" class="hidden text-red-600 font-bold"><i class="fa-solid fa-shield-halved ml-1"></i> وضع المدير: يظهر الصف والشعبة على كل نشاط مع حق الحذف الحصري</span>
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div class="flex items-center justify-between">
@@ -816,9 +845,17 @@
                         <span class="font-bold text-amber-900 text-sm">إجمالي عدد الطلاب في الشعبة المختارة:</span>
                         <span id="admin-student-count-badge" class="bg-amber-800 text-white px-3 py-1 rounded-full font-bold text-xs">0 طالب</span>
                     </div>
-                    <button onclick="exportAdminMatrixToExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded text-xs shadow transition flex items-center gap-1.5 cursor-pointer">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <button onclick="exportAdminMatrixToExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded text-xs shadow transition flex items-center gap-1.5 cursor-pointer">
                         <i class="fa-solid fa-file-excel"></i> تصدير كشف العلامات المدمج (Excel / CSV)
                     </button>
+                        <button onclick="openReportCards('selected')" class="bg-purple-800 hover:bg-purple-900 text-white font-bold px-4 py-2 rounded text-xs shadow transition flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-id-card"></i> بطاقات التلاميذ المحددين
+                        </button>
+                        <button onclick="openReportCards('class')" class="bg-amber-600 hover:bg-amber-700 text-white font-bold px-4 py-2 rounded text-xs shadow transition flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-print"></i> بطاقات كل الشعبة المختارة
+                        </button>
+                    </div>
                 </div>
                 <table class="w-full text-right border-collapse relative">
                     <thead class="sticky top-0 z-20 shadow-sm">
@@ -860,6 +897,28 @@
             </div>
         </main>
     </div>
+
+    <!-- نافذة معاينة وطباعة بطاقات العلامات -->
+    <div id="cards-modal" class="hidden fixed inset-0 z-[60] bg-slate-900/75 overflow-auto p-3">
+        <div class="no-print sticky top-0 z-10 max-w-[210mm] mx-auto mb-3 bg-white rounded-xl shadow-lg border p-3 flex items-center gap-3 flex-wrap text-xs">
+            <span class="font-bold text-purple-900"><i class="fa-solid fa-id-card ml-1"></i> بطاقات العلامات: <span id="cards-count-label">0</span></span>
+            <label class="flex items-center gap-1 font-semibold">السنة الدراسية:
+                <input id="card-year" value="2026 - 2027" onchange="renderCards()" class="w-28 p-1.5 border rounded text-center font-bold">
+            </label>
+            <label class="flex items-center gap-1 font-semibold">وزن امتحان الفصل في معدل الفصل:
+                <select id="card-weight" onchange="renderCards()" class="p-1.5 border rounded bg-white font-bold">
+                    <option value="0.5">50%</option><option value="0.6">60%</option><option value="0.7">70%</option><option value="1">100%</option>
+                </select>
+            </label>
+            <div class="mr-auto flex items-center gap-2">
+                <button onclick="printReportCards()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-1.5 rounded"><i class="fa-solid fa-print ml-1"></i> طباعة / حفظ PDF</button>
+                <button onclick="downloadCardsHtml()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 py-1.5 rounded"><i class="fa-solid fa-download ml-1"></i> تنزيل HTML</button>
+                <button onclick="closeReportCards()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-3 py-1.5 rounded"><i class="fa-solid fa-xmark"></i> إغلاق</button>
+            </div>
+        </div>
+        <div id="cards-print-root" class="flex flex-col items-center gap-4"></div>
+    </div>
+
 
     <script>
         const firebaseConfig = {
@@ -993,7 +1052,7 @@
             { name: "Roula Mahfouz", subject: "تربية وطنية", grades: ["الثالث الأساسي A", "الخامس الأساسي A", "الرابع الأساسي A", "السادس الأساسي A"], username: "roula_m", password: "roma&1225" },
             { name: "Banjak", subject: "اجنبي", grades: ["الأول الأساسي B", "الأول الأساسي A"], username: "banjak_m", password: "basc@1225" },
             { name: "Zahra Awada", subject: "صحي", grades: ["الأول الأساسي B", "الأول الأساسي A", "الثاني الأساسي B", "الثاني الأساسي A"], username: "zahra_a", password: "zaaw#1225" },
-            { name: "Nazira", subject: "عربي", grades: [], username: "nazira_m", password: "nasc$1225" },
+            { name: "zainab", subject: "manager", grades: [], username: "zainab_a", password: "admin@#$*111983" },
             { name: "Fatima Mounes", subject: "عربي", grades: [], username: "fatima_m", password: "famo!1225" },
             { name: "Souad Maatouk", subject: "عربي", grades: [], username: "souad_m", password: "soma%1225" },
             { name: "Jinan", subject: "عربي", grades: [], username: "jinan_m", password: "jisc&1225" },
@@ -1585,19 +1644,18 @@
 
             const teacher = teachersData.find(t => t.username === u && t.password === p);
             if (teacher) {
-                const isNaziraAdmin = teacher.username === 'nazira_m';
+                const isAdminUser = teacher.username === 'zainab_a';
                 currentUser = {
                     name: teacher.name,
-                    subject: isNaziraAdmin ? "إشراف عام والتعميمات" : teacher.subject,
-                    grades: isNaziraAdmin ? allSchoolGrades : teacher.grades,
-                    role: isNaziraAdmin ? 'admin' : 'teacher',
+                    subject: isAdminUser ? "إشراف عام والتعميمات" : teacher.subject,
+                    grades: isAdminUser ? allSchoolGrades : teacher.grades,
+                    role: isAdminUser ? 'admin' : 'teacher',
                     username: teacher.username
                 };
                 setSecureSession(currentUser);
                 showDashboard();
                 return;
             }
-
             err.classList.add('hidden');
             err.innerText = "خطأ في البيانات المدخلة! يرجى التثبت والمحاولة مجدداً.";
             err.classList.remove('hidden');
@@ -2788,12 +2846,16 @@
                 let hwTags = dayHws.map(h => {
                     let canEdit = isAdmin || (isTeacher && h.teacher === currentUser.name);
                     let canDelete = isAdmin;
+                    let gradeBadgeHtml = isAdmin
+                        ? `<span class="bg-purple-900 text-white px-1.5 py-0.5 rounded text-[9px] font-bold inline-block mt-0.5"><i class="fa-solid fa-graduation-cap ml-0.5"></i> الصف: ${h.grade || 'جميع الصفوف'}</span>`
+                        : '';
                     return `
                         <div onclick="openHwDetail('${h.id}')" class="mt-1 text-[10px] bg-amber-100 hover:bg-amber-200 text-purple-950 p-1.5 rounded font-bold flex flex-col gap-0.5 border border-amber-200 cursor-pointer shadow-xs">
                             <div class="flex justify-between items-center text-purple-900">
                                 <span>المادة: <b>${h.subject}</b> (${h.teacher})</span>
                                 ${h.pdfUrl ? '<i class="fa-solid fa-file-pdf text-red-600"></i>' : ''}
                             </div>
+                            ${gradeBadgeHtml}
                             <div class="text-slate-900 font-extrabold">${h.type}</div>
                             <div class="flex items-center gap-1 mt-0.5 justify-end">
                                 ${canEdit ? `<button type="button" onclick="event.stopPropagation(); editHomework('${h.id}')" class="text-blue-700 bg-white px-1.5 py-0.5 rounded text-[9px]"><i class="fa-solid fa-pen"></i> تعديل</button>` : ''}
@@ -2922,16 +2984,25 @@
             if (relevantHws.length === 0) {
                 listEl.innerHTML = `<p class="text-center text-slate-400 py-6 italic font-semibold">لا توجد تعميمات جديدة.</p>`;
             } else {
-                listEl.innerHTML = relevantHws.slice().reverse().map((hw) => `
-                    <div class="bg-amber-50/80 border border-amber-200 p-3 rounded-lg space-y-2 shadow-xs">
-                        <div class="flex justify-between items-center font-bold text-purple-900">
-                            <span>${hw.teacher} - [${hw.type}]</span>
-                            <span class="text-[10px] bg-amber-200 text-amber-900 px-2 py-0.5 rounded font-extrabold">${hw.subject}</span>
+                const isAdmin = currentUser && currentUser.role === 'admin';
+                listEl.innerHTML = relevantHws.slice().reverse().map((hw) => {
+                    const gradeBadge = isAdmin
+                        ? `<span class="bg-purple-900 text-white px-2.5 py-0.5 rounded text-[11px] font-extrabold"><i class="fa-solid fa-graduation-cap ml-1"></i> الصف: ${hw.grade || 'جميع الصفوف'}</span>`
+                        : `<span class="text-[11px] text-slate-600 font-bold">الصف: ${hw.grade || 'جميع الصفوف'}</span>`;
+                    return `
+                        <div class="bg-amber-50/80 border border-amber-200 p-3 rounded-lg space-y-2 shadow-xs">
+                            <div class="flex justify-between items-center font-bold text-purple-900 flex-wrap gap-2">
+                                <span>${hw.teacher} - [${hw.type}]</span>
+                                <div class="flex items-center gap-1.5">
+                                    ${gradeBadge}
+                                    <span class="text-[10px] bg-amber-200 text-amber-900 px-2 py-0.5 rounded font-extrabold">${hw.subject}</span>
+                                </div>
+                            </div>
+                            <p class="text-slate-700 text-xs">${hw.desc}</p>
+                            ${hw.pdfUrl ? `<div class="pt-1"><button type="button" onclick="downloadOrOpenPdf(window._notifPdfsMap['${hw.id}'], 'Document.pdf')" class="bg-red-600 text-white font-bold px-3 py-1 rounded text-[11px] cursor-pointer"><i class="fa-solid fa-download"></i> تحميل المرفق</button></div>` : ''}
                         </div>
-                        <p class="text-slate-700 text-xs">${hw.desc}</p>
-                        ${hw.pdfUrl ? `<div class="pt-1"><button type="button" onclick="downloadOrOpenPdf(window._notifPdfsMap['${hw.id}'], 'Document.pdf')" class="bg-red-600 text-white font-bold px-3 py-1 rounded text-[11px] cursor-pointer"><i class="fa-solid fa-download"></i> تحميل المرفق</button></div>` : ''}
-                    </div>
-                `).join('');
+                    `;
+                }).join('');
             }
         }
 
@@ -3175,7 +3246,7 @@
             const allGrades = await fetchCloudGrades();
             const rankMap = computeMatrixRankMap(filteredStudents, allGrades, examSelect);
 
-            let theadHtml = `<th class="p-3">رقم الطالب</th><th class="p-3">اسم التلميذ</th><th class="p-3">الصف</th><th class="p-3">السعي</th>`;
+            let theadHtml = `<th class="p-3 w-8"><input type="checkbox" onchange="toggleAllCardSel(this)" title="تحديد الكل"></th><th class="p-3">رقم الطالب</th><th class="p-3">اسم التلميذ</th><th class="p-3">الصف</th><th class="p-3">السعي</th>`;
             allSubjectsList.forEach(sub => theadHtml += `<th class="p-3 text-center bg-purple-50 text-purple-900 border-r">${sub}</th>`);
             thead.innerHTML = theadHtml + `
                 <th class="p-3 text-center bg-amber-50 text-amber-900 border-r">المجموع</th>
@@ -3183,17 +3254,18 @@
                 <th class="p-3 text-center bg-emerald-50 text-emerald-900 border-r">النتيجة</th>
                 <th class="p-3 text-center bg-blue-50 text-blue-900 border-r">التقدير</th>
                 <th class="p-3 text-center bg-amber-100/70 text-amber-950 border-r">الترتيب</th>
+                <th class="p-3 text-center border-r">بطاقة</th>
             `;
 
             if (filteredStudents.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="${allSubjectsList.length + 9}" class="p-4 text-center text-slate-400">لا توجد بيانات.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="${allSubjectsList.length + 11}" class="p-4 text-center text-slate-400">لا توجد بيانات.</td></tr>`;
                 return;
             }
 
             tbody.innerHTML = filteredStudents.map(st => {
                 const m = computeMatrixStudentMetrics(st, allGrades, examSelect);
                 const rankLabel = m.pct !== null ? (rankMap[st.id] || '-') : '-';
-                let row = `<tr class="hover:bg-slate-50"><td class="p-3 font-bold">${st.id}</td><td class="p-3 font-semibold">${st.name}</td><td class="p-3">${st.grade} (${st.section})</td><td class="p-3">${examSelect}</td>`;
+                let row = `<tr class="hover:bg-slate-50"><td class="p-3"><input type="checkbox" class="rc-sel" value="${st.id}"></td><td class="p-3 font-bold">${st.id}</td><td class="p-3 font-semibold">${st.name}</td><td class="p-3">${st.grade} (${st.section})</td><td class="p-3">${examSelect}</td>`;
                 allSubjectsList.forEach(sub => {
                     const val = m.subjectScores[sub];
                     row += `<td class="p-3 text-center font-bold text-emerald-700 border-r">${val}</td>`;
@@ -3204,6 +3276,7 @@
                     <td class="p-3 text-center border-r"><span class="px-2.5 py-0.5 rounded text-[11px] font-bold ${m.evalObj.resultClass}">${m.evalObj.resultText}</span></td>
                     <td class="p-3 text-center border-r"><span class="px-2.5 py-0.5 rounded text-[11px] font-bold ${m.evalObj.appreciationClass}">${m.evalObj.appreciationText}</span></td>
                     <td class="p-3 text-center font-extrabold text-amber-900 border-r bg-amber-50/40">${rankLabel}</td>
+                    <td class="p-3 text-center border-r"><button onclick="openReportCards('one', ${st.id})" class="bg-purple-800 hover:bg-purple-900 text-white px-2.5 py-1 rounded text-[11px] font-bold whitespace-nowrap"><i class="fa-solid fa-id-card"></i> بطاقة</button></td>
                 </tr>`;
             }).join('');
         }
@@ -3226,7 +3299,7 @@
                 let recordTypeLabel = hw.isBehaviorRecord ? `<span class="bg-purple-100 text-purple-900 px-1.5 py-0.5 rounded text-[10px]">ملاحظة سلوكية</span>` : `<span class="bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded text-[10px]">واجب / نشاط</span>`;
                 return `
                     <tr class="hover:bg-slate-50">
-                        <td class="p-3 font-bold text-purple-900">${hw.teacher} <br><span class="text-xs bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded font-bold">${hw.subject}</span></td>
+                        <td class="p-3 font-bold text-purple-900">${hw.teacher} <br><span class="text-xs bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded font-bold">${hw.subject}</span> <span class="text-xs bg-purple-100 text-purple-900 px-1.5 py-0.5 rounded font-bold">${hw.grade || 'جميع الصفوف'}</span></td>
                         <td class="p-3 font-semibold text-purple-950">${recordTypeLabel} - ${hw.type}</td>
                         <td class="p-3 font-bold text-emerald-700">${hw.assignedDayName || '-'}</td>
                         <td class="p-3 font-bold text-amber-700">${hw.dueDate || '-'}</td>
@@ -3264,6 +3337,142 @@
         function handleLogout() { 
             sessionStorage.removeItem('school_secure_session');
             location.reload(); 
+        }
+
+        /* ===== بطاقة العلامات المدرسية (للمدير) ===== */
+        const CARD_CFG = {
+            province: 'الجنوب', district: 'صور', town: 'المساكن الشعبية',
+            phone: '07348065', centerNo: 'SCH-81225', zoneNo: '',
+            schoolName: 'المساكن الشعبية الرسمية – دوام بعد الظهر'
+        };
+        // [اسم المادة في المنصة، اسمها على البطاقة]
+        const CARD_SUBJECTS = [
+            ['عربي', 'لغة عربية'], ['اجنبي', 'لغة إنكليزية'], ['الرياضيات', 'رياضيات'],
+            ['العلوم', 'علوم الحياة والأرض'], ['جغرافيا', 'جغرافيا'],
+            ['تربية وطنية', 'تربية وطنية وتنشئة مدنية'], ['صحي', 'صحي']
+        ];
+        let _cardsList = [];
+
+        const cardNum = v => (v === undefined || v === null || v === '' || isNaN(parseFloat(v))) ? null : parseFloat(v);
+        const cardAvg = a => { const x = a.filter(v => v !== null); return x.length ? x.reduce((s, v) => s + v, 0) / x.length : null; };
+        const cardFmt = v => v === null ? '' : String(Math.round(v * 100) / 100);
+
+        function buildCardData(st, grades) {
+            const mine = grades.filter(g => parseInt(g.studentId) === st.id);
+            const get = (sub, ex) => { const f = mine.find(g => g.subject === sub && g.examType === ex); return f ? cardNum(f.score) : null; };
+            const max = getMaxScoreForGrade(`${st.grade} ${st.section}`);
+            const w = parseFloat(document.getElementById('card-weight').value) || 0.5;
+            // معدل الفصل = معدل السعيين × (1 - w) + امتحان الفصل × w
+            const term = (a, e) => (a !== null && e !== null) ? a * (1 - w) + e * w : (a !== null ? a : e);
+            const rows = [];
+            CARD_SUBJECTS.forEach(([key, label]) => {
+                const s1 = get(key, 'سعي أول'), s2 = get(key, 'سعي ثاني'), e1 = get(key, 'فصل أول');
+                const s3 = get(key, 'سعي ثالث'), s4 = get(key, 'سعي رابع'), e2 = get(key, 'فصل ثاني');
+                if (key === 'صحي' && [s1, s2, e1, s3, s4, e2].every(x => x === null)) return;
+                const a1 = cardAvg([s1, s2]), a2 = cardAvg([s3, s4]);
+                const t1 = term(a1, e1), t2 = term(a2, e2);
+                rows.push({ label, max, v: [s1, s2, a1, e1, t1, s3, s4, a2, e2, t2, cardAvg([t1, t2])] });
+            });
+            const sums = [], avgs = [];
+            for (let i = 0; i < 11; i++) {
+                const col = rows.map(r => r.v[i]).filter(x => x !== null);
+                sums.push(col.length ? col.reduce((s, x) => s + x, 0) : null);
+                avgs.push(col.length ? sums[i] / col.length : null);
+            }
+            const finalAvg = avgs[10];
+            const result = finalAvg === null ? '' : getGradeEvaluation((finalAvg / max) * 100).resultText;
+            return { rows, max, sums, avgs, result };
+        }
+
+        function cardHTML(st, grades) {
+            const d = buildCardData(st, grades);
+            const year = document.getElementById('card-year').value;
+            const td = v => `<td>${cardFmt(v)}</td>`;
+            const body = d.rows.map(r => `<tr><td class="rc-sub">${r.label}</td><td>${r.max}</td>${r.v.map(td).join('')}</tr>`).join('');
+            const blanks = Array(Math.max(0, 8 - d.rows.length)).fill(`<tr>${'<td></td>'.repeat(13)}</tr>`).join('');
+            const tot = d.rows.length * d.max;
+            const info = (k, v) => `<tr><th>${k}</th><td>${v}</td></tr>`;
+            return `<section class="rc-page">
+              <div class="rc-head">
+                <div class="rc-min">الجمهورية اللبنانية<br>وزارة التربية والتعليم العالي<br>المديرية العامة للتربية</div>
+                <div class="rc-title"><img src="logo.png" alt="" onerror="this.src='https://i.ibb.co/3m3v35v/logo.png'">بطاقة العلامات المدرسية</div>
+                <table class="rc-tbl rc-info">${info('المحافظة', CARD_CFG.province)}${info('القضاء', CARD_CFG.district)}${info('البلدة', CARD_CFG.town)}${info('رقم الهاتف', CARD_CFG.phone)}${info('رقم المركز التربوي', CARD_CFG.centerNo)}${info('رقم المنطقة التربوية', CARD_CFG.zoneNo)}</table>
+              </div>
+              <table class="rc-tbl rc-who">
+                <tr><th>إسم المدرسة</th><td>${CARD_CFG.schoolName}</td><th>السنة الدراسية</th><td>${year}</td></tr>
+                <tr><th>إسم التلميذ</th><td>${st.name}</td><th>الصف</th><td>${st.grade} (${st.section})</td></tr>
+              </table>
+              <table class="rc-tbl rc-grid">
+                <thead>
+                  <tr><th rowspan="2">المادة</th><th rowspan="2">العلامة<br>القصوى</th><th colspan="5">الفصل الأول</th><th colspan="5">الفصل الثاني</th><th rowspan="2">المعدل<br>النهائي</th></tr>
+                  <tr><th>السعي<br>الأول</th><th>السعي<br>الثاني</th><th>معدّل<br>السعيين</th><th>امتحان<br>الفصل الأول</th><th>معدل<br>الفصل الأول</th>
+                      <th>السعي<br>الثالث</th><th>السعي<br>الرابع</th><th>معدل<br>السعيين</th><th>امتحان<br>الفصل الثاني</th><th>معدل<br>الفصل الثاني</th></tr>
+                </thead>
+                <tbody>${body}${blanks}
+                  <tr class="rc-sum"><td class="rc-sub">المجموع</td><td>${tot || ''}</td>${d.sums.map(td).join('')}</tr>
+                  <tr class="rc-sum"><td class="rc-sub">المعدل</td><td>${d.rows.length ? d.max : ''}</td>${d.avgs.map(td).join('')}</tr>
+                  <tr class="rc-sum"><td class="rc-sub">النتيجة</td><td></td>${'<td></td>'.repeat(10)}<td>${d.result}</td></tr>
+                </tbody>
+              </table>
+              <div class="rc-foot">
+                <div class="rc-notes"><div class="rc-n-h">ملاحظات الإدارة</div><div class="rc-n-l"></div><div class="rc-n-l"></div><div class="rc-n-l"></div></div>
+                <div class="rc-sign">توقيع الأهل</div>
+                <div class="rc-sign">ختم المدرسة وتوقيع الإدارة</div>
+              </div>
+            </section>`;
+        }
+
+        async function renderCards() {
+            const root = document.getElementById('cards-print-root');
+            root.innerHTML = '<div class="text-white font-bold p-6">جارٍ تحضير البطاقات...</div>';
+            const grades = await fetchCloudGrades();
+            root.innerHTML = _cardsList.map(st => cardHTML(st, grades)).join('');
+            document.getElementById('cards-count-label').innerText = _cardsList.length;
+        }
+
+        async function openReportCards(mode, oneId) {
+            if (!currentUser || currentUser.role !== 'admin') return;
+            const g = document.getElementById('admin-view-grade').value;
+            let list;
+            if (mode === 'one') list = schoolStudentsDatabase.filter(s => s.id === oneId);
+            else if (mode === 'selected') {
+                const ids = [...document.querySelectorAll('.rc-sel:checked')].map(c => parseInt(c.value));
+                list = schoolStudentsDatabase.filter(s => ids.includes(s.id));
+            } else list = g === 'all_grades' ? [...schoolStudentsDatabase] : schoolStudentsDatabase.filter(s => `${s.grade} ${s.section}` === g);
+            if (!list.length) { alert('لم يتم تحديد أي تلميذ.'); return; }
+            if (list.length > 100 && !confirm(`سيتم تحضير ${list.length} بطاقة، هل تريد المتابعة؟`)) return;
+            _cardsList = list;
+            document.getElementById('cards-modal').classList.remove('hidden');
+            await renderCards();
+        }
+
+        function closeReportCards() { document.getElementById('cards-modal').classList.add('hidden'); }
+        function toggleAllCardSel(cb) { document.querySelectorAll('.rc-sel').forEach(c => c.checked = cb.checked); }
+
+        function printReportCards() {
+            const st = document.createElement('style');
+            st.textContent = '@page{size:A4 portrait;margin:0}';
+            document.head.appendChild(st);
+            document.body.classList.add('printing-cards');
+            setTimeout(() => {
+                window.print();
+                document.body.classList.remove('printing-cards');
+                st.remove();
+            }, 100);
+        }
+
+        function downloadCardsHtml() {
+            const css = [...document.querySelectorAll('style')].map(s => s.textContent).join('\n');
+            const html = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>بطاقات العلامات</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>${css}
+body{display:block!important;background:#ddd!important;margin:0}.rc-page{margin:0 auto 10px}
+@media print{body{background:#fff!important}.rc-page{margin:0;box-shadow:none}@page{size:A4 portrait;margin:0}}</style></head>
+<body>${document.getElementById('cards-print-root').innerHTML}</body></html>`;
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+            a.download = _cardsList.length === 1 ? `بطاقة_${_cardsList[0].name}.html` : `بطاقات_العلامات_${_cardsList.length}.html`;
+            a.click();
         }
     </script>
 </body>
