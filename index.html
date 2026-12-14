@@ -395,6 +395,7 @@
                     <span id="notification-text-content">لديك إشعارات وتعميمات جديدة!</span>
                 </div>
                 <span id="user-badge" class="bg-purple-100 text-purple-900 px-3 py-1 rounded-full font-bold">المدرسة الرسمية</span>
+                <button id="change-pass-btn" onclick="openChangePassword()" class="hidden bg-slate-700 text-white px-3 py-1 rounded hover:bg-slate-800 transition"><i class="fa-solid fa-key ml-1"></i> تغيير كلمة المرور</button>
                 <button onclick="handleLogout()" class="bg-red-500 text-white px-3 py-1 rounded hover:bg-red-600 transition">تسجيل الخروج</button>
             </div>
         </header>
@@ -910,6 +911,24 @@
                 </table>
             </div>
         </main>
+    </div>
+
+    <!-- نافذة تغيير كلمة المرور -->
+    <div id="pass-modal" class="hidden fixed inset-0 z-[80] bg-slate-900/60 flex items-center justify-center p-4">
+        <form onsubmit="changeMyPassword(event)" class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-5 text-right space-y-3">
+            <h3 class="font-bold text-purple-900 border-b pb-2"><i class="fa-solid fa-key text-amber-600 ml-1"></i> تغيير كلمة المرور</h3>
+            <div><label class="block text-xs font-semibold mb-1">كلمة المرور الحالية:</label>
+                <input type="password" id="pass-current" required autocomplete="current-password" class="w-full px-3 py-2 border rounded-lg text-xs"></div>
+            <div><label class="block text-xs font-semibold mb-1">كلمة المرور الجديدة (6 أحرف على الأقل):</label>
+                <input type="password" id="pass-new" required minlength="6" autocomplete="new-password" class="w-full px-3 py-2 border rounded-lg text-xs"></div>
+            <div><label class="block text-xs font-semibold mb-1">تأكيد كلمة المرور الجديدة:</label>
+                <input type="password" id="pass-confirm" required minlength="6" autocomplete="new-password" class="w-full px-3 py-2 border rounded-lg text-xs"></div>
+            <div id="pass-msg" class="hidden text-xs font-bold"></div>
+            <div class="flex gap-2">
+                <button type="submit" id="pass-save-btn" class="flex-1 bg-purple-900 hover:bg-purple-800 text-white font-bold py-2 rounded-lg text-xs">حفظ</button>
+                <button type="button" onclick="closeChangePassword()" class="flex-1 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-2 rounded-lg text-xs">إلغاء</button>
+            </div>
+        </form>
     </div>
 
     <!-- نافذة اختيار اتجاه تحويل علامات الحلقة الأولى -->
@@ -1654,20 +1673,21 @@
             switchLoginTab('teacher');
         }
 
-        function handleLogin(e) {
+        async function handleLogin(e) {
             e.preventDefault();
             const u = document.getElementById('login-user').value.trim();
             const p = document.getElementById('login-pass').value.trim();
             const err = document.getElementById('login-error');
 
-            if (u === 'admin' && p === 'admin_ali@#$*111970') {
-                currentUser = { name: "المدير العام", subject: "إشراف عام والتعميمات", role: 'admin', grades: allSchoolGrades };
+            if (u === 'admin' && await staffPasswordOk('admin', p, adminDefaultOk(p))) {
+                currentUser = { name: "المدير العام", subject: "إشراف عام والتعميمات", role: 'admin', grades: allSchoolGrades, username: 'admin' };
                 setSecureSession(currentUser);
                 showDashboard();
                 return;
             }
 
-            const teacher = teachersData.find(t => t.username === u && t.password === p);
+            const cand = teachersData.find(t => t.username === u);
+            const teacher = (cand && await staffPasswordOk(u, p, cand.password === p)) ? cand : null;
             if (teacher) {
                 const isAdminUser = teacher.username === 'zainab_a';
                 currentUser = {
@@ -1728,6 +1748,8 @@
 
         async function showDashboard() {
             if (!currentUser) return;
+            const cpb = document.getElementById('change-pass-btn');
+            if (cpb) cpb.classList.toggle('hidden', !(currentUser.role === 'admin' || currentUser.role === 'teacher'));
             currentMonthIndex = getCurrentSystemMonthIndex();
             studentMonthIndex = getCurrentSystemMonthIndex();
             document.getElementById('login-screen').classList.add('hidden');
@@ -3705,6 +3727,71 @@ body{display:block!important;background:#ddd!important;margin:0}.rc-page{margin:
                 catch (e) { alert('تعذر قراءة الملف.'); }
             };
             rd.readAsText(f);
+        }
+
+        /* ===== تغيير كلمة المرور (المعلم / المدير) =====
+           كلمات المرور الأصلية تبقى كما هي في الكود؛ عند التغيير تُحفظ الكلمة الجديدة مشفّرة (PBKDF2) في
+           staff_password_overrides/{username} وتُعتمد بدل الأصلية. */
+        const passOverrideDbRef = firebase.database().ref('staff_password_overrides');
+        function adminDefaultOk(p) { return p === 'admin_ali@#$*111970'; }
+        function defaultPasswordOk(username, p) {
+            if (username === 'admin') return adminDefaultOk(p);
+            const t = teachersData.find(x => x.username === username);
+            return !!t && t.password === p;
+        }
+        const _b2h = buf => Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join('');
+        async function hashPassword(pass, saltHex) {
+            if (!(window.crypto && crypto.subtle)) throw new Error('no-crypto');
+            const salt = Uint8Array.from(saltHex.match(/../g).map(h => parseInt(h, 16)));
+            const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveBits']);
+            return _b2h(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' }, key, 256));
+        }
+        async function getPasswordOverride(username) {
+            try { return (await passOverrideDbRef.child(username).once('value')).val(); } catch (e) { return null; }
+        }
+        // إن وُجدت كلمة معدّلة تُعتمد وحدها، وإلا تُعتمد الكلمة الأصلية
+        async function staffPasswordOk(username, entered, defaultOk) {
+            const ov = await getPasswordOverride(username);
+            if (ov && ov.salt && ov.hash) {
+                try { return (await hashPassword(entered, ov.salt)) === ov.hash; } catch (e) { return false; }
+            }
+            return defaultOk;
+        }
+
+        function passMsg(text, ok) {
+            const m = document.getElementById('pass-msg');
+            m.innerText = text; m.className = 'text-xs font-bold ' + (ok ? 'text-emerald-700' : 'text-red-600');
+        }
+        function openChangePassword() {
+            if (!currentUser || !currentUser.username) return;
+            ['pass-current', 'pass-new', 'pass-confirm'].forEach(id => document.getElementById(id).value = '');
+            document.getElementById('pass-msg').className = 'hidden';
+            document.getElementById('pass-modal').classList.remove('hidden');
+        }
+        function closeChangePassword() { document.getElementById('pass-modal').classList.add('hidden'); }
+
+        async function changeMyPassword(e) {
+            e.preventDefault();
+            if (!currentUser || !currentUser.username || (currentUser.role !== 'admin' && currentUser.role !== 'teacher')) return;
+            const u = currentUser.username;
+            const cur = document.getElementById('pass-current').value;
+            const np = document.getElementById('pass-new').value;
+            const cf = document.getElementById('pass-confirm').value;
+            if (np.length < 6) { passMsg('كلمة المرور الجديدة يجب ألا تقل عن 6 أحرف.', false); return; }
+            if (np !== cf) { passMsg('تأكيد كلمة المرور غير مطابق.', false); return; }
+            if (np === cur) { passMsg('كلمة المرور الجديدة يجب أن تختلف عن الحالية.', false); return; }
+            const btn = document.getElementById('pass-save-btn'); btn.disabled = true;
+            try {
+                if (!(await staffPasswordOk(u, cur, defaultPasswordOk(u, cur)))) { passMsg('كلمة المرور الحالية غير صحيحة.', false); return; }
+                const salt = _b2h(crypto.getRandomValues(new Uint8Array(16)));
+                const hash = await hashPassword(np, salt);
+                await passOverrideDbRef.child(u).set({ salt, hash, updated: Date.now() });
+                passMsg('تم تغيير كلمة المرور بنجاح. استخدمها في الدخول القادم.', true);
+                ['pass-current', 'pass-new', 'pass-confirm'].forEach(id => document.getElementById(id).value = '');
+                setTimeout(closeChangePassword, 1500);
+            } catch (x) {
+                passMsg(x && x.message === 'no-crypto' ? 'يتطلب التغيير فتح الموقع عبر رابط آمن (https).' : 'تعذر حفظ كلمة المرور، تحقق من الاتصال وحاول مجدداً.', false);
+            } finally { btn.disabled = false; }
         }
     </script>
 </body>
