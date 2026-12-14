@@ -61,7 +61,7 @@
         .rc-grid td.rc-sub{text-align:right;font-weight:700;font-size:10px;padding-right:6px;width:30mm}
         .rc-grid tr.rc-sum td{background:#fafafa;font-weight:800}
         .rc-foot{display:flex;gap:6mm;margin-top:9mm;font-size:10px;font-weight:700}
-        .rc-notes{width:62mm}.rc-notes .rc-n-h{border:1px solid #000;text-align:center;padding:3px}
+        .rc-notes{width:100mm}.rc-notes .rc-n-b{border:1px solid #000;border-top:none;min-height:22mm;padding:4px 6px;font-size:9.5px;font-weight:600;line-height:1.7}.rc-notes .rc-n-h{border:1px solid #000;text-align:center;padding:3px}
         .rc-notes .rc-n-l{border:1px solid #000;border-top:none;height:8mm;border-bottom:1px dashed #000}
         .rc-sign{flex:1;text-align:center;padding-top:3mm}
         #cards-modal{scrollbar-gutter:stable}
@@ -849,6 +849,20 @@
                         <button onclick="exportAdminMatrixToExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded text-xs shadow transition flex items-center gap-1.5 cursor-pointer">
                         <i class="fa-solid fa-file-excel"></i> تصدير كشف العلامات المدمج (Excel / CSV)
                     </button>
+                        <label class="flex items-center gap-1.5 bg-slate-50 border rounded px-2 py-1.5 font-bold text-slate-700">
+                            <i class="fa-solid fa-sliders text-rose-600"></i> رصد الحلقة الأولى:
+                            <select id="first-cycle-scale-select" onchange="setFirstCycleScale(this.value)" class="p-1 border rounded bg-white font-bold text-xs">
+                                <option value="5">من 5 (يُحوَّل تلقائياً إلى 20)</option>
+                                <option value="20">من 20 مباشرة</option>
+                            </select>
+                        </label>
+                        <button onclick="openConvertDialog()" class="bg-rose-600 hover:bg-rose-700 text-white font-bold px-4 py-2 rounded text-xs shadow transition flex items-center gap-1.5 cursor-pointer" title="تحويل علامات الحلقة الأولى المحفوظة من 5 إلى 20 أو من 20 إلى 5">
+                            <i class="fa-solid fa-right-left"></i> تحويل علامات الحلقة الأولى (5 ⇄ 20)
+                        </button>
+                        <button onclick="restoreGradesBackup()" class="bg-slate-600 hover:bg-slate-700 text-white font-bold px-4 py-2 rounded text-xs shadow transition flex items-center gap-1.5 cursor-pointer" title="إعادة العلامات إلى حالتها قبل التحويل (من 5 أو من 20)">
+                            <i class="fa-solid fa-rotate-left"></i> تراجع / استرجاع نسخة احتياطية
+                        </button>
+                        <input type="file" id="grades-backup-file" accept=".json,application/json" class="hidden" onchange="restoreGradesFromFile(this)">
                         <button onclick="openReportCards('selected')" class="bg-purple-800 hover:bg-purple-900 text-white font-bold px-4 py-2 rounded text-xs shadow transition flex items-center gap-1.5 cursor-pointer">
                             <i class="fa-solid fa-id-card"></i> بطاقات التلاميذ المحددين
                         </button>
@@ -896,6 +910,17 @@
                 </table>
             </div>
         </main>
+    </div>
+
+    <!-- نافذة اختيار اتجاه تحويل علامات الحلقة الأولى -->
+    <div id="conv-modal" class="hidden fixed inset-0 z-[70] bg-slate-900/60 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-5 text-right space-y-3">
+            <h3 class="font-bold text-purple-900 border-b pb-2"><i class="fa-solid fa-right-left text-rose-600 ml-1"></i> تحويل علامات الحلقة الأولى</h3>
+            <p class="text-xs text-slate-600">المقياس المعتمد حالياً لكشوف الحلقة الأولى: <b>من <span id="conv-current">20</span></b>. اختر الاتجاه (يتم تنزيل نسخة احتياطية قبل التحويل):</p>
+            <button onclick="convertFirstCycleGrades(20)" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 rounded text-sm">من 5 إلى 20 &nbsp;(4/5 ← 16/20)</button>
+            <button onclick="convertFirstCycleGrades(5)" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-2.5 rounded text-sm">من 20 إلى 5 &nbsp;(16/20 ← 4/5)</button>
+            <button onclick="document.getElementById('conv-modal').classList.add('hidden')" class="w-full bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-2 rounded text-xs">إلغاء</button>
+        </div>
     </div>
 
     <!-- نافذة معاينة وطباعة بطاقات العلامات -->
@@ -2514,6 +2539,7 @@
         }
 
         async function renderStudentPortal(student) {
+            await loadFirstCycleScale();
             if (!student) return;
             currentUser.studentData = student; 
 
@@ -2602,11 +2628,40 @@
 
         function getMaxScoreForGrade(gradeStr) {
             if (!gradeStr) return 20;
-            const g = String(gradeStr);
-            if (g.includes('الأول الأساسي') || g.includes('الثاني الأساسي') || g.includes('الثالث الأساسي')) {
-                return 5;
-            }
-            return 20;
+            return isFirstCycleGrade(gradeStr) ? _firstCycleStoreScale : 20;
+        }
+
+        // الحلقة الأولى: مقياس رصد المعلم (5 أو 20) ومقياس التخزين/الكشوف (5 أو 20) يحددهما المدير
+        let _firstCycleScale = 5;        // مقياس رصد المعلم
+        let _firstCycleStoreScale = 20;  // مقياس تخزين العلامات في الكشوف والبطاقات
+        const isFirstCycleGrade = g => /(الأول|الثاني|الثالث) الأساسي/.test(String(g || ''));
+        const getEntryMaxForGrade = g => isFirstCycleGrade(g) ? _firstCycleScale : 20;
+        const entryFactor = g => isFirstCycleGrade(g) ? _firstCycleStoreScale / _firstCycleScale : 1;
+        const r3 = x => Math.round(x * 1000) / 1000;
+        function entryScoreToPct(val, g) {
+            const n = parseFloat(val);
+            return isNaN(n) ? NaN : Math.round((n / getEntryMaxForGrade(g)) * 10000) / 100;
+        }
+        function entryToStored(val, g) {
+            const n = parseFloat(val);
+            return isFirstCycleGrade(g) ? String(r3(n * entryFactor(g))) : val;
+        }
+        // سقف السجل المحفوظ: scaleMax إن وُجد، وإلا العلامة القديمة ≤5 تُعتبر من 5
+        function recordMax(rec) {
+            const n = parseFloat(rec.score);
+            if (rec.scaleMax) return rec.scaleMax;
+            if (rec.scale20) return 20;
+            return (isNaN(n) || n > 5) ? 20 : 5;
+        }
+        function storedToEntry(rec, g) {
+            const n = parseFloat(rec.score);
+            if (!isFirstCycleGrade(g) || isNaN(n)) return rec.score;
+            return String(r3(n / recordMax(rec) * _firstCycleScale));
+        }
+        function entryConvText(val, g) {
+            const n = parseFloat(val);
+            if (!isFirstCycleGrade(g) || isNaN(n) || _firstCycleScale === _firstCycleStoreScale) return '';
+            return `= ${r3(n * entryFactor(g))} / ${_firstCycleStoreScale}`;
         }
 
         function scoreToPercentage(scoreVal, gradeStr = '') {
@@ -2713,6 +2768,7 @@
         }
 
         async function renderStudentPortalGradesOnly() {
+            await loadFirstCycleScale();
             if (!currentUser || !currentUser.studentData) return;
             const student = currentUser.studentData;
             const gradesSec = document.getElementById('student-grades-section');
@@ -3015,8 +3071,10 @@
             if (!row) return;
             const gradeEl = document.getElementById('grades-grade-select');
             const gradeStr = gradeEl ? gradeEl.value : '';
-            const pct = scoreToPercentage(inputEl.value, gradeStr);
+            const pct = entryScoreToPct(inputEl.value, gradeStr);
             const evalObj = getGradeEvaluation(pct);
+            const convEl = row.querySelector('.live-conv');
+            if (convEl) convEl.innerText = entryConvText(inputEl.value, gradeStr);
             const resBadge = row.querySelector('.live-res-badge');
             const appBadge = row.querySelector('.live-app-badge');
             if (resBadge) {
@@ -3052,11 +3110,12 @@
             filteredStudents.sort((a, b) => normalizeArabicName(a.name).localeCompare(normalizeArabicName(b.name), 'ar'));
             countBadge.innerText = `${filteredStudents.length} طالب / طالبة`;
             
+            await loadFirstCycleScale();
             const allGrades = await fetchCloudGrades();
             let savedGrades = {};
             filteredStudents.forEach(st => {
                 let found = allGrades.find(g => g.teacherUsername === currentUser.username && g.grade === gradeSelect && g.subject === subjectSelect && g.examType === examTypeSelect && parseInt(g.studentId) === st.id);
-                if (found) savedGrades[st.id] = found.score;
+                if (found) savedGrades[st.id] = storedToEntry(found, gradeSelect);
             });
 
             if (filteredStudents.length === 0) {
@@ -3066,8 +3125,8 @@
 
             tbody.innerHTML = filteredStudents.map(st => {
                 const initVal = savedGrades[st.id] !== undefined ? savedGrades[st.id] : '';
-                const maxForGrade = getMaxScoreForGrade(gradeSelect);
-                const initPct = scoreToPercentage(initVal, gradeSelect);
+                const maxForGrade = getEntryMaxForGrade(gradeSelect);
+                const initPct = entryScoreToPct(initVal, gradeSelect);
                 const evalObj = getGradeEvaluation(initPct);
                 return `
                     <tr class="hover:bg-slate-50">
@@ -3077,6 +3136,7 @@
                         <td class="p-3 text-purple-900 font-bold">${subjectSelect} <span class="text-[10px] text-slate-500">(من ${maxForGrade})</span></td>
                         <td class="p-3">
                             <input type="number" min="0" max="${maxForGrade}" step="0.25" oninput="updateLiveGradeRowEval(this)" class="student-grade-input w-24 p-1.5 border rounded text-center font-bold" data-id="${st.id}" value="${initVal}" placeholder="/${maxForGrade}">
+                            <span class="live-conv text-[11px] font-bold text-emerald-700 mr-2">${entryConvText(initVal, gradeSelect)}</span>
                         </td>
                         <td class="p-3 text-center">
                             <span class="live-res-badge px-2.5 py-0.5 rounded text-[11px] font-bold ${evalObj.resultClass}">${evalObj.resultText}</span>
@@ -3107,9 +3167,17 @@
             let allSchoolGradesData = await fetchCloudGrades();
             const currentTimestamp = getCurrentFormattedDateTime();
 
-            inputs.forEach(input => {
-                if (input.value !== '') gradesMap[input.getAttribute('data-id')] = input.value;
-            });
+            await loadFirstCycleScale();
+            const entryMax = getEntryMaxForGrade(gradeSelect);
+            for (const input of inputs) {
+                if (input.value === '') continue;
+                const n = parseFloat(input.value);
+                if (isNaN(n) || n < 0 || n > entryMax) {
+                    alert(`العلامة "${input.value}" غير صحيحة، يجب أن تكون بين 0 و ${entryMax}.`);
+                    return;
+                }
+                gradesMap[input.getAttribute('data-id')] = entryToStored(input.value, gradeSelect);
+            }
 
             allSchoolGradesData = allSchoolGradesData.filter(g => !(g.teacherUsername === currentUser.username && g.grade === gradeSelect && g.subject === subjectSelect && g.examType === typeSelect));
             
@@ -3127,7 +3195,7 @@
                     allSchoolGradesData.push({
                         teacherName: currentUser.name, teacherUsername: currentUser.username,
                         subject: subjectSelect, studentId: st.id, studentName: st.name,
-                        grade: gradeSelect, examType: typeSelect, score: gradesMap[st.id],
+                        grade: gradeSelect, examType: typeSelect, score: gradesMap[st.id], scaleMax: isFirstCycleGrade(gradeSelect) ? _firstCycleStoreScale : 20, scale20: !(isFirstCycleGrade(gradeSelect) && _firstCycleStoreScale === 5),
                         timestamp: currentTimestamp
                     });
                 }
@@ -3233,6 +3301,7 @@
         }
 
         async function renderAdminMatrixTable() {
+            await loadFirstCycleScale();
             if (!currentUser || currentUser.role !== 'admin') return;
             const gradeSelect = document.getElementById('admin-view-grade').value;
             const examSelect = document.getElementById('admin-view-exam').value;
@@ -3329,7 +3398,7 @@
 
             if(tabId === 'calendar-view') renderCalendarGrid();
             if(tabId === 'grades-entry-view') await renderStudentsTable();
-            if(tabId === 'admin-all-grades-view') { await renderAdminMatrixTable(); await updateAdminPermissionsButtonsUI(); }
+            if(tabId === 'admin-all-grades-view') { await renderAdminMatrixTable(); await updateAdminPermissionsButtonsUI(); await initFirstCycleScaleUI(); }
             if(tabId === 'admin-monitor-view') await renderAdminTable();
             if(tabId === 'student-report-view' && currentUser && currentUser.studentData) await renderStudentPortal(currentUser.studentData);
         }
@@ -3380,8 +3449,53 @@
                 avgs.push(col.length ? sums[i] / col.length : null);
             }
             const finalAvg = avgs[10];
-            const result = finalAvg === null ? '' : getGradeEvaluation((finalAvg / max) * 100).resultText;
-            return { rows, max, sums, avgs, result };
+            const pct = finalAvg === null ? null : (finalAvg / max) * 100;
+            const ev = pct === null ? null : getGradeEvaluation(pct);
+            const result = ev ? ev.resultText : '';
+            const weak = rows.filter(r => r.v[10] !== null && (r.v[10] / r.max) * 100 < 50).map(r => r.label);
+            return { rows, max, sums, avgs, result, pct, appreciation: ev ? ev.appreciationText : '', weak };
+        }
+
+        // التقدير + تنويه إيجابي، وتوجيه إيجابي لمن يحتاج دعماً
+        function cardNotesText(d) {
+            if (d.pct === null) return '';
+            const msgs = {
+                'امتياز': 'أداء متميّز يستحق الفخر! نشكر اجتهادك ونشجّعك على مواصلة التفوّق وأن تكون قدوة لزملائك.',
+                'جيد جداً': 'مستوى رائع وجهد مشكور. بقليل من المثابرة أنت قادر على بلوغ الامتياز، فواصل العمل بحماس.',
+                'جيد': 'مستوى جيد وجهد مشكور. المراجعة المنتظمة والمشاركة الصفية ستقودانك إلى نتائج أفضل.',
+                'مقبول': 'نجاح نباركه لك، ونؤمن بقدرتك على التقدّم أكثر. خصّص وقتاً يومياً للمراجعة وسترى الفرق.'
+            };
+            let txt = msgs[d.appreciation];
+            if (!txt) {
+                const w = d.weak.length ? ` ونقترح دعماً إضافياً في: ${d.weak.join('، ')}.` : '';
+                txt = `نثق بقدراتك، وكل تعثّر هو بداية جديدة للتقدّم.${w} بالتعاون بين المعلمين والأهل ومتابعة منتظمة ستتحسّن نتائجك بإذن الله، فلا تتوقف عن المحاولة.`;
+            }
+            return `<b>التقدير: ${d.appreciation}</b> — ${txt}`;
+        }
+
+        // الرتبة في الشعبة حسب المعدل النهائي (المتساوون يتشاركون الرتبة نفسها)
+        let _cardRankMap = {};
+        const CARD_ORD = ['', 'الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر',
+            'الحادي عشر', 'الثاني عشر', 'الثالث عشر', 'الرابع عشر', 'الخامس عشر', 'السادس عشر', 'السابع عشر', 'الثامن عشر', 'التاسع عشر', 'العشرون'];
+        function computeCardRanks(grades) {
+            _cardRankMap = {};
+            const classes = new Set(_cardsList.map(s => `${s.grade} ${s.section}`));
+            classes.forEach(cls => {
+                const mates = schoolStudentsDatabase.filter(s => `${s.grade} ${s.section}` === cls);
+                const items = mates.map(s => ({ id: s.id, pct: buildCardData(s, grades).pct })).filter(x => x.pct !== null);
+                items.sort((a, b) => b.pct - a.pct);
+                let r = 1;
+                items.forEach((it, i) => {
+                    if (i > 0 && it.pct < items[i - 1].pct) r = i + 1;
+                    _cardRankMap[it.id] = { rank: r, total: items.length };
+                });
+            });
+        }
+        function cardRankText(st) {
+            const x = _cardRankMap[st.id];
+            if (!x) return '';
+            const word = CARD_ORD[x.rank] || `رقم ${x.rank}`;
+            return `${word}<br><span style="font-size:8px;font-weight:600">من ${x.total} تلميذاً</span>`;
         }
 
         function cardHTML(st, grades) {
@@ -3412,10 +3526,11 @@
                   <tr class="rc-sum"><td class="rc-sub">المجموع</td><td>${tot || ''}</td>${d.sums.map(td).join('')}</tr>
                   <tr class="rc-sum"><td class="rc-sub">المعدل</td><td>${d.rows.length ? d.max : ''}</td>${d.avgs.map(td).join('')}</tr>
                   <tr class="rc-sum"><td class="rc-sub">النتيجة</td><td></td>${'<td></td>'.repeat(10)}<td>${d.result}</td></tr>
+                  <tr class="rc-sum"><td class="rc-sub">الرتبة في الصف</td><td></td>${'<td></td>'.repeat(10)}<td>${cardRankText(st)}</td></tr>
                 </tbody>
               </table>
               <div class="rc-foot">
-                <div class="rc-notes"><div class="rc-n-h">ملاحظات الإدارة</div><div class="rc-n-l"></div><div class="rc-n-l"></div><div class="rc-n-l"></div></div>
+                <div class="rc-notes"><div class="rc-n-h">ملاحظات الإدارة</div><div class="rc-n-b">${cardNotesText(d)}</div><div class="rc-n-l"></div></div>
                 <div class="rc-sign">توقيع الأهل</div>
                 <div class="rc-sign">ختم المدرسة وتوقيع الإدارة</div>
               </div>
@@ -3423,9 +3538,11 @@
         }
 
         async function renderCards() {
+            await loadFirstCycleScale();
             const root = document.getElementById('cards-print-root');
             root.innerHTML = '<div class="text-white font-bold p-6">جارٍ تحضير البطاقات...</div>';
             const grades = await fetchCloudGrades();
+            computeCardRanks(grades);
             root.innerHTML = _cardsList.map(st => cardHTML(st, grades)).join('');
             document.getElementById('cards-count-label').innerText = _cardsList.length;
         }
@@ -3473,6 +3590,121 @@ body{display:block!important;background:#ddd!important;margin:0}.rc-page{margin:
             a.href = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
             a.download = _cardsList.length === 1 ? `بطاقة_${_cardsList[0].name}.html` : `بطاقات_العلامات_${_cardsList.length}.html`;
             a.click();
+        }
+
+        /* ===== مقياس الحلقة الأولى: رصد المعلم + تخزين الكشوف (5 أو 20) ===== */
+        const firstCycleScaleDbRef = firebase.database().ref('admin_first_cycle_entry_scale');
+        const firstCycleStoreDbRef = firebase.database().ref('admin_first_cycle_store_scale');
+        async function loadFirstCycleScale() {
+            let e = null, st = null;
+            try { e = (await firstCycleScaleDbRef.once('value')).val(); } catch (x) {}
+            try { st = (await firstCycleStoreDbRef.once('value')).val(); } catch (x) {}
+            if (e === null || e === undefined) e = localStorage.getItem('admin_first_cycle_entry_scale');
+            if (st === null || st === undefined) st = localStorage.getItem('admin_first_cycle_store_scale');
+            _firstCycleScale = parseInt(e) === 20 ? 20 : 5;
+            _firstCycleStoreScale = parseInt(st) === 5 ? 5 : 20;
+            return _firstCycleScale;
+        }
+        async function saveScaleSetting(key, ref, v) {
+            localStorage.setItem(key, String(v));
+            try { await ref.set(v); return true; } catch (e) { return false; }
+        }
+        async function setFirstCycleScale(v) {
+            if (!currentUser || currentUser.role !== 'admin') return;
+            _firstCycleScale = parseInt(v) === 20 ? 20 : 5;
+            const ok = await saveScaleSetting('admin_first_cycle_entry_scale', firstCycleScaleDbRef, _firstCycleScale);
+            alert(ok ? `سيُرصد المعلمون علامات الحلقة الأولى من ${_firstCycleScale}.` : 'تم الحفظ محلياً فقط، تحقق من الاتصال.');
+            await initFirstCycleScaleUI();
+        }
+        async function initFirstCycleScaleUI() {
+            await loadFirstCycleScale();
+            const sel = document.getElementById('first-cycle-scale-select');
+            if (!sel) return;
+            const st = _firstCycleStoreScale;
+            sel.options[0].text = st === 5 ? 'من 5' : 'من 5 (يُحوَّل تلقائياً إلى 20)';
+            sel.options[1].text = st === 20 ? 'من 20 مباشرة' : 'من 20 (يُحوَّل تلقائياً إلى 5)';
+            sel.value = String(_firstCycleScale);
+        }
+
+        /* ===== تحويل علامات الحلقة الأولى المحفوظة (5 ⇄ 20) ===== */
+        function openConvertDialog() {
+            if (!currentUser || currentUser.role !== 'admin') return;
+            loadFirstCycleScale().then(() => {
+                document.getElementById('conv-current').innerText = _firstCycleStoreScale;
+                document.getElementById('conv-modal').classList.remove('hidden');
+            });
+        }
+        async function convertFirstCycleGrades(toMax) {
+            document.getElementById('conv-modal').classList.add('hidden');
+            if (!currentUser || currentUser.role !== 'admin') return;
+            await loadFirstCycleScale();
+            const fromMax = toMax === 20 ? 5 : 20;
+            const all = await fetchCloudGrades();
+            const targets = all.filter(r => isFirstCycleGrade(r.grade) && cardNum(r.score) !== null && recordMax(r) === fromMax);
+            if (!targets.length) {
+                if (_firstCycleStoreScale !== toMax && confirm(`لا توجد علامات محفوظة تحتاج إلى تحويل.\nهل تريد فقط اعتماد المقياس "من ${toMax}" لكشوف الحلقة الأولى؟`)) {
+                    await saveScaleSetting('admin_first_cycle_store_scale', firstCycleStoreDbRef, toMax);
+                    _firstCycleStoreScale = toMax;
+                    await initFirstCycleScaleUI(); await renderAdminMatrixTable();
+                } else if (_firstCycleStoreScale === toMax) alert(`علامات الحلقة الأولى معتمدة أصلاً من ${toMax}.`);
+                return;
+            }
+            const rule = toMax === 20 ? 'ضرب × 4' : 'قسمة ÷ 4';
+            if (!confirm(`سيتم تحويل ${targets.length} علامة في الحلقة الأولى من ${fromMax} إلى ${toMax} (${rule}).\n\nتأكد أن هذه العلامات محفوظة فعلاً من ${fromMax}.\nسيتم تنزيل نسخة احتياطية قبل التحويل. هل تريد المتابعة؟`)) return;
+
+            const backup = { date: new Date().toLocaleString('ar'), storeScale: _firstCycleStoreScale, data: all };
+            try { localStorage.setItem('grades_backup_before_convert', JSON.stringify(backup)); } catch (e) {}
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([JSON.stringify(backup)], { type: 'application/json' }));
+            a.download = `نسخة_احتياطية_العلامات_${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+
+            targets.forEach(r => {
+                const n = cardNum(r.score);
+                r.score = r3(toMax === 20 ? n * 4 : n / 4);
+                r.scaleMax = toMax; r.scale20 = toMax === 20;
+            });
+            const ok = await updateCloudGrades(all);
+            await saveScaleSetting('admin_first_cycle_store_scale', firstCycleStoreDbRef, toMax);
+            _firstCycleStoreScale = toMax;
+            alert(ok ? `تم تحويل ${targets.length} علامة إلى ${toMax} بنجاح.` : 'تم الحفظ محلياً فقط، تحقق من الاتصال.');
+            await initFirstCycleScaleUI(); await renderAdminMatrixTable();
+        }
+
+        /* ===== التراجع عن التحويل / استرجاع العلامات من نسخة احتياطية ===== */
+        async function applyGradesRestore(obj, label) {
+            const list = Array.isArray(obj) ? obj : (obj && obj.data);
+            if (!Array.isArray(list) || !list.every(r => r && typeof r === 'object')) { alert('ملف النسخة الاحتياطية غير صالح.'); return; }
+            if (!confirm(`سيتم استبدال كل العلامات الحالية بـ ${list.length} سجل من ${label}.\nأي علامات رُصدت بعد تلك النسخة ستُفقد. هل تريد المتابعة؟`)) return;
+            const ok = await updateCloudGrades(list);
+            if (!Array.isArray(obj) && (obj.storeScale === 5 || obj.storeScale === 20)) {
+                await saveScaleSetting('admin_first_cycle_store_scale', firstCycleStoreDbRef, obj.storeScale);
+                _firstCycleStoreScale = obj.storeScale;
+            }
+            alert(ok ? 'تم استرجاع العلامات بنجاح.' : 'تم الاسترجاع محلياً فقط، تحقق من الاتصال.');
+            await initFirstCycleScaleUI(); await renderAdminMatrixTable();
+        }
+        async function restoreGradesBackup() {
+            if (!currentUser || currentUser.role !== 'admin') return;
+            let local = null;
+            try { local = JSON.parse(localStorage.getItem('grades_backup_before_convert') || 'null'); } catch (e) {}
+            if (local && Array.isArray(local.data)) {
+                if (confirm(`توجد نسخة احتياطية على هذا الجهاز بتاريخ ${local.date} (${local.data.length} سجل).\n\nموافق: التراجع إلى هذه النسخة.\nإلغاء: اختيار ملف نسخة احتياطية آخر.`)) {
+                    await applyGradesRestore(local, `نسخة ${local.date}`);
+                    return;
+                }
+            }
+            document.getElementById('grades-backup-file').click();
+        }
+        function restoreGradesFromFile(inp) {
+            const f = inp.files[0]; inp.value = '';
+            if (!f) return;
+            const rd = new FileReader();
+            rd.onload = async () => {
+                try { await applyGradesRestore(JSON.parse(rd.result), `الملف ${f.name}`); }
+                catch (e) { alert('تعذر قراءة الملف.'); }
+            };
+            rd.readAsText(f);
         }
     </script>
 </body>
