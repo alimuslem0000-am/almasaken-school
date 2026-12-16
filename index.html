@@ -3895,6 +3895,30 @@ body{display:block!important;background:#ddd!important;margin:0}.rc-page{margin:
                     await origShowDashboard.apply(this, arguments);
                 };
             }
+        })();(function centerLoginScreen() {
+            const style = document.createElement('style');
+            style.textContent = `
+                #login-screen {
+                    position: fixed !important;
+                    inset: 0 !important;
+                    width: 100vw !important;
+                    height: 100dvh !important;
+                    display: flex !important;
+                    align-items: center !important;
+                    justify-content: center !important;
+                    overflow-y: auto !important;
+                    padding: 16px !important;
+                    box-sizing: border-box !important;
+                }
+                #login-screen .glass-card {
+                    margin: auto !important;
+                    width: 100% !important;
+                    max-width: 448px !important;
+                    max-height: calc(100dvh - 32px) !important;
+                    overflow-y: auto !important;
+                }
+            `;
+            document.head.appendChild(style);
         })();
     </script>
 </body>
