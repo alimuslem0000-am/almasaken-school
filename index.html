@@ -3823,7 +3823,79 @@ body{display:block!important;background:#ddd!important;margin:0}.rc-page{margin:
             const ic = btn.querySelector('i');
             if (ic) ic.className = show ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
             btn.setAttribute('aria-label', show ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور');
-        }
+        }(function fixMobileLayout() {
+            const style = document.createElement('style');
+            style.textContent = `
+                html, body {
+                    max-width: 100%;
+                    overflow-x: hidden;
+                }
+                @media (max-width: 1023px) {
+                    body.mobile-fixed-body {
+                        flex-direction: column !important;
+                    }
+                    #main-sidebar {
+                        width: 100% !important;
+                        min-height: auto !important;
+                    }
+                    #main-content-area {
+                        width: 100% !important;
+                        max-width: 100% !important;
+                        min-width: 0 !important;
+                    }
+                    #main-content-area > header {
+                        flex-direction: column !important;
+                        align-items: stretch !important;
+                        gap: 10px !important;
+                        padding: 12px !important;
+                    }
+                    #main-content-area > header > div {
+                        flex-wrap: wrap !important;
+                        gap: 8px !important;
+                    }
+                    #main-content-area main {
+                        padding: 12px !important;
+                    }
+                    #calendar-days-grid,
+                    #student-calendar-grid {
+                        min-width: 560px;
+                    }
+                    #calendar-view .bg-white.rounded-lg.border.overflow-hidden,
+                    #student-report-view .bg-white.rounded-lg.border.overflow-hidden {
+                        overflow-x: auto !important;
+                        -webkit-overflow-scrolling: touch;
+                    }
+                    #calendar-days-grid > div,
+                    #student-calendar-grid > div {
+                        min-height: 82px !important;
+                        padding: 6px !important;
+                    }
+                    .page-bg-watermark {
+                        width: 260px !important;
+                        height: 260px !important;
+                    }
+                }
+            `;
+            document.head.appendChild(style);
+
+            function applyBodyMobileClass() {
+                document.body.classList.add('mobile-fixed-body');
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', applyBodyMobileClass);
+            } else {
+                applyBodyMobileClass();
+            }
+
+            const origShowDashboard = window.showDashboard;
+            if (typeof origShowDashboard === 'function') {
+                window.showDashboard = async function() {
+                    applyBodyMobileClass();
+                    await origShowDashboard.apply(this, arguments);
+                };
+            }
+        })();
     </script>
 </body>
 </html>
