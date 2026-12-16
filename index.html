@@ -15,6 +15,25 @@
     <style>
         body { font-family: 'Cairo', sans-serif; background-color: #f4f5f7; min-height: 100vh; position: relative; }
         .sidebar-bg { background-color: #4a154b; }
+        /* ===== واجهة الدخول الزجاجية ===== */
+        #login-screen { background: radial-gradient(circle at 50% 35%, rgba(92,29,94,.93), rgba(24,8,34,.98)); overflow: hidden; }
+        #login-screen .login-bg-logo { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(78vmin, 620px); height: min(78vmin, 620px); object-fit: contain; opacity: .34; pointer-events: none; filter: drop-shadow(0 0 40px rgba(255,255,255,.18)); }
+        #login-screen .glass-card { position: relative; background: rgba(20,8,30,.30); -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%); border: 1px solid rgba(255,255,255,.38); box-shadow: 0 12px 40px rgba(0,0,0,.45); color: #fff; }
+        #login-screen .glass-card label, #login-screen .glass-card p, #login-screen .glass-card span,
+        #login-screen .glass-card .text-slate-700, #login-screen .glass-card .text-slate-500, #login-screen .glass-card .text-slate-900,
+        #login-screen .glass-card .text-slate-600, #login-screen .glass-card .text-slate-400, #login-screen .glass-card .text-purple-900 { color: #fff !important; text-shadow: 0 1px 3px rgba(0,0,0,.55); }
+        #login-screen .glass-card .bg-white.text-purple-900 { color: #4a154b !important; text-shadow: none; }
+        #login-screen .glass-card .text-blue-600 { color: #bfdbfe !important; }
+        #login-screen .glass-card .text-red-500 { color: #fecaca !important; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+        #login-screen .glass-card .bg-slate-100, #login-screen .glass-card .bg-purple-50 { background: rgba(255,255,255,.14) !important; border-color: rgba(255,255,255,.35) !important; }
+        #login-screen .glass-card .border-t { border-color: rgba(255,255,255,.3) !important; }
+        #login-screen .glass-card input, #login-screen .glass-card select { background: rgba(255,255,255,.18) !important; border: 1px solid rgba(255,255,255,.5) !important; color: #fff !important; }
+        #login-screen .glass-card input::placeholder { color: rgba(255,255,255,.7); }
+        #login-screen .glass-card select option { color: #111; background: #fff; }
+        #login-screen .glass-card input:focus, #login-screen .glass-card select:focus { background: rgba(255,255,255,.28) !important; border-color: #fff !important; }
+        #login-screen .pass-eye { position: absolute; top: 0; bottom: 0; left: 10px; display: flex; align-items: center; color: rgba(255,255,255,.85); cursor: pointer; background: none; border: 0; padding: 0 4px; }
+        #login-screen .pass-eye:hover { color: #fff; }
+
         .sidebar-active { background-color: #5c1d5e; border-right: 4px solid #f1c40f; }
         
         .page-bg-watermark {
@@ -262,8 +281,9 @@
     </div>
 
     <!-- 1. شاشة تسجيل الدخول -->
-    <div id="login-screen" class="fixed inset-0 bg-slate-900/80 z-50 flex items-center justify-center p-4">
-        <div class="bg-white/95 backdrop-blur rounded-2xl shadow-2xl max-w-md w-full p-8 text-center border border-slate-200">
+    <div id="login-screen" class="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <img src="logo.png" alt="" class="login-bg-logo" onerror="this.src='https://i.ibb.co/3m3v35v/logo.png'">
+        <div class="glass-card rounded-2xl max-w-md w-full p-8 text-center">
             <div class="flex flex-col items-center justify-center mb-4">
                 <img src="logo.png" alt="شعار مدرسة المساكن الشعبية" class="w-24 h-24 object-contain mb-3 drop-shadow-md" onerror="this.src='https://i.ibb.co/3m3v35v/logo.png'">
                 <div class="space-y-0.5 text-xs font-bold text-slate-700">
@@ -289,7 +309,7 @@
                 </div>
                 <div>
                     <label class="block text-xs font-semibold mb-1 text-slate-700">كلمة المرور:</label>
-                    <input type="password" id="login-pass" required class="w-full px-4 py-2 border rounded-lg text-xs outline-none focus:ring-2 focus:ring-purple-600" placeholder="أدخل كلمة المرور">
+                    <div class="relative"><input autocomplete="current-password" type="password" id="login-pass" required class="w-full pl-10 pr-4 py-2 border rounded-lg text-xs outline-none focus:ring-2 focus:ring-purple-600" placeholder="أدخل كلمة المرور"><button type="button" class="pass-eye" onclick="togglePassVis('login-pass', this)" title="إظهار / إخفاء كلمة المرور" aria-label="إظهار كلمة المرور"><i class="fa-solid fa-eye"></i></button></div>
                 </div>
                 <button type="submit" class="w-full bg-purple-900 hover:bg-purple-800 text-white font-bold py-2.5 rounded-lg transition text-xs shadow-md">تسجيل الدخول كمعلم / مدير</button>
             </form>
@@ -301,7 +321,7 @@
                 </div>
                 <div>
                     <label class="block text-xs font-semibold mb-1 text-slate-700">كلمة المرور (الحرف الأول بالإنكليزي + الرقم أو الرقم فقط):</label>
-                    <input type="text" id="student-login-id" required class="w-full px-4 py-2 border rounded-lg text-xs outline-none focus:ring-2 focus:ring-purple-600" placeholder="مثال: a1244 أو 1244">
+                    <div class="relative"><input autocomplete="current-password" type="password" id="student-login-id" required class="w-full pl-10 pr-4 py-2 border rounded-lg text-xs outline-none focus:ring-2 focus:ring-purple-600" placeholder="مثال: a1244 أو 1244"><button type="button" class="pass-eye" onclick="togglePassVis('student-login-id', this)" title="إظهار / إخفاء كلمة المرور" aria-label="إظهار كلمة المرور"><i class="fa-solid fa-eye"></i></button></div>
                 </div>
                 <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 rounded-lg transition text-xs shadow-md">دخول صف التلميذ والاجندة</button>
             </form>
@@ -316,7 +336,7 @@
                 </div>
                 <div>
                     <label class="block text-xs font-semibold mb-1 text-slate-700">كلمة مرور التلميذ (حرف الإنكليزي + الرقم أو الرقم):</label>
-                    <input type="text" id="parent-login-id" required class="w-full px-4 py-2 border rounded-lg text-xs outline-none focus:ring-2 focus:ring-purple-600" placeholder="مثال: a1244 أو 1244">
+                    <div class="relative"><input autocomplete="current-password" type="password" id="parent-login-id" required class="w-full pl-10 pr-4 py-2 border rounded-lg text-xs outline-none focus:ring-2 focus:ring-purple-600" placeholder="مثال: a1244 أو 1244"><button type="button" class="pass-eye" onclick="togglePassVis('parent-login-id', this)" title="إظهار / إخفاء كلمة المرور" aria-label="إظهار كلمة المرور"><i class="fa-solid fa-eye"></i></button></div>
                 </div>
                 <button type="submit" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-2.5 rounded-lg transition text-xs shadow-md">دخول بوابة ولي الأمر والمتابعة</button>
             </form>
@@ -3792,6 +3812,17 @@ body{display:block!important;background:#ddd!important;margin:0}.rc-page{margin:
             } catch (x) {
                 passMsg(x && x.message === 'no-crypto' ? 'يتطلب التغيير فتح الموقع عبر رابط آمن (https).' : 'تعذر حفظ كلمة المرور، تحقق من الاتصال وحاول مجدداً.', false);
             } finally { btn.disabled = false; }
+        }
+
+        // إظهار / إخفاء كلمة المرور للتحقق من صحة الكتابة
+        function togglePassVis(inputId, btn) {
+            const inp = document.getElementById(inputId);
+            if (!inp) return;
+            const show = inp.type === 'password';
+            inp.type = show ? 'text' : 'password';
+            const ic = btn.querySelector('i');
+            if (ic) ic.className = show ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
+            btn.setAttribute('aria-label', show ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور');
         }
     </script>
 </body>
