@@ -4036,6 +4036,233 @@ body{display:block!important;background:#ddd!important;margin:0}.rc-page{margin:
                 };
             }
         })();
+(function finalMobileClarityFix() {
+            const existingStyle = document.getElementById('final-mobile-clarity-style');
+            if (existingStyle) existingStyle.remove();
+
+            const style = document.createElement('style');
+            style.id = 'final-mobile-clarity-style';
+            style.textContent = `
+                html, body {
+                    max-width: 100%;
+                    overflow-x: hidden;
+                }
+
+                #final-mobile-backdrop {
+                    display: none;
+                    position: fixed;
+                    inset: 0;
+                    background: rgba(15, 23, 42, 0.52);
+                    z-index: 42;
+                }
+                #final-mobile-backdrop.open {
+                    display: block;
+                }
+
+                @media (max-width: 1023px) {
+                    body {
+                        display: block !important;
+                        width: 100% !important;
+                        max-width: 100vw !important;
+                    }
+
+                    /* القائمة الجانبية درج جانبي أنيق لا يضغط المحتوى */
+                    #main-sidebar {
+                        position: fixed !important;
+                        top: 0 !important;
+                        bottom: 0 !important;
+                        right: 0 !important;
+                        width: min(275px, 82vw) !important;
+                        max-width: 275px !important;
+                        height: 100dvh !important;
+                        min-height: 100dvh !important;
+                        overflow-y: auto !important;
+                        z-index: 45 !important;
+                        transform: translateX(100%) !important;
+                        transition: transform 0.25s ease !important;
+                    }
+                    #main-sidebar.mobile-drawer-open {
+                        transform: translateX(0) !important;
+                    }
+
+                    /* المحتوى الرئيسي يأخذ كامل عرض الهاتف بوضوح */
+                    #main-content-area {
+                        display: flex !important;
+                        flex-direction: column !important;
+                        width: 100% !important;
+                        max-width: 100% !important;
+                        min-width: 0 !important;
+                        margin: 0 !important;
+                    }
+
+                    /* منع انضغاط الهيدر والأزرار العلوية */
+                    #main-content-area > header {
+                        flex-direction: column !important;
+                        align-items: stretch !important;
+                        gap: 10px !important;
+                        padding: 12px 14px !important;
+                    }
+                    #main-content-area > header > div {
+                        display: flex !important;
+                        flex-wrap: wrap !important;
+                        align-items: center !important;
+                        gap: 8px !important;
+                        min-width: 0 !important;
+                    }
+                    #main-content-area > header span,
+                    #main-content-area > header button,
+                    #main-content-area > header div {
+                        white-space: normal !important;
+                        word-break: normal !important;
+                        overflow-wrap: break-word !important;
+                    }
+
+                    /* ترتيب العناوين والأزرار والفلاتر داخل الصفحات */
+                    #main-content-area main {
+                        padding: 12px 14px !important;
+                        width: 100% !important;
+                        max-width: 100% !important;
+                        box-sizing: border-box !important;
+                    }
+                    #main-content-area main .flex,
+                    #main-content-area main .grid {
+                        max-width: 100% !important;
+                    }
+                    #main-content-area main .flex.items-center.justify-between {
+                        flex-wrap: wrap !important;
+                        gap: 10px !important;
+                    }
+                    #main-content-area main .grid.grid-cols-1.md\\:grid-cols-2,
+                    #main-content-area main .grid.grid-cols-1.md\\:grid-cols-3 {
+                        grid-template-columns: 1fr !important;
+                    }
+                    #filter-subject-display,
+                    #filter-grade {
+                        width: 100% !important;
+                        max-width: 100% !important;
+                    }
+
+                    /* شبكة الأجندة الشهرية واضحة بدون ضغط الأيام عمودياً */
+                    #calendar-view > div.bg-white.rounded-lg.border.overflow-hidden,
+                    #student-report-view > div.bg-white.rounded-lg.border.overflow-hidden {
+                        overflow-x: auto !important;
+                        -webkit-overflow-scrolling: touch !important;
+                    }
+                    #calendar-view > div.bg-white.rounded-lg.border.overflow-hidden > div.grid-cols-7,
+                    #calendar-days-grid,
+                    #student-report-view > div.bg-white.rounded-lg.border.overflow-hidden > div.grid-cols-7,
+                    #student-calendar-grid {
+                        min-width: 640px !important;
+                    }
+                    #calendar-days-grid > div,
+                    #student-calendar-grid > div {
+                        min-height: 92px !important;
+                        padding: 6px !important;
+                    }
+
+                    .page-bg-watermark {
+                        width: 240px !important;
+                        height: 240px !important;
+                    }
+                }
+            `;
+            document.head.appendChild(style);
+
+            const backdrop = document.getElementById('final-mobile-backdrop') || document.createElement('div');
+            backdrop.id = 'final-mobile-backdrop';
+            if (!backdrop.parentNode) document.body.appendChild(backdrop);
+
+            function isMobile() {
+                return window.innerWidth < 1024;
+            }
+
+            function setMobileDrawer(open) {
+                const sb = document.getElementById('main-sidebar');
+                if (!sb) return;
+                if (!isMobile()) {
+                    sb.classList.remove('mobile-drawer-open');
+                    backdrop.classList.remove('open');
+                    return;
+                }
+                sb.classList.toggle('mobile-drawer-open', !!open);
+                backdrop.classList.toggle('open', !!open);
+            }
+
+            window.toggleMobileSidebarDrawer = function(forceState) {
+                const sb = document.getElementById('main-sidebar');
+                if (!sb) return;
+                if (!isMobile()) {
+                    sb.classList.toggle('hidden');
+                    return;
+                }
+                const nextState = typeof forceState === 'boolean'
+                    ? forceState
+                    : !sb.classList.contains('mobile-drawer-open');
+                setMobileDrawer(nextState);
+            };
+
+            backdrop.addEventListener('click', () => setMobileDrawer(false));
+            window.addEventListener('resize', () => {
+                if (!isMobile()) setMobileDrawer(false);
+            });
+
+            function setupMobileMenuControls() {
+                const sb = document.getElementById('main-sidebar');
+                if (sb) {
+                    const barsIcon = sb.querySelector('.fa-bars');
+                    if (barsIcon && barsIcon.parentElement && !barsIcon.parentElement.dataset.mobileToggleBound) {
+                        barsIcon.parentElement.dataset.mobileToggleBound = '1';
+                        barsIcon.parentElement.style.cursor = 'pointer';
+                        barsIcon.parentElement.addEventListener('click', (e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            window.toggleMobileSidebarDrawer();
+                        });
+                    }
+                    sb.querySelectorAll('nav a').forEach(link => {
+                        if (!link.dataset.mobileCloseBound) {
+                            link.dataset.mobileCloseBound = '1';
+                            link.addEventListener('click', () => {
+                                if (isMobile()) setMobileDrawer(false);
+                            });
+                        }
+                    });
+                }
+
+                const header = document.querySelector('#main-content-area > header');
+                if (header && !document.getElementById('mobile-drawer-open-btn')) {
+                    const btn = document.createElement('button');
+                    btn.id = 'mobile-drawer-open-btn';
+                    btn.type = 'button';
+                    btn.className = 'lg:hidden bg-purple-900 hover:bg-purple-800 text-white px-3 py-1.5 rounded text-xs font-bold flex items-center gap-1.5 shadow-sm';
+                    btn.innerHTML = '<i class="fa-solid fa-bars"></i><span>القائمة</span>';
+                    btn.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        window.toggleMobileSidebarDrawer();
+                    });
+                    const firstGroup = header.firstElementChild;
+                    if (firstGroup) firstGroup.prepend(btn);
+                }
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', setupMobileMenuControls);
+            } else {
+                setupMobileMenuControls();
+            }
+
+            if (typeof window.showDashboard === 'function' && !window.showDashboard._mobileWrapped) {
+                const prevShowDashboard = window.showDashboard;
+                window.showDashboard = async function() {
+                    const pm = document.getElementById('pass-modal');
+                    if (pm) pm.classList.add('hidden');
+                    await prevShowDashboard.apply(this, arguments);
+                    setupMobileMenuControls();
+                    if (isMobile()) setMobileDrawer(false);
+                };
+                window.showDashboard._mobileWrapped = true;
+            }
+        })();
     </script>
 </body>
 </html>
