@@ -4235,6 +4235,7 @@ body{display:block!important;background:#ddd!important;margin:0}.rc-page{margin:
                     btn.id = 'mobile-drawer-open-btn';
                     btn.type = 'button';
                     btn.className = 'lg:hidden bg-purple-900 hover:bg-purple-800 text-white px-3 py-1.5 rounded text-xs font-bold flex items-center gap-1.5 shadow-sm';
+                    btn.innerHTML = '<i class="fa-solid fa-bars"></i><span>القائمة</span>';
                     btn.addEventListener('click', (e) => {
                         e.preventDefault();
                         window.toggleMobileSidebarDrawer();
