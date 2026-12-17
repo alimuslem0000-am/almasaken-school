@@ -4235,7 +4235,6 @@ body{display:block!important;background:#ddd!important;margin:0}.rc-page{margin:
                     btn.id = 'mobile-drawer-open-btn';
                     btn.type = 'button';
                     btn.className = 'lg:hidden bg-purple-900 hover:bg-purple-800 text-white px-3 py-1.5 rounded text-xs font-bold flex items-center gap-1.5 shadow-sm';
-                    btn.innerHTML = '<i class="fa-solid fa-bars"></i><span>القائمة</span>';
                     btn.addEventListener('click', (e) => {
                         e.preventDefault();
                         window.toggleMobileSidebarDrawer();
@@ -4262,7 +4261,173 @@ body{display:block!important;background:#ddd!important;margin:0}.rc-page{margin:
                 };
                 window.showDashboard._mobileWrapped = true;
             }
-        })();
+        })();(function highlightIncompleteGradesAndCleanup() {
+    // 1. إضافة تنسيق اللون الأحمر مع الوميض (Blink)
+    const oldStyle = document.getElementById('incomplete-blink-style');
+    if (oldStyle) oldStyle.remove();
+
+    const style = document.createElement('style');
+    style.id = 'incomplete-blink-style';
+    style.textContent = `
+        @keyframes incompleteGradeBlink {
+            0%, 100% {
+                color: #dc2626 !important;
+                background-color: rgba(254, 226, 226, 0.95);
+                box-shadow: 0 0 8px rgba(220, 38, 38, 0.45);
+            }
+            50% {
+                color: #7f1d1d !important;
+                background-color: rgba(254, 242, 242, 0.25);
+                box-shadow: none;
+            }
+        }
+        .incomplete-student-name {
+            color: #dc2626 !important;
+            font-weight: 800 !important;
+            border-radius: 6px;
+            padding: 2px 6px;
+            display: inline-block;
+            animation: incompleteGradeBlink 1s infinite ease-in-out;
+        }
+        .incomplete-badge-note {
+            font-size: 10px;
+            color: #b91c1c;
+            font-weight: 700;
+            margin-right: 4px;
+        }
+    `;
+    document.head.appendChild(style);
+
+    // 2. المواد المطلوبة (جميع المواد باستثناء "العلوم" و"صحي")
+    function getRequiredSubjects() {
+        const list = Array.isArray(window.allSubjectsList)
+            ? window.allSubjectsList
+            : ["عربي", "اجنبي", "الرياضيات", "العلوم", "تربية وطنية", "جغرافيا", "صحي"];
+        return list.filter(sub => {
+            const s = String(sub || '').trim();
+            return s !== 'العلوم' && s !== 'صحي';
+        });
+    }
+
+    // 3. فحص هل علامات التلميذ غير مكتملة في سعي/فصل محدد
+    function isStudentIncomplete(studentId, allGrades, examType) {
+        const reqSubs = getRequiredSubjects();
+        const stIdNum = parseInt(studentId, 10);
+
+        for (const sub of reqSubs) {
+            const found = allGrades.find(g =>
+                parseInt(g.studentId, 10) === stIdNum &&
+                String(g.examType || '').trim() === String(examType || '').trim() &&
+                String(g.subject || '').trim() === sub
+            );
+            if (!found || found.score === '' || found.score === null || found.score === undefined || isNaN(parseFloat(found.score))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // 4. تطبيق الوميض الأحمر على جدول المعلم
+    async function applyHighlightToTeacherTable() {
+        const tbody = document.getElementById('students-grades-tbody');
+        const examEl = document.getElementById('grades-type-select');
+        if (!tbody || !examEl) return;
+
+        const examType = examEl.value;
+        const allGrades = typeof fetchCloudGrades === 'function' ? await fetchCloudGrades() : [];
+
+        tbody.querySelectorAll('tr').forEach(tr => {
+            const input = tr.querySelector('.student-grade-input');
+            const nameCell = tr.children[1]; // عمود اسم التلميذ الثلاثي
+            if (!input || !nameCell) return;
+
+            const studentId = input.getAttribute('data-id');
+            const rawName = nameCell.getAttribute('data-raw-name') || nameCell.textContent.replace('⚠ غير مكتمل', '').trim();
+            nameCell.setAttribute('data-raw-name', rawName);
+
+            if (isStudentIncomplete(studentId, allGrades, examType)) {
+                nameCell.innerHTML = `<span class="incomplete-student-name">${rawName}</span>`;
+            } else {
+                nameCell.textContent = rawName;
+            }
+        });
+    }
+
+    // 5. تطبيق الوميض الأحمر على جدول المدير
+    async function applyHighlightToAdminTable() {
+        const tbody = document.getElementById('admin-matrix-tbody');
+        const examEl = document.getElementById('admin-view-exam');
+        if (!tbody || !examEl) return;
+
+        const examType = examEl.value;
+        const allGrades = typeof fetchCloudGrades === 'function' ? await fetchCloudGrades() : [];
+
+        tbody.querySelectorAll('tr').forEach(tr => {
+            const chk = tr.querySelector('.rc-sel');
+            const nameCell = tr.children[2]; // عمود اسم التلميذ في كشف المدير
+            if (!chk || !nameCell) return;
+
+            const studentId = chk.value;
+            const rawName = nameCell.getAttribute('data-raw-name') || nameCell.textContent.replace('⚠ غير مكتمل', '').trim();
+            nameCell.setAttribute('data-raw-name', rawName);
+
+            if (isStudentIncomplete(studentId, allGrades, examType)) {
+                nameCell.innerHTML = `<span class="incomplete-student-name">${rawName}</span>`;
+            } else {
+                nameCell.textContent = rawName;
+            }
+        });
+    }
+
+    // 6. ربط الدالة تلقائياً بعد رسم جدول المعلم وجدول المدير وبعد حفظ العلامات
+    if (typeof window.renderStudentsTable === 'function' && !window.renderStudentsTable._incompleteWrapped) {
+        const origRenderStudents = window.renderStudentsTable;
+        window.renderStudentsTable = async function() {
+            const res = await origRenderStudents.apply(this, arguments);
+            await applyHighlightToTeacherTable();
+            return res;
+        };
+        window.renderStudentsTable._incompleteWrapped = true;
+    }
+
+    if (typeof window.renderAdminMatrixTable === 'function' && !window.renderAdminMatrixTable._incompleteWrapped) {
+        const origRenderAdmin = window.renderAdminMatrixTable;
+        window.renderAdminMatrixTable = async function() {
+            const res = await origRenderAdmin.apply(this, arguments);
+            await applyHighlightToAdminTable();
+            return res;
+        };
+        window.renderAdminMatrixTable._incompleteWrapped = true;
+    }
+
+    if (typeof window.saveStudentGrades === 'function' && !window.saveStudentGrades._incompleteWrapped) {
+        const origSave = window.saveStudentGrades;
+        window.saveStudentGrades = async function() {
+            const res = await origSave.apply(this, arguments);
+            await applyHighlightToTeacherTable();
+            return res;
+        };
+        window.saveStudentGrades._incompleteWrapped = true;
+    }
+
+    // 7. تنظيف تكرار زر "القائمة" على الهاتف إن وُجد
+    function cleanDuplicateMenuButtons() {
+        const header = document.querySelector('#main-content-area > header');
+        if (!header) return;
+        const btns = Array.from(header.querySelectorAll('button')).filter(btn =>
+            btn.querySelector('.fa-bars') && (btn.textContent || '').includes('القائمة')
+        );
+        if (btns.length > 1) {
+            btns.slice(1).forEach(b => b.remove());
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', cleanDuplicateMenuButtons);
+    } else {
+        cleanDuplicateMenuButtons();
+    }
+})();
     </script>
 </body>
 </html>
