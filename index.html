@@ -91,7 +91,6 @@
             body.printing-cards #cards-print-root{display:block!important}
             body.printing-cards .rc-page{box-shadow:none!important;margin:0!important}
         }
-
     </style>
 </head>
 <body class="min-h-screen flex text-slate-800">
@@ -128,11 +127,11 @@
                     <div class="grid grid-cols-2 gap-2">
                         <div>
                             <label class="block font-semibold text-slate-600 mb-1">اليوم (رقم):</label>
-                            <input type="number" id="new-hw-day" min="1" max="31" required onchange="updateAssignedDayName()" onkeyup="updateAssignedDayName()" class="w-full p-2 border rounded outline-none font-bold">
+                            <input type="number" id="new-hw-day" min="1" max="31" required readonly disabled onchange="updateAssignedDayName()" onkeyup="updateAssignedDayName()" class="w-full p-2 border rounded outline-none font-bold bg-slate-100 text-slate-600 cursor-not-allowed">
                         </div>
                         <div>
                             <label class="block font-semibold text-slate-600 mb-1">الشهر:</label>
-                            <select id="new-hw-month" onchange="updateAssignedDayName()" class="w-full p-2 border rounded bg-white outline-none font-semibold">
+                            <select id="new-hw-month" disabled onchange="updateAssignedDayName()" class="w-full p-2 border rounded bg-slate-100 text-slate-600 outline-none font-semibold cursor-not-allowed">
                                 <option value="تشرين الأول">تشرين الأول</option>
                                 <option value="تشرين الثاني">تشرين الثاني</option>
                                 <option value="كانون الأول">كانون الأول</option>
@@ -429,7 +428,6 @@
             
             <div class="bg-white/95 backdrop-blur rounded-lg shadow-sm border p-6 space-y-4 text-xs">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <!-- العمود الأيمن -->
                     <div class="space-y-3">
                         <div class="flex items-center justify-between">
                             <label class="font-bold text-slate-700 w-32">العام الدراسي</label>
@@ -457,7 +455,6 @@
                         </div>
                     </div>
 
-                    <!-- العمود الأيسر -->
                     <div class="space-y-3">
                         <div class="flex items-center justify-between">
                             <label class="font-bold text-slate-700 w-32">الحلقة</label>
@@ -499,7 +496,6 @@
                 </div>
             </div>
 
-            <!-- جدول نتائج البحث للطلاب واختيار التلاميذ أصحاب السلوك والملاحظة -->
             <div id="student-info-results-box" class="bg-white/95 backdrop-blur rounded-lg shadow-sm border p-4 space-y-4 text-xs hidden">
                 <div class="flex items-center justify-between border-b pb-2 flex-wrap gap-2">
                     <h3 class="font-bold text-purple-900 text-sm"><i class="fa-solid fa-users ml-1"></i> نتائج البحث: حدد تلميذاً أو عدة تلاميذ معنيين بالملاحظة أو السلوك</h3>
@@ -726,7 +722,6 @@
                 <div class="text-slate-700 font-semibold" id="card-student-grade">الصف والشعبة: -</div>
             </div>
 
-            <!-- قسم الملاحظات التربوية والسلوكية الخاصة بالتلميذ (المنفصل تماماً عن الواجبات) -->
             <div class="bg-white/95 backdrop-blur rounded-lg shadow-sm border-2 border-purple-600/30 p-6 space-y-4 text-xs">
                 <h3 class="font-bold text-purple-900 text-base flex items-center gap-2 border-b pb-3">
                     <i class="fa-solid fa-comment-dots text-purple-700 text-lg"></i> الملاحظات التربوية والسلوكية الواردة من المعلمين:
@@ -983,7 +978,6 @@
         <div id="cards-print-root" class="flex flex-col items-center gap-4"></div>
     </div>
 
-
     <script>
         const firebaseConfig = {
             apiKey: "AIzaSyD-_0zUd7-qrW_OSDEe9jGchwK_1ZEiI1s",
@@ -1105,7 +1099,7 @@
             { name: "Ayman Sweidan", subject: "الرياضيات", grades: ["الخامس الأساسي A", "الرابع الأساسي A"], username: "ayman_s", password: "aysw#1225" },
             { name: "Zeinab Mahfouz", subject: "الرياضيات", grades: ["الأول الأساسي B", "الأول الأساسي A"], username: "zeinab_m", password: "zema$1225" },
             { name: "Amani Saklawi", subject: "الرياضيات", grades: ["الثالث الأساسي A"], username: "amani_s", password: "amsa!1225" },
-            { name: "Yola Allawi", subject: "الرياضيات", grades: ["الثاني الأساسي B", "الثالث الأساسيA "], username: "yola_a", password: "yoal%1225" },
+            { name: "Yola Allawi", subject: "الرياضيات", grades: ["الثاني الأساسي B", "الثالث الأساسي A"], username: "yola_a", password: "yoal%1225" },
             { name: "Nawal Jaber", subject: "الرياضيات", grades: ["الثاني الأساسي A"], username: "nawal_j", password: "naja&1225" },
             { name: "Nour", subject: "الرياضيات", grades: ["السادس الأساسي A"], username: "nour_m", password: "nosc@1225" },
             { name: "Rasha Saad", subject: "تربية وطنية", grades: ["الأول الأساسي B", "الثاني الأساسي B", "الأول الأساسي A", "الثاني الأساسي A"], username: "rasha_s", password: "rasa#1225" },
@@ -1343,7 +1337,7 @@
         ];
 
         function normalizeArabicName(name) {
-            return name.trim().replace(/[أإآ]/g, 'ا');
+            return String(name || '').trim().replace(/[أإآ]/g, 'ا');
         }
         
         schoolStudentsDatabase.sort((a, b) => {
@@ -1356,8 +1350,35 @@
 
         let currentUser = null;
 
+        function sanitizeSessionUser(userObj) {
+            if (!userObj || typeof userObj !== 'object') return null;
+            const allowedRoles = ['admin', 'teacher', 'student', 'parent'];
+            if (!allowedRoles.includes(userObj.role)) return null;
+
+            const safeUser = {
+                name: String(userObj.name || ''),
+                subject: String(userObj.subject || ''),
+                role: userObj.role
+            };
+
+            if (userObj.username) safeUser.username = String(userObj.username);
+            if (Array.isArray(userObj.grades)) safeUser.grades = userObj.grades.slice(0, 50);
+
+            if (userObj.studentData && typeof userObj.studentData === 'object') {
+                safeUser.studentData = {
+                    id: parseInt(userObj.studentData.id, 10),
+                    name: String(userObj.studentData.name || ''),
+                    grade: String(userObj.studentData.grade || ''),
+                    section: String(userObj.studentData.section || '')
+                };
+            }
+            return safeUser;
+        }
+
         function setSecureSession(userObj) {
-            const token = btoa(encodeURIComponent(JSON.stringify({ ...userObj, time: Date.now() })));
+            const cleanUser = sanitizeSessionUser(userObj);
+            if (!cleanUser) return;
+            const token = btoa(encodeURIComponent(JSON.stringify({ ...cleanUser, time: Date.now() })));
             sessionStorage.setItem('school_secure_session', token);
         }
 
@@ -1365,13 +1386,14 @@
             try {
                 const token = sessionStorage.getItem('school_secure_session');
                 if (!token) return null;
-                const userObj = JSON.parse(decodeURIComponent(atob(token)));
-                if (Date.now() - userObj.time > 2 * 60 * 60 * 1000) {
-                    handleLogout();
+                const parsed = JSON.parse(decodeURIComponent(atob(token)));
+                if (!parsed || typeof parsed.time !== 'number' || (Date.now() - parsed.time > 2 * 60 * 60 * 1000)) {
+                    sessionStorage.removeItem('school_secure_session');
                     return null;
                 }
-                return userObj;
+                return sanitizeSessionUser(parsed);
             } catch (e) {
+                sessionStorage.removeItem('school_secure_session');
                 return null;
             }
         }
@@ -1537,7 +1559,7 @@
                 return;
             }
 
-            const selectedStudentIds = checkedBoxes.map(chk => parseInt(chk.value));
+            const selectedStudentIds = checkedBoxes.map(chk => parseInt(chk.value, 10));
             const selectedStudents = schoolStudentsDatabase.filter(s => selectedStudentIds.includes(s.id));
             const selectedNamesStr = selectedStudents.map(s => s.name).join('، ');
             const gradeSec = document.getElementById('info-grade-section').value;
@@ -1619,19 +1641,21 @@
         function updateAssignedDayName() {
             const dayInput = document.getElementById('new-hw-day');
             const monthSelect = document.getElementById('new-hw-month');
-            
-            if (!dayInput.value) {
-                const now = new Date();
-                dayInput.value = now.getDate();
-                const currentMonthIdx = now.getMonth();
-                const matchedMonth = monthsList.find(m => m.monthIndex === currentMonthIdx);
-                if (matchedMonth && monthSelect) {
-                    monthSelect.value = matchedMonth.name;
-                }
+            const now = new Date();
+            const sysMonthIndexInList = getCurrentSystemMonthIndex();
+            const mObj = monthsList[sysMonthIndexInList] || monthsList.find(m => m.monthIndex === now.getMonth()) || monthsList[0];
+            const dayNum = now.getDate();
+
+            if (dayInput) {
+                dayInput.value = dayNum;
+                dayInput.readOnly = true;
+                dayInput.disabled = true;
+            }
+            if (monthSelect) {
+                monthSelect.value = mObj.name;
+                monthSelect.disabled = true;
             }
 
-            const mObj = monthsList.find(m => m.name === monthSelect.value) || monthsList[getCurrentSystemMonthIndex()];
-            const dayNum = parseInt(dayInput.value) || 1;
             const displayEl = document.getElementById('assigned-day-name-display');
             if (displayEl) {
                 displayEl.innerText = getFormattedDayAndDate(mObj.year, mObj.monthIndex, dayNum);
@@ -1653,7 +1677,7 @@
             }
 
             const mObj = monthsList.find(m => m.name === monthSelect.value) || monthsList[getCurrentSystemMonthIndex()];
-            const dayNum = parseInt(dayInput.value) || 1;
+            const dayNum = parseInt(dayInput.value, 10) || 1;
             const displayEl = document.getElementById('due-day-name-display');
             if (displayEl) {
                 displayEl.innerText = getFormattedDayAndDate(mObj.year, mObj.monthIndex, dayNum);
@@ -1757,7 +1781,12 @@
 
             if (student) {
                 const displayName = roleType === 'parent' ? `ولي أمر الطالب: ${student.name}` : student.name;
-                currentUser = { name: displayName, subject: `${roleType === 'parent' ? 'ولي أمر' : 'تلميذ'} (${student.grade} ${student.section})`, role: roleType, studentData: student };
+                currentUser = {
+                    name: displayName,
+                    subject: `${roleType === 'parent' ? 'ولي أمر' : 'تلميذ'} (${student.grade} ${student.section})`,
+                    role: roleType,
+                    studentData: { id: student.id, name: student.name, grade: student.grade, section: student.section }
+                };
                 setSecureSession(currentUser);
                 showDashboard();
             } else {
@@ -2018,8 +2047,8 @@
                 document.getElementById('new-hw-type').value = editHwObj.type || 'واجب منزلي';
                 document.getElementById('new-hw-desc').value = editHwObj.desc || '';
                 
-                document.getElementById('new-hw-day').value = editHwObj.day || currentDayNum;
-                document.getElementById('new-hw-month').value = editHwObj.month || currentMonthName;
+                document.getElementById('new-hw-day').value = currentDayNum;
+                document.getElementById('new-hw-month').value = currentMonthName;
 
                 if (editHwObj.dueDayNum) document.getElementById('new-hw-due-day').value = editHwObj.dueDayNum;
                 if (editHwObj.dueMonthName) document.getElementById('new-hw-due-month').value = editHwObj.dueMonthName;
@@ -2030,7 +2059,7 @@
                 populateStudentsCheckboxesForModal();
                 if (editHwObj.targetStudentIds && Array.isArray(editHwObj.targetStudentIds)) {
                     document.querySelectorAll('input[name="modal-student-chk"]').forEach(chk => {
-                        chk.checked = editHwObj.targetStudentIds.includes(parseInt(chk.value));
+                        chk.checked = editHwObj.targetStudentIds.includes(parseInt(chk.value, 10));
                     });
                 }
             } else {
@@ -2057,6 +2086,10 @@
         }
 
         async function editHomework(hwId) {
+            if (!currentUser || (currentUser.role !== 'admin' && currentUser.role !== 'teacher')) {
+                alert('عذراً، غير مسموح لك بتعديل الواجبات.');
+                return;
+            }
             const allHomeworks = await fetchCloudHomeworks();
             const hw = allHomeworks.find(h => String(h.id) === String(hwId));
             if (!hw) {
@@ -2110,7 +2143,7 @@
         async function submitNewHomework(e) {
             e.preventDefault();
             if (!currentUser || (currentUser.role !== 'admin' && currentUser.role !== 'teacher')) {
-                alert('خطأ أمني: غير مسموح لك بنشاء أو تعديل الواجبات!');
+                alert('خطأ أمني: غير مسموح لك بإنشاء أو تعديل الواجبات!');
                 return;
             }
 
@@ -2129,7 +2162,7 @@
             const type = document.getElementById('new-hw-type').value;
             const desc = document.getElementById('new-hw-desc').value.trim();
             
-            const selectedStudentIds = Array.from(document.querySelectorAll('input[name="modal-student-chk"]:checked')).map(chk => parseInt(chk.value));
+            const selectedStudentIds = Array.from(document.querySelectorAll('input[name="modal-student-chk"]:checked')).map(chk => parseInt(chk.value, 10));
 
             const pdfInput = document.getElementById('new-hw-pdf');
             const pdfLinkInput = document.getElementById('new-hw-pdf-link');
@@ -2156,11 +2189,11 @@
                         type: type,
                         desc: desc,
                         pdfUrl: externalLink || existingPdf,
-                        day: parseInt(day),
+                        day: parseInt(day, 10),
                         month: month,
                         assignedDayName: assignedFormatted,
                         dueDate: dueFormatted,
-                        dueDayNum: parseInt(dueDay),
+                        dueDayNum: parseInt(dueDay, 10),
                         dueMonthName: dueMonth,
                         targetStudentIds: selectedStudentIds,
                         viewedBy: existingViews,
@@ -2197,11 +2230,11 @@
                 type: type,
                 desc: desc,
                 pdfUrl: externalLink || "",
-                day: parseInt(day),
+                day: parseInt(day, 10),
                 month: month,
                 assignedDayName: assignedFormatted,
                 dueDate: dueFormatted,
-                dueDayNum: parseInt(dueDay),
+                dueDayNum: parseInt(dueDay, 10),
                 dueMonthName: dueMonth,
                 targetAudience: 'class_homework',
                 targetStudentIds: selectedStudentIds,
@@ -2316,6 +2349,9 @@
         }
 
         async function updateCloudHomeworks(updatedList) {
+            if (!currentUser || (currentUser.role !== 'admin' && currentUser.role !== 'teacher')) {
+                return false;
+            }
             const cleanList = sanitizeHomeworksList(updatedList);
             const payload = cleanList.length > 0 ? cleanList : [{ _system_init: true }];
             localStorage.setItem('school_homeworks', JSON.stringify(cleanList));
@@ -2340,6 +2376,9 @@
         }
 
         async function updateCloudGrades(updatedList) {
+            if (!currentUser || (currentUser.role !== 'admin' && currentUser.role !== 'teacher')) {
+                return false;
+            }
             localStorage.setItem('all_school_saved_grades', JSON.stringify(updatedList));
             try {
                 await gradesDbRef.set(updatedList.length > 0 ? updatedList : { _init: true });
@@ -2359,6 +2398,7 @@
         }
 
         async function setStudentGradesVisibility(newState) {
+            if (!currentUser || currentUser.role !== 'admin') return false;
             localStorage.setItem('admin_student_grades_visibility', JSON.stringify(newState));
             try {
                 await studentGradesVisibilityDbRef.set(newState);
@@ -2378,6 +2418,7 @@
         }
 
         async function setTeacherGradingPermission(newState) {
+            if (!currentUser || currentUser.role !== 'admin') return false;
             localStorage.setItem('admin_teacher_grading_permission', JSON.stringify(newState));
             try {
                 await teacherGradingPermissionDbRef.set(newState);
@@ -2583,7 +2624,7 @@
         async function renderStudentPortal(student) {
             await loadFirstCycleScale();
             if (!student) return;
-            currentUser.studentData = student; 
+            currentUser.studentData = { id: student.id, name: student.name, grade: student.grade, section: student.section };
 
             document.getElementById('card-student-name').innerText = `اسم التلميذ: ${student.name}`;
             document.getElementById('card-student-grade').innerText = `الصف والشعبة: ${student.grade} (${student.section})`;
@@ -2628,7 +2669,7 @@
                         if (h.targetAudience === 'teachers') return false;
                         let hMonth = h.dueMonthName ? h.dueMonthName.trim() : (h.month ? h.month.trim() : "تشرين الثاني");
                         if (hMonth !== currentMonthObj.name.trim()) return false;
-                        if (parseInt(h.dueDayNum || h.day) !== day) return false;
+                        if (parseInt(h.dueDayNum || h.day, 10) !== day) return false;
                         
                         let hwGradeFull = h.grade ? h.grade.trim() : "";
                         let stGradeFull = `${student.grade} ${student.section}`;
@@ -2673,9 +2714,8 @@
             return isFirstCycleGrade(gradeStr) ? _firstCycleStoreScale : 20;
         }
 
-        // الحلقة الأولى: مقياس رصد المعلم (5 أو 20) ومقياس التخزين/الكشوف (5 أو 20) يحددهما المدير
-        let _firstCycleScale = 5;        // مقياس رصد المعلم
-        let _firstCycleStoreScale = 20;  // مقياس تخزين العلامات في الكشوف والبطاقات
+        let _firstCycleScale = 5;
+        let _firstCycleStoreScale = 20;
         const isFirstCycleGrade = g => /(الأول|الثاني|الثالث) الأساسي/.test(String(g || ''));
         const getEntryMaxForGrade = g => isFirstCycleGrade(g) ? _firstCycleScale : 20;
         const entryFactor = g => isFirstCycleGrade(g) ? _firstCycleStoreScale / _firstCycleScale : 1;
@@ -2688,7 +2728,6 @@
             const n = parseFloat(val);
             return isFirstCycleGrade(g) ? String(r3(n * entryFactor(g))) : val;
         }
-        // سقف السجل المحفوظ: scaleMax إن وُجد، وإلا العلامة القديمة ≤5 تُعتبر من 5
         function recordMax(rec) {
             const n = parseFloat(rec.score);
             if (rec.scaleMax) return rec.scaleMax;
@@ -2778,7 +2817,7 @@
 
             const averages = classStudents.map(st => {
                 const stGrades = allGrades.filter(g => {
-                    if (parseInt(g.studentId) !== st.id) return false;
+                    if (parseInt(g.studentId, 10) !== st.id) return false;
                     if (!g.grade || !g.grade.includes(st.grade.trim())) return false;
                     if (g.grade.includes(' B') && st.section.trim() !== 'B') return false;
                     if (g.grade.includes(' A') && st.section.trim() !== 'A') return false;
@@ -2830,7 +2869,7 @@
 
                 const allGrades = await fetchCloudGrades();
                 const studentGrades = allGrades.filter(g => {
-                    if (parseInt(g.studentId) !== student.id) return false;
+                    if (parseInt(g.studentId, 10) !== student.id) return false;
                     if (!g.grade || !g.grade.includes(student.grade.trim())) return false;
                     if (g.grade.includes(' B') && student.section.trim() !== 'B') return false;
                     if (g.grade.includes(' A') && student.section.trim() !== 'A') return false;
@@ -2938,7 +2977,7 @@
                 let dayHws = gradeHomeworks.filter(h => {
                     let hMonth = h.dueMonthName ? h.dueMonthName.trim() : (h.month ? h.month.trim() : "تشرين الثاني");
                     if (hMonth !== currentMonthObj.name.trim()) return false;
-                    return parseInt(h.dueDayNum || h.day) === day;
+                    return parseInt(h.dueDayNum || h.day, 10) === day;
                 });
 
                 let hwTags = dayHws.map(h => {
@@ -2995,7 +3034,10 @@
                 let viewerName = `${currentUser.studentData.name} (${currentUser.studentData.grade} ${currentUser.studentData.section})`;
                 if (!hw.viewedBy.includes(viewerName)) {
                     hw.viewedBy.push(viewerName);
-                    await updateCloudHomeworks(allHomeworks);
+                    try {
+                        await dbRef.set(sanitizeHomeworksList(allHomeworks));
+                        localStorage.setItem('school_homeworks', JSON.stringify(sanitizeHomeworksList(allHomeworks)));
+                    } catch (e) {}
                 }
             }
 
@@ -3059,21 +3101,6 @@
             const allHomeworks = await fetchCloudHomeworks();
             const relevantHws = filterNotificationsForCurrentUser(allHomeworks);
 
-            if (currentUser && currentUser.name) {
-                let needsUpdate = false;
-                allHomeworks.forEach(hw => {
-                    if (hw.type && hw.type.startsWith('تعميم:')) {
-                        if (!hw.viewedByBroadcast) hw.viewedByBroadcast = [];
-                        let viewerLabel = `${currentUser.name} (${currentUser.subject || currentUser.role})`;
-                        if (!hw.viewedByBroadcast.includes(viewerLabel)) {
-                            hw.viewedByBroadcast.push(viewerLabel);
-                            needsUpdate = true;
-                        }
-                    }
-                });
-                if (needsUpdate) await updateCloudHomeworks(allHomeworks);
-            }
-
             window._notifPdfsMap = {};
             relevantHws.forEach(hw => {
                 if (hw.pdfUrl) window._notifPdfsMap[String(hw.id)] = hw.pdfUrl;
@@ -3087,6 +3114,20 @@
                     const gradeBadge = isAdmin
                         ? `<span class="bg-purple-900 text-white px-2.5 py-0.5 rounded text-[11px] font-extrabold"><i class="fa-solid fa-graduation-cap ml-1"></i> الصف: ${hw.grade || 'جميع الصفوف'}</span>`
                         : `<span class="text-[11px] text-slate-600 font-bold">الصف: ${hw.grade || 'جميع الصفوف'}</span>`;
+                    const recordedDateText = hw.assignedDayName || ((hw.day && hw.month) ? `${hw.day} ${hw.month}` : (hw.timestamp || 'غير محدد'));
+                    const dueDateText = hw.dueDate || ((hw.dueDayNum && hw.dueMonthName) ? `${hw.dueDayNum} ${hw.dueMonthName}` : 'غير محدد');
+                    const datesRowHtml = isAdmin ? `
+                        <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-amber-200/80 text-[11px] font-bold">
+                            <span class="bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 rounded-md inline-flex items-center gap-1">
+                                <i class="fa-solid fa-calendar-plus text-emerald-700"></i>
+                                تاريخ الرصد: <span class="text-emerald-950 font-extrabold">${recordedDateText}</span>
+                            </span>
+                            <span class="bg-blue-50 text-blue-800 border border-blue-200 px-2.5 py-0.5 rounded-md inline-flex items-center gap-1">
+                                <i class="fa-solid fa-calendar-check text-blue-700"></i>
+                                تاريخ الاستحقاق: <span class="text-blue-950 font-extrabold">${dueDateText}</span>
+                            </span>
+                        </div>
+                    ` : '';
                     return `
                         <div class="bg-amber-50/80 border border-amber-200 p-3 rounded-lg space-y-2 shadow-xs">
                             <div class="flex justify-between items-center font-bold text-purple-900 flex-wrap gap-2">
@@ -3097,6 +3138,7 @@
                                 </div>
                             </div>
                             <p class="text-slate-700 text-xs">${hw.desc}</p>
+                            ${datesRowHtml}
                             ${hw.pdfUrl ? `<div class="pt-1"><button type="button" onclick="downloadOrOpenPdf(window._notifPdfsMap['${hw.id}'], 'Document.pdf')" class="bg-red-600 text-white font-bold px-3 py-1 rounded text-[11px] cursor-pointer"><i class="fa-solid fa-download"></i> تحميل المرفق</button></div>` : ''}
                         </div>
                     `;
@@ -3156,7 +3198,7 @@
             const allGrades = await fetchCloudGrades();
             let savedGrades = {};
             filteredStudents.forEach(st => {
-                let found = allGrades.find(g => g.teacherUsername === currentUser.username && g.grade === gradeSelect && g.subject === subjectSelect && g.examType === examTypeSelect && parseInt(g.studentId) === st.id);
+                let found = allGrades.find(g => g.teacherUsername === currentUser.username && g.grade === gradeSelect && g.subject === subjectSelect && g.examType === examTypeSelect && parseInt(g.studentId, 10) === st.id);
                 if (found) savedGrades[st.id] = storedToEntry(found, gradeSelect);
             });
 
@@ -3194,6 +3236,10 @@
         }
 
         async function saveStudentGrades() {
+            if (!currentUser || (currentUser.role !== 'admin' && currentUser.role !== 'teacher')) {
+                alert('عذراً، هذا الإجراء متاح للمعلمين والمدير فقط.');
+                return;
+            }
             const canGrade = await getTeacherGradingPermission();
             if (!canGrade && currentUser.role !== 'admin') {
                 alert('عذراً، تم إيقاف رصد وتعديل العلامات من قبل الإدارة.');
@@ -3221,6 +3267,7 @@
                 gradesMap[input.getAttribute('data-id')] = entryToStored(input.value, gradeSelect);
             }
 
+            const prevMatchingGrades = allSchoolGradesData.filter(g => g.teacherUsername === currentUser.username && g.grade === gradeSelect && g.subject === subjectSelect && g.examType === typeSelect);
             allSchoolGradesData = allSchoolGradesData.filter(g => !(g.teacherUsername === currentUser.username && g.grade === gradeSelect && g.subject === subjectSelect && g.examType === typeSelect));
             
             let targetGradeName = gradeSelect.replace(/[AB]/g, "").trim();
@@ -3234,11 +3281,13 @@
                 return true;
             }).forEach(st => {
                 if (gradesMap[st.id] !== undefined) {
+                    const prevRec = prevMatchingGrades.find(g => parseInt(g.studentId, 10) === st.id);
+                    const scoreUnchanged = prevRec && String(prevRec.score) === String(gradesMap[st.id]) && prevRec.timestamp;
                     allSchoolGradesData.push({
                         teacherName: currentUser.name, teacherUsername: currentUser.username,
                         subject: subjectSelect, studentId: st.id, studentName: st.name,
                         grade: gradeSelect, examType: typeSelect, score: gradesMap[st.id], scaleMax: isFirstCycleGrade(gradeSelect) ? _firstCycleStoreScale : 20, scale20: !(isFirstCycleGrade(gradeSelect) && _firstCycleStoreScale === 5),
-                        timestamp: currentTimestamp
+                        timestamp: scoreUnchanged ? prevRec.timestamp : currentTimestamp
                     });
                 }
             });
@@ -3248,26 +3297,30 @@
         }
 
         function computeMatrixStudentMetrics(st, allGrades, examSelect) {
-            const stGrades = allGrades.filter(g => parseInt(g.studentId) === st.id && g.examType === examSelect);
+            const stGrades = allGrades.filter(g => parseInt(g.studentId, 10) === st.id && g.examType === examSelect);
             let total = 0;
             let count = 0;
             const subjectScores = {};
+            const subjectTimestamps = {};
 
             allSubjectsList.forEach(sub => {
                 const f = stGrades.find(g => g.subject === sub);
                 if (f && f.score !== '' && f.score !== null && !isNaN(parseFloat(f.score))) {
                     const numVal = parseFloat(f.score);
                     subjectScores[sub] = numVal;
+                    subjectTimestamps[sub] = f.timestamp || 'تاريخ غير مسجل';
                     total += numVal;
                     count++;
                 } else {
                     subjectScores[sub] = '-';
+                    subjectTimestamps[sub] = '';
                 }
             });
 
             if (count === 0) {
                 return {
                     subjectScores,
+                    subjectTimestamps,
                     totalText: '-',
                     pct: null,
                     avgText: '-',
@@ -3283,6 +3336,7 @@
 
             return {
                 subjectScores,
+                subjectTimestamps,
                 totalText: `${totalRounded}`,
                 pct,
                 avgText: `${pct}%`,
@@ -3379,7 +3433,11 @@
                 let row = `<tr class="hover:bg-slate-50"><td class="p-3"><input type="checkbox" class="rc-sel" value="${st.id}"></td><td class="p-3 font-bold">${st.id}</td><td class="p-3 font-semibold">${st.name}</td><td class="p-3">${st.grade} (${st.section})</td><td class="p-3">${examSelect}</td>`;
                 allSubjectsList.forEach(sub => {
                     const val = m.subjectScores[sub];
-                    row += `<td class="p-3 text-center font-bold text-emerald-700 border-r">${val}</td>`;
+                    const ts = m.subjectTimestamps ? m.subjectTimestamps[sub] : '';
+                    const tsHtml = (val !== '-' && ts)
+                        ? `<div class="text-[9.5px] font-semibold text-slate-500 mt-1 leading-tight bg-slate-100/90 rounded px-1.5 py-0.5 border border-slate-200/80" title="تاريخ ووقت الرصد: ${ts}"><i class="fa-regular fa-clock ml-0.5 text-purple-700"></i>${ts}</div>`
+                        : '';
+                    row += `<td class="p-2.5 text-center font-bold text-emerald-700 border-r align-middle"><div>${val}</div>${tsHtml}</td>`;
                 });
                 return row + `
                     <td class="p-3 text-center font-bold text-amber-800 border-r bg-amber-50/50">${m.totalText}</td>
@@ -3456,7 +3514,6 @@
             phone: '07348065', centerNo: 'SCH-81225', zoneNo: '',
             schoolName: 'المساكن الشعبية الرسمية – دوام بعد الظهر'
         };
-        // [اسم المادة في المنصة، اسمها على البطاقة]
         const CARD_SUBJECTS = [
             ['عربي', 'لغة عربية'], ['اجنبي', 'لغة إنكليزية'], ['الرياضيات', 'رياضيات'],
             ['العلوم', 'علوم الحياة والأرض'], ['جغرافيا', 'جغرافيا'],
@@ -3469,11 +3526,10 @@
         const cardFmt = v => v === null ? '' : String(Math.round(v * 100) / 100);
 
         function buildCardData(st, grades) {
-            const mine = grades.filter(g => parseInt(g.studentId) === st.id);
+            const mine = grades.filter(g => parseInt(g.studentId, 10) === st.id);
             const get = (sub, ex) => { const f = mine.find(g => g.subject === sub && g.examType === ex); return f ? cardNum(f.score) : null; };
             const max = getMaxScoreForGrade(`${st.grade} ${st.section}`);
             const w = parseFloat(document.getElementById('card-weight').value) || 0.5;
-            // معدل الفصل = معدل السعيين × (1 - w) + امتحان الفصل × w
             const term = (a, e) => (a !== null && e !== null) ? a * (1 - w) + e * w : (a !== null ? a : e);
             const rows = [];
             CARD_SUBJECTS.forEach(([key, label]) => {
@@ -3485,950 +3541,321 @@
                 rows.push({ label, max, v: [s1, s2, a1, e1, t1, s3, s4, a2, e2, t2, cardAvg([t1, t2])] });
             });
             const sums = [], avgs = [];
-            for (let i = 0; i < 11; i++) {
-                const col = rows.map(r => r.v[i]).filter(x => x !== null);
-                sums.push(col.length ? col.reduce((s, x) => s + x, 0) : null);
-                avgs.push(col.length ? sums[i] / col.length : null);
+            for (let c = 0; c < 11; c++) {
+                const col = rows.map(r => r.v[c]).filter(x => x !== null);
+                sums.push(col.length ? col.reduce((a, b) => a + b, 0) : null);
+                avgs.push(cardAvg(col));
             }
-            const finalAvg = avgs[10];
-            const pct = finalAvg === null ? null : (finalAvg / max) * 100;
-            const ev = pct === null ? null : getGradeEvaluation(pct);
-            const result = ev ? ev.resultText : '';
-            const weak = rows.filter(r => r.v[10] !== null && (r.v[10] / r.max) * 100 < 50).map(r => r.label);
-            return { rows, max, sums, avgs, result, pct, appreciation: ev ? ev.appreciationText : '', weak };
-        }
-
-        // التقدير + تنويه إيجابي، وتوجيه إيجابي لمن يحتاج دعماً
-        function cardNotesText(d) {
-            if (d.pct === null) return '';
-            const msgs = {
-                'امتياز': 'أداء متميّز يستحق الفخر! نشكر اجتهادك ونشجّعك على مواصلة التفوّق وأن تكون قدوة لزملائك.',
-                'جيد جداً': 'مستوى رائع وجهد مشكور. بقليل من المثابرة أنت قادر على بلوغ الامتياز، فواصل العمل بحماس.',
-                'جيد': 'مستوى جيد وجهد مشكور. المراجعة المنتظمة والمشاركة الصفية ستقودانك إلى نتائج أفضل.',
-                'مقبول': 'نجاح نباركه لك، ونؤمن بقدرتك على التقدّم أكثر. خصّص وقتاً يومياً للمراجعة وسترى الفرق.'
-            };
-            let txt = msgs[d.appreciation];
-            if (!txt) {
-                const w = d.weak.length ? ` ونقترح دعماً إضافياً في: ${d.weak.join('، ')}.` : '';
-                txt = `نثق بقدراتك، وكل تعثّر هو بداية جديدة للتقدّم.${w} بالتعاون بين المعلمين والأهل ومتابعة منتظمة ستتحسّن نتائجك بإذن الله، فلا تتوقف عن المحاولة.`;
-            }
-            return `<b>التقدير: ${d.appreciation}</b> — ${txt}`;
-        }
-
-        // الرتبة في الشعبة حسب المعدل النهائي (المتساوون يتشاركون الرتبة نفسها)
-        let _cardRankMap = {};
-        const CARD_ORD = ['', 'الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر',
-            'الحادي عشر', 'الثاني عشر', 'الثالث عشر', 'الرابع عشر', 'الخامس عشر', 'السادس عشر', 'السابع عشر', 'الثامن عشر', 'التاسع عشر', 'العشرون'];
-        function computeCardRanks(grades) {
-            _cardRankMap = {};
-            const classes = new Set(_cardsList.map(s => `${s.grade} ${s.section}`));
-            classes.forEach(cls => {
-                const mates = schoolStudentsDatabase.filter(s => `${s.grade} ${s.section}` === cls);
-                const items = mates.map(s => ({ id: s.id, pct: buildCardData(s, grades).pct })).filter(x => x.pct !== null);
-                items.sort((a, b) => b.pct - a.pct);
-                let r = 1;
-                items.forEach((it, i) => {
-                    if (i > 0 && it.pct < items[i - 1].pct) r = i + 1;
-                    _cardRankMap[it.id] = { rank: r, total: items.length };
-                });
-            });
-        }
-        function cardRankText(st) {
-            const x = _cardRankMap[st.id];
-            if (!x) return '';
-            const word = CARD_ORD[x.rank] || `رقم ${x.rank}`;
-            return `${word}<br><span style="font-size:8px;font-weight:600">من ${x.total} تلميذاً</span>`;
-        }
-
-        function cardHTML(st, grades) {
-            const d = buildCardData(st, grades);
-            const year = document.getElementById('card-year').value;
-            const td = v => `<td>${cardFmt(v)}</td>`;
-            const body = d.rows.map(r => `<tr><td class="rc-sub">${r.label}</td><td>${r.max}</td>${r.v.map(td).join('')}</tr>`).join('');
-            const blanks = Array(Math.max(0, 8 - d.rows.length)).fill(`<tr>${'<td></td>'.repeat(13)}</tr>`).join('');
-            const tot = d.rows.length * d.max;
-            const info = (k, v) => `<tr><th>${k}</th><td>${v}</td></tr>`;
-            return `<section class="rc-page">
+            const yr = document.getElementById('card-year').value || '2026 - 2027';
+            const gFull = `${st.grade} ${st.section}`;
+            const logo = (document.querySelector('.page-bg-watermark img') || {}).src || 'logo.png';
+            const rCells = r => r.v.map((x, idx) => `<td${idx === 4 || idx === 9 || idx === 10 ? ' style="font-weight:700"' : ''}>${cardFmt(x)}</td>`).join('');
+            return `
+            <div class="rc-page">
               <div class="rc-head">
-                <div class="rc-min">الجمهورية اللبنانية<br>وزارة التربية والتعليم العالي<br>المديرية العامة للتربية</div>
-                <div class="rc-title"><img src="logo.png" alt="" onerror="this.src='https://i.ibb.co/3m3v35v/logo.png'">بطاقة العلامات المدرسية</div>
-                <table class="rc-tbl rc-info">${info('المحافظة', CARD_CFG.province)}${info('القضاء', CARD_CFG.district)}${info('البلدة', CARD_CFG.town)}${info('رقم الهاتف', CARD_CFG.phone)}${info('رقم المركز التربوي', CARD_CFG.centerNo)}${info('رقم المنطقة التربوية', CARD_CFG.zoneNo)}</table>
+                <div class="rc-min"><div>الجمهورية اللبنانية</div><div>وزارة التربية والتعليم العالي</div><div>المديرية العامة للتربية</div><div>دائرة الامتحانات الرسمية</div></div>
+                <div class="rc-title"><img src="${logo}" alt="">بطاقة العلامات</div>
+                <table class="rc-tbl rc-info">
+                  <tr><th>المحافظة</th><td>${CARD_CFG.province}</td><th>السنة الدراسية</th><td>${yr}</td></tr>
+                  <tr><th>القضاء</th><td>${CARD_CFG.district}</td><th>رقم المركز</th><td>${CARD_CFG.centerNo}</td></tr>
+                  <tr><th>البلدة أو المحلة</th><td>${CARD_CFG.town}</td><th>رقم المنطقة</th><td>${CARD_CFG.zoneNo}</td></tr>
+                  <tr><th>هاتف المدرسة</th><td>${CARD_CFG.phone}</td><th>رقم التلميذ</th><td>${st.id}</td></tr>
+                </table>
               </div>
               <table class="rc-tbl rc-who">
-                <tr><th>إسم المدرسة</th><td>${CARD_CFG.schoolName}</td><th>السنة الدراسية</th><td>${year}</td></tr>
-                <tr><th>إسم التلميذ</th><td>${st.name}</td><th>الصف</th><td>${st.grade} (${st.section})</td></tr>
+                <tr><th>اسم المدرسة</th><td colspan="3">${CARD_CFG.schoolName}</td></tr>
+                <tr><th>اسم التلميذ</th><td>${st.name}</td><th>الصف والشعبة</th><td>${gFull}</td></tr>
               </table>
               <table class="rc-tbl rc-grid">
                 <thead>
-                  <tr><th rowspan="2">المادة</th><th rowspan="2">العلامة<br>القصوى</th><th colspan="5">الفصل الأول</th><th colspan="5">الفصل الثاني</th><th rowspan="2">المعدل<br>النهائي</th></tr>
-                  <tr><th>السعي<br>الأول</th><th>السعي<br>الثاني</th><th>معدّل<br>السعيين</th><th>امتحان<br>الفصل الأول</th><th>معدل<br>الفصل الأول</th>
-                      <th>السعي<br>الثالث</th><th>السعي<br>الرابع</th><th>معدل<br>السعيين</th><th>امتحان<br>الفصل الثاني</th><th>معدل<br>الفصل الثاني</th></tr>
+                  <tr>
+                    <th rowspan="2">المادة</th><th rowspan="2">الحد<br>الأقصى</th>
+                    <th colspan="2">امتحان 1</th><th rowspan="2">معدل<br>الامتحان 1</th><th rowspan="2">امتحان<br>الفصل 1</th><th rowspan="2">معدل<br>الفصل 1</th>
+                    <th colspan="2">امتحان 2</th><th rowspan="2">معدل<br>الامتحان 2</th><th rowspan="2">امتحان<br>الفصل 2</th><th rowspan="2">معدل<br>الفصل 2</th>
+                    <th rowspan="2">المعدل<br>العام</th>
+                  </tr>
+                  <tr><th>سعي 1</th><th>سعي 2</th><th>سعي 3</th><th>سعي 4</th></tr>
                 </thead>
-                <tbody>${body}${blanks}
-                  <tr class="rc-sum"><td class="rc-sub">المجموع</td><td>${tot || ''}</td>${d.sums.map(td).join('')}</tr>
-                  <tr class="rc-sum"><td class="rc-sub">المعدل</td><td>${d.rows.length ? d.max : ''}</td>${d.avgs.map(td).join('')}</tr>
-                  <tr class="rc-sum"><td class="rc-sub">النتيجة</td><td></td>${'<td></td>'.repeat(10)}<td>${d.result}</td></tr>
-                  <tr class="rc-sum"><td class="rc-sub">الرتبة في الصف</td><td></td>${'<td></td>'.repeat(10)}<td>${cardRankText(st)}</td></tr>
+                <tbody>
+                  ${rows.map(r => `<tr><td class="rc-sub">${r.label}</td><td>${r.max}</td>${rCells(r)}</tr>`).join('')}
+                  <tr class="rc-sum"><td class="rc-sub" colspan="2">المجموع</td>${sums.map(v => `<td>${cardFmt(v)}</td>`).join('')}</tr>
+                  <tr class="rc-sum"><td class="rc-sub" colspan="2">المعدل</td>${avgs.map(v => `<td>${cardFmt(v)}</td>`).join('')}</tr>
                 </tbody>
               </table>
               <div class="rc-foot">
-                <div class="rc-notes"><div class="rc-n-h">ملاحظات الإدارة</div><div class="rc-n-b">${cardNotesText(d)}</div><div class="rc-n-l"></div></div>
-                <div class="rc-sign">توقيع الأهل</div>
-                <div class="rc-sign">ختم المدرسة وتوقيع الإدارة</div>
+                <div class="rc-notes">
+                  <div class="rc-n-h">ملاحظات لجنة الفحص والإدارة</div>
+                  <div class="rc-n-b">ملاحظات الفصل الأول:<br>ملاحظات الفصل الثاني:</div>
+                  <div class="rc-n-l"></div><div class="rc-n-l"></div>
+                </div>
+                <div class="rc-sign">مدير المدرسة</div>
+                <div class="rc-sign">رئيس لجنة الفحص</div>
               </div>
-            </section>`;
+            </div>`;
+        }
+
+        function toggleAllCardSel(master) {
+            document.querySelectorAll('#admin-matrix-tbody .rc-sel').forEach(c => { c.checked = master.checked; });
+        }
+
+        async function openReportCards(mode, singleId) {
+            if (!currentUser || currentUser.role !== 'admin') return;
+            let list = [];
+            if (mode === 'one') {
+                list = schoolStudentsDatabase.filter(s => s.id === singleId);
+            } else if (mode === 'selected') {
+                const ids = [...document.querySelectorAll('#admin-matrix-tbody .rc-sel:checked')].map(c => parseInt(c.value, 10));
+                if (!ids.length) { alert('يرجى تحديد تلميذ واحد على الأقل من الجدول أولاً.'); return; }
+                list = schoolStudentsDatabase.filter(s => ids.includes(s.id));
+            } else {
+                const gSel = document.getElementById('admin-view-grade').value;
+                list = gSel === 'all_grades' ? [...schoolStudentsDatabase] : schoolStudentsDatabase.filter(s => `${s.grade} ${s.section}` === gSel);
+                if (!list.length) { alert('لا يوجد تلاميذ في الشعبة المختارة.'); return; }
+            }
+            _cardsList = list;
+            document.getElementById('cards-count-label').textContent = `${list.length} بطاقة`;
+            await renderCards();
+            document.getElementById('cards-modal').classList.remove('hidden');
         }
 
         async function renderCards() {
-            await loadFirstCycleScale();
-            const root = document.getElementById('cards-print-root');
-            root.innerHTML = '<div class="text-white font-bold p-6">جارٍ تحضير البطاقات...</div>';
             const grades = await fetchCloudGrades();
-            computeCardRanks(grades);
-            root.innerHTML = _cardsList.map(st => cardHTML(st, grades)).join('');
-            document.getElementById('cards-count-label').innerText = _cardsList.length;
-        }
-
-        async function openReportCards(mode, oneId) {
-            if (!currentUser || currentUser.role !== 'admin') return;
-            const g = document.getElementById('admin-view-grade').value;
-            let list;
-            if (mode === 'one') list = schoolStudentsDatabase.filter(s => s.id === oneId);
-            else if (mode === 'selected') {
-                const ids = [...document.querySelectorAll('.rc-sel:checked')].map(c => parseInt(c.value));
-                list = schoolStudentsDatabase.filter(s => ids.includes(s.id));
-            } else list = g === 'all_grades' ? [...schoolStudentsDatabase] : schoolStudentsDatabase.filter(s => `${s.grade} ${s.section}` === g);
-            if (!list.length) { alert('لم يتم تحديد أي تلميذ.'); return; }
-            if (list.length > 100 && !confirm(`سيتم تحضير ${list.length} بطاقة، هل تريد المتابعة؟`)) return;
-            _cardsList = list;
-            document.getElementById('cards-modal').classList.remove('hidden');
-            await renderCards();
+            document.getElementById('cards-print-root').innerHTML = _cardsList.map(st => buildCardData(st, grades)).join('');
         }
 
         function closeReportCards() { document.getElementById('cards-modal').classList.add('hidden'); }
-        function toggleAllCardSel(cb) { document.querySelectorAll('.rc-sel').forEach(c => c.checked = cb.checked); }
 
         function printReportCards() {
-            const st = document.createElement('style');
-            st.textContent = '@page{size:A4 portrait;margin:0}';
-            document.head.appendChild(st);
             document.body.classList.add('printing-cards');
-            setTimeout(() => {
-                window.print();
-                document.body.classList.remove('printing-cards');
-                st.remove();
-            }, 100);
+            const cleanup = () => { document.body.classList.remove('printing-cards'); window.removeEventListener('afterprint', cleanup); };
+            window.addEventListener('afterprint', cleanup);
+            window.print();
+            setTimeout(cleanup, 1500);
         }
 
         function downloadCardsHtml() {
-            const css = [...document.querySelectorAll('style')].map(s => s.textContent).join('\n');
-            const html = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>بطاقات العلامات</title>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-<style>${css}
-body{display:block!important;background:#ddd!important;margin:0}.rc-page{margin:0 auto 10px}
-@media print{body{background:#fff!important}.rc-page{margin:0;box-shadow:none}@page{size:A4 portrait;margin:0}}</style></head>
-<body>${document.getElementById('cards-print-root').innerHTML}</body></html>`;
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
-            a.download = _cardsList.length === 1 ? `بطاقة_${_cardsList[0].name}.html` : `بطاقات_العلامات_${_cardsList.length}.html`;
-            a.click();
+            const styles = [...document.querySelectorAll('style')].map(s => s.textContent).join('\n');
+            const body = document.getElementById('cards-print-root').innerHTML;
+            const doc = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>بطاقات العلامات</title><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"><style>${styles} body{background:#fff;margin:0} .rc-page{box-shadow:none;margin:0 auto}</style></head><body>${body}</body></html>`;
+            const blob = new Blob([doc], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a'); a.href = url; a.download = 'Report_Cards.html'; a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
         }
 
-        /* ===== مقياس الحلقة الأولى: رصد المعلم + تخزين الكشوف (5 أو 20) ===== */
-        const firstCycleScaleDbRef = firebase.database().ref('admin_first_cycle_entry_scale');
-        const firstCycleStoreDbRef = firebase.database().ref('admin_first_cycle_store_scale');
+
+        /* ===== تحويل علامات الحلقة الأولى (5 ⇄ 20) واسترجاع النسخة الاحتياطية ===== */
+        const _firstCycleEntryRef = firebase.database().ref('admin_first_cycle_entry_scale');
+        const _firstCycleStoreRef = firebase.database().ref('admin_first_cycle_store_scale');
+        const _firstCycleBackupRef = firebase.database().ref('admin_first_cycle_backup');
+
         async function loadFirstCycleScale() {
-            let e = null, st = null;
-            try { e = (await firstCycleScaleDbRef.once('value')).val(); } catch (x) {}
-            try { st = (await firstCycleStoreDbRef.once('value')).val(); } catch (x) {}
-            if (e === null || e === undefined) e = localStorage.getItem('admin_first_cycle_entry_scale');
-            if (st === null || st === undefined) st = localStorage.getItem('admin_first_cycle_store_scale');
-            _firstCycleScale = parseInt(e) === 20 ? 20 : 5;
-            _firstCycleStoreScale = parseInt(st) === 5 ? 5 : 20;
-            return _firstCycleScale;
+            try {
+                const [s1, s2] = await Promise.all([_firstCycleEntryRef.once('value'), _firstCycleStoreRef.once('value')]);
+                const v1 = s1.val(), v2 = s2.val();
+                if (v1 === 5 || v1 === 20) _firstCycleScale = v1;
+                if (v2 === 5 || v2 === 20) _firstCycleStoreScale = v2;
+                else if (v1 === 5 || v1 === 20) _firstCycleStoreScale = v1;
+            } catch (e) {}
+            const localScale = parseInt(localStorage.getItem('first_cycle_entry_scale') || '', 10);
+            const localStore = parseInt(localStorage.getItem('first_cycle_store_scale') || '', 10);
+            if ([5, 20].includes(localScale)) _firstCycleScale = localScale;
+            if ([5, 20].includes(localStore)) _firstCycleStoreScale = localStore;
         }
-        async function saveScaleSetting(key, ref, v) {
-            localStorage.setItem(key, String(v));
-            try { await ref.set(v); return true; } catch (e) { return false; }
-        }
-        async function setFirstCycleScale(v) {
-            if (!currentUser || currentUser.role !== 'admin') return;
-            _firstCycleScale = parseInt(v) === 20 ? 20 : 5;
-            const ok = await saveScaleSetting('admin_first_cycle_entry_scale', firstCycleScaleDbRef, _firstCycleScale);
-            alert(ok ? `سيُرصد المعلمون علامات الحلقة الأولى من ${_firstCycleScale}.` : 'تم الحفظ محلياً فقط، تحقق من الاتصال.');
-            await initFirstCycleScaleUI();
-        }
+
         async function initFirstCycleScaleUI() {
             await loadFirstCycleScale();
             const sel = document.getElementById('first-cycle-scale-select');
-            if (!sel) return;
-            const st = _firstCycleStoreScale;
-            sel.options[0].text = st === 5 ? 'من 5' : 'من 5 (يُحوَّل تلقائياً إلى 20)';
-            sel.options[1].text = st === 20 ? 'من 20 مباشرة' : 'من 20 (يُحوَّل تلقائياً إلى 5)';
-            sel.value = String(_firstCycleScale);
+            if (sel) sel.value = String(_firstCycleScale);
         }
 
-        /* ===== تحويل علامات الحلقة الأولى المحفوظة (5 ⇄ 20) ===== */
+        async function setFirstCycleScale(val) {
+            if (!currentUser || currentUser.role !== 'admin') return;
+            const n = parseInt(val, 10);
+            if (![5, 20].includes(n)) return;
+            _firstCycleScale = n;
+            localStorage.setItem('first_cycle_entry_scale', String(n));
+            try { await _firstCycleEntryRef.set(n); } catch (e) {}
+            if (document.getElementById('grades-entry-view') && !document.getElementById('grades-entry-view').classList.contains('hidden')) {
+                await renderStudentsTable();
+            }
+            if (document.getElementById('admin-all-grades-view') && !document.getElementById('admin-all-grades-view').classList.contains('hidden')) {
+                await renderAdminMatrixTable();
+            }
+        }
+
         function openConvertDialog() {
             if (!currentUser || currentUser.role !== 'admin') return;
-            loadFirstCycleScale().then(() => {
-                document.getElementById('conv-current').innerText = _firstCycleStoreScale;
-                document.getElementById('conv-modal').classList.remove('hidden');
-            });
+            document.getElementById('conv-current').textContent = _firstCycleStoreScale;
+            document.getElementById('conv-modal').classList.remove('hidden');
         }
-        async function convertFirstCycleGrades(toMax) {
-            document.getElementById('conv-modal').classList.add('hidden');
+
+        async function convertFirstCycleGrades(targetMax) {
             if (!currentUser || currentUser.role !== 'admin') return;
-            await loadFirstCycleScale();
-            const fromMax = toMax === 20 ? 5 : 20;
-            const all = await fetchCloudGrades();
-            const targets = all.filter(r => isFirstCycleGrade(r.grade) && cardNum(r.score) !== null && recordMax(r) === fromMax);
-            if (!targets.length) {
-                if (_firstCycleStoreScale !== toMax && confirm(`لا توجد علامات محفوظة تحتاج إلى تحويل.\nهل تريد فقط اعتماد المقياس "من ${toMax}" لكشوف الحلقة الأولى؟`)) {
-                    await saveScaleSetting('admin_first_cycle_store_scale', firstCycleStoreDbRef, toMax);
-                    _firstCycleStoreScale = toMax;
-                    await initFirstCycleScaleUI(); await renderAdminMatrixTable();
-                } else if (_firstCycleStoreScale === toMax) alert(`علامات الحلقة الأولى معتمدة أصلاً من ${toMax}.`);
-                return;
-            }
-            const rule = toMax === 20 ? 'ضرب × 4' : 'قسمة ÷ 4';
-            if (!confirm(`سيتم تحويل ${targets.length} علامة في الحلقة الأولى من ${fromMax} إلى ${toMax} (${rule}).\n\nتأكد أن هذه العلامات محفوظة فعلاً من ${fromMax}.\nسيتم تنزيل نسخة احتياطية قبل التحويل. هل تريد المتابعة؟`)) return;
+            document.getElementById('conv-modal').classList.add('hidden');
+            const allGrades = await fetchCloudGrades();
+            const backupJson = JSON.stringify(allGrades);
+            localStorage.setItem('grades_backup_before_convert', backupJson);
+            try { await _firstCycleBackupRef.set(backupJson); } catch (e) {}
 
-            const backup = { date: new Date().toLocaleString('ar'), storeScale: _firstCycleStoreScale, data: all };
-            try { localStorage.setItem('grades_backup_before_convert', JSON.stringify(backup)); } catch (e) {}
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(new Blob([JSON.stringify(backup)], { type: 'application/json' }));
-            a.download = `نسخة_احتياطية_العلامات_${new Date().toISOString().slice(0, 10)}.json`;
-            a.click();
-
-            targets.forEach(r => {
-                const n = cardNum(r.score);
-                r.score = r3(toMax === 20 ? n * 4 : n / 4);
-                r.scaleMax = toMax; r.scale20 = toMax === 20;
+            let changed = 0;
+            const updated = allGrades.map(g => {
+                if (!isFirstCycleGrade(g.grade)) return g;
+                const val = parseFloat(g.score);
+                if (isNaN(val)) return g;
+                const curMax = recordMax(g);
+                if (curMax === targetMax) return g;
+                changed++;
+                const newScore = r3((val / curMax) * targetMax);
+                return { ...g, score: String(newScore), scaleMax: targetMax, scale20: targetMax === 20 };
             });
-            const ok = await updateCloudGrades(all);
-            await saveScaleSetting('admin_first_cycle_store_scale', firstCycleStoreDbRef, toMax);
-            _firstCycleStoreScale = toMax;
-            alert(ok ? `تم تحويل ${targets.length} علامة إلى ${toMax} بنجاح.` : 'تم الحفظ محلياً فقط، تحقق من الاتصال.');
-            await initFirstCycleScaleUI(); await renderAdminMatrixTable();
+
+            if (!changed) { alert(`لا توجد علامات للحلقة الأولى تحتاج تحويلاً إلى مقياس ${targetMax}.`); return; }
+
+            const dl = new Blob([backupJson], { type: 'application/json;charset=utf-8' });
+            const url = URL.createObjectURL(dl);
+            const a = document.createElement('a'); a.href = url; a.download = `grades_backup_${Date.now()}.json`; a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+            _firstCycleStoreScale = targetMax;
+            _firstCycleScale = targetMax;
+            localStorage.setItem('first_cycle_store_scale', String(targetMax));
+            localStorage.setItem('first_cycle_entry_scale', String(targetMax));
+            try { await Promise.all([_firstCycleStoreRef.set(targetMax), _firstCycleEntryRef.set(targetMax)]); } catch (e) {}
+            const sel = document.getElementById('first-cycle-scale-select');
+            if (sel) sel.value = String(targetMax);
+
+            await updateCloudGrades(updated);
+            await renderAdminMatrixTable();
+            alert(`تم تحويل ${changed} علامة للحلقة الأولى إلى مقياس ${targetMax} وحفظ نسخة احتياطية.`);
         }
 
-        /* ===== التراجع عن التحويل / استرجاع العلامات من نسخة احتياطية ===== */
-        async function applyGradesRestore(obj, label) {
-            const list = Array.isArray(obj) ? obj : (obj && obj.data);
-            if (!Array.isArray(list) || !list.every(r => r && typeof r === 'object')) { alert('ملف النسخة الاحتياطية غير صالح.'); return; }
-            if (!confirm(`سيتم استبدال كل العلامات الحالية بـ ${list.length} سجل من ${label}.\nأي علامات رُصدت بعد تلك النسخة ستُفقد. هل تريد المتابعة؟`)) return;
-            const ok = await updateCloudGrades(list);
-            if (!Array.isArray(obj) && (obj.storeScale === 5 || obj.storeScale === 20)) {
-                await saveScaleSetting('admin_first_cycle_store_scale', firstCycleStoreDbRef, obj.storeScale);
-                _firstCycleStoreScale = obj.storeScale;
-            }
-            alert(ok ? 'تم استرجاع العلامات بنجاح.' : 'تم الاسترجاع محلياً فقط، تحقق من الاتصال.');
-            await initFirstCycleScaleUI(); await renderAdminMatrixTable();
-        }
         async function restoreGradesBackup() {
             if (!currentUser || currentUser.role !== 'admin') return;
-            let local = null;
-            try { local = JSON.parse(localStorage.getItem('grades_backup_before_convert') || 'null'); } catch (e) {}
-            if (local && Array.isArray(local.data)) {
-                if (confirm(`توجد نسخة احتياطية على هذا الجهاز بتاريخ ${local.date} (${local.data.length} سجل).\n\nموافق: التراجع إلى هذه النسخة.\nإلغاء: اختيار ملف نسخة احتياطية آخر.`)) {
-                    await applyGradesRestore(local, `نسخة ${local.date}`);
-                    return;
+            let raw = localStorage.getItem('grades_backup_before_convert');
+            if (!raw) {
+                try { const snap = await _firstCycleBackupRef.once('value'); raw = snap.val() || ''; } catch (e) {}
+            }
+            if (!raw) {
+                if (confirm('لا توجد نسخة احتياطية تلقائية. هل تريد اختيار ملف نسخة احتياطية (.json) من جهازك؟')) {
+                    document.getElementById('grades-backup-file').click();
                 }
+                return;
             }
-            document.getElementById('grades-backup-file').click();
-        }
-        function restoreGradesFromFile(inp) {
-            const f = inp.files[0]; inp.value = '';
-            if (!f) return;
-            const rd = new FileReader();
-            rd.onload = async () => {
-                try { await applyGradesRestore(JSON.parse(rd.result), `الملف ${f.name}`); }
-                catch (e) { alert('تعذر قراءة الملف.'); }
-            };
-            rd.readAsText(f);
+            let backupList;
+            try { backupList = JSON.parse(raw); } catch (e) { alert('تعذر قراءة النسخة الاحتياطية.'); return; }
+            if (!Array.isArray(backupList) || !confirm(`سيتم استرجاع (${backupList.length}) سجل علامات إلى حالتها قبل التحويل. هل تريد المتابعة؟`)) return;
+
+            const prevScale = backupList.some(g => isFirstCycleGrade(g.grade) && recordMax(g) === 5) ? 5 : 20;
+            _firstCycleStoreScale = prevScale;
+            _firstCycleScale = prevScale;
+            localStorage.setItem('first_cycle_store_scale', String(prevScale));
+            localStorage.setItem('first_cycle_entry_scale', String(prevScale));
+            try { await Promise.all([_firstCycleStoreRef.set(prevScale), _firstCycleEntryRef.set(prevScale)]); } catch (e) {}
+            const sel = document.getElementById('first-cycle-scale-select');
+            if (sel) sel.value = String(prevScale);
+
+            await updateCloudGrades(backupList);
+            await renderAdminMatrixTable();
+            alert('تم استرجاع النسخة الاحتياطية بنجاح.');
         }
 
-        /* ===== تغيير كلمة المرور (المعلم / المدير) =====
-           كلمات المرور الأصلية تبقى كما هي في الكود؛ عند التغيير تُحفظ الكلمة الجديدة مشفّرة (PBKDF2) في
-           staff_password_overrides/{username} وتُعتمد بدل الأصلية. */
-        const passOverrideDbRef = firebase.database().ref('staff_password_overrides');
-        function adminDefaultOk(p) { return p === 'admin_ali@#$*111970'; }
-        function defaultPasswordOk(username, p) {
-            if (username === 'admin') return adminDefaultOk(p);
-            const t = teachersData.find(x => x.username === username);
-            return !!t && t.password === p;
-        }
-        const _b2h = buf => Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join('');
-        async function hashPassword(pass, saltHex) {
-            if (!(window.crypto && crypto.subtle)) throw new Error('no-crypto');
-            const salt = Uint8Array.from(saltHex.match(/../g).map(h => parseInt(h, 16)));
-            const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveBits']);
-            return _b2h(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' }, key, 256));
-        }
-        async function getPasswordOverride(username) {
-            try { return (await passOverrideDbRef.child(username).once('value')).val(); } catch (e) { return null; }
-        }
-        // إن وُجدت كلمة معدّلة تُعتمد وحدها، وإلا تُعتمد الكلمة الأصلية
-        async function staffPasswordOk(username, entered, defaultOk) {
-            const ov = await getPasswordOverride(username);
-            if (ov && ov.salt && ov.hash) {
-                try { return (await hashPassword(entered, ov.salt)) === ov.hash; } catch (e) { return false; }
-            }
-            return defaultOk;
-        }
-
-        function passMsg(text, ok) {
-            const m = document.getElementById('pass-msg');
-            m.innerText = text; m.className = 'text-xs font-bold ' + (ok ? 'text-emerald-700' : 'text-red-600');
-        }
-        function openChangePassword() {
-            if (!currentUser || !currentUser.username) return;
-            ['pass-current', 'pass-new', 'pass-confirm'].forEach(id => document.getElementById(id).value = '');
-            document.getElementById('pass-msg').className = 'hidden';
-            document.getElementById('pass-modal').classList.remove('hidden');
-        }
-        function closeChangePassword() { document.getElementById('pass-modal').classList.add('hidden'); }
-
-        async function changeMyPassword(e) {
-            e.preventDefault();
-            if (!currentUser || !currentUser.username || (currentUser.role !== 'admin' && currentUser.role !== 'teacher')) return;
-            const u = currentUser.username;
-            const cur = document.getElementById('pass-current').value;
-            const np = document.getElementById('pass-new').value;
-            const cf = document.getElementById('pass-confirm').value;
-            if (np.length < 6) { passMsg('كلمة المرور الجديدة يجب ألا تقل عن 6 أحرف.', false); return; }
-            if (np !== cf) { passMsg('تأكيد كلمة المرور غير مطابق.', false); return; }
-            if (np === cur) { passMsg('كلمة المرور الجديدة يجب أن تختلف عن الحالية.', false); return; }
-            const btn = document.getElementById('pass-save-btn'); btn.disabled = true;
+        async function restoreGradesFromFile(input) {
+            if (!currentUser || currentUser.role !== 'admin') return;
+            const file = input.files && input.files[0];
+            input.value = '';
+            if (!file) return;
             try {
-                if (!(await staffPasswordOk(u, cur, defaultPasswordOk(u, cur)))) { passMsg('كلمة المرور الحالية غير صحيحة.', false); return; }
-                const salt = _b2h(crypto.getRandomValues(new Uint8Array(16)));
-                const hash = await hashPassword(np, salt);
-                await passOverrideDbRef.child(u).set({ salt, hash, updated: Date.now() });
-                passMsg('تم تغيير كلمة المرور بنجاح. استخدمها في الدخول القادم.', true);
-                ['pass-current', 'pass-new', 'pass-confirm'].forEach(id => document.getElementById(id).value = '');
-                setTimeout(closeChangePassword, 1500);
-            } catch (x) {
-                passMsg(x && x.message === 'no-crypto' ? 'يتطلب التغيير فتح الموقع عبر رابط آمن (https).' : 'تعذر حفظ كلمة المرور، تحقق من الاتصال وحاول مجدداً.', false);
-            } finally { btn.disabled = false; }
+                const list = JSON.parse(await file.text());
+                if (!Array.isArray(list)) throw new Error();
+                await updateCloudGrades(list);
+                await renderAdminMatrixTable();
+                alert(`تم استرجاع ${list.length} سجل من الملف بنجاح.`);
+            } catch (e) { alert('الملف المحدد غير صالح.'); }
         }
 
-        // إظهار / إخفاء كلمة المرور للتحقق من صحة الكتابة
+        /* ===== إظهار/إخفاء كلمة المرور وتغيير كلمة المرور للهيئة التعليمية ===== */
+        const _staffPassOverridesRef = firebase.database().ref('admin_staff_password_overrides');
+        const _passCache = {};
+
         function togglePassVis(inputId, btn) {
             const inp = document.getElementById(inputId);
             if (!inp) return;
             const show = inp.type === 'password';
             inp.type = show ? 'text' : 'password';
-            const ic = btn.querySelector('i');
+            const ic = btn && btn.querySelector('i');
             if (ic) ic.className = show ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
-            btn.setAttribute('aria-label', show ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور');
-        }(function fixMobileLayout() {
-            const style = document.createElement('style');
-            style.textContent = `
-                html, body {
-                    max-width: 100%;
-                    overflow-x: hidden;
+        }
+
+        async function sha256Hex(str) {
+            const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+            return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        function adminDefaultOk(p) {
+            return p === 'admin@#$*111983' || p === 'admin123';
+        }
+
+        async function staffPasswordOk(username, plainPass, defaultMatch) {
+            try {
+                const snap = await _staffPassOverridesRef.child(username).once('value');
+                const rec = snap.val();
+                if (rec && rec.hash && rec.salt) {
+                    const h = await sha256Hex(rec.salt + ':' + plainPass);
+                    if (h === rec.hash) { _passCache[username] = plainPass; return true; }
+                    return false;
                 }
-                @media (max-width: 1023px) {
-                    body.mobile-fixed-body {
-                        flex-direction: column !important;
-                    }
-                    #main-sidebar {
-                        width: 100% !important;
-                        min-height: auto !important;
-                    }
-                    #main-content-area {
-                        width: 100% !important;
-                        max-width: 100% !important;
-                        min-width: 0 !important;
-                    }
-                    #main-content-area > header {
-                        flex-direction: column !important;
-                        align-items: stretch !important;
-                        gap: 10px !important;
-                        padding: 12px !important;
-                    }
-                    #main-content-area > header > div {
-                        flex-wrap: wrap !important;
-                        gap: 8px !important;
-                    }
-                    #main-content-area main {
-                        padding: 12px !important;
-                    }
-                    #calendar-days-grid,
-                    #student-calendar-grid {
-                        min-width: 560px;
-                    }
-                    #calendar-view .bg-white.rounded-lg.border.overflow-hidden,
-                    #student-report-view .bg-white.rounded-lg.border.overflow-hidden {
-                        overflow-x: auto !important;
-                        -webkit-overflow-scrolling: touch;
-                    }
-                    #calendar-days-grid > div,
-                    #student-calendar-grid > div {
-                        min-height: 82px !important;
-                        padding: 6px !important;
-                    }
-                    .page-bg-watermark {
-                        width: 260px !important;
-                        height: 260px !important;
-                    }
-                }
-            `;
-            document.head.appendChild(style);
+            } catch (e) {}
+            if (defaultMatch) { _passCache[username] = plainPass; return true; }
+            return false;
+        }
 
-            function applyBodyMobileClass() {
-                document.body.classList.add('mobile-fixed-body');
-            }
+        function openChangePassword() {
+            if (!currentUser || (currentUser.role !== 'admin' && currentUser.role !== 'teacher')) return;
+            ['pass-current', 'pass-new', 'pass-confirm'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+            const msg = document.getElementById('pass-msg');
+            if (msg) { msg.classList.add('hidden'); msg.textContent = ''; }
+            document.getElementById('pass-modal').classList.remove('hidden');
+        }
 
-            if (document.readyState === 'loading') {
-                document.addEventListener('DOMContentLoaded', applyBodyMobileClass);
-            } else {
-                applyBodyMobileClass();
-            }
+        function closeChangePassword() {
+            document.getElementById('pass-modal').classList.add('hidden');
+        }
 
-            const origShowDashboard = window.showDashboard;
-            if (typeof origShowDashboard === 'function') {
-                window.showDashboard = async function() {
-                    applyBodyMobileClass();
-                    await origShowDashboard.apply(this, arguments);
-                };
-            }
-        })();(function makeSidebarDrawerOnMobile() {
-            const style = document.createElement('style');
-            style.textContent = `
-                #mobile-sidebar-backdrop {
-                    display: none;
-                    position: fixed;
-                    inset: 0;
-                    background: rgba(15, 23, 42, 0.5);
-                    z-index: 35;
-                }
-                #mobile-sidebar-backdrop.open {
-                    display: block;
-                }
-                @media (max-width: 1023px) {
-                    body.mobile-fixed-body {
-                        flex-direction: row !important;
-                    }
-                    #main-sidebar {
-                        position: fixed !important;
-                        top: 0 !important;
-                        bottom: 0 !important;
-                        right: 0 !important;
-                        width: min(270px, 82vw) !important;
-                        max-width: 270px !important;
-                        min-height: 100dvh !important;
-                        height: 100dvh !important;
-                        overflow-y: auto !important;
-                        z-index: 40 !important;
-                        transform: translateX(100%);
-                        transition: transform 0.25s ease;
-                    }
-                    #main-sidebar.drawer-open {
-                        transform: translateX(0);
-                    }
-                    #main-content-area {
-                        width: 100% !important;
-                        max-width: 100% !important;
-                        min-width: 0 !important;
-                    }
-                }
-            `;
-            document.head.appendChild(style);
+        async function changeMyPassword(e) {
+            e.preventDefault();
+            if (!currentUser || (currentUser.role !== 'admin' && currentUser.role !== 'teacher')) return;
+            const cur = document.getElementById('pass-current').value;
+            const nw = document.getElementById('pass-new').value;
+            const cf = document.getElementById('pass-confirm').value;
+            const msg = document.getElementById('pass-msg');
+            const showErr = t => { msg.textContent = t; msg.className = 'text-xs font-bold text-red-600'; msg.classList.remove('hidden'); };
 
-            const backdrop = document.createElement('div');
-            backdrop.id = 'mobile-sidebar-backdrop';
-            document.body.appendChild(backdrop);
+            if (nw.length < 6) return showErr('كلمة المرور الجديدة يجب أن تكون 6 أحرف على الأقل.');
+            if (nw !== cf) return showErr('تأكيد كلمة المرور غير مطابق لكلمة المرور الجديدة.');
 
-            function isMobileView() {
-                return window.innerWidth < 1024;
-            }
+            const uname = currentUser.username;
+            const tObj = teachersData.find(t => t.username === uname);
+            const defOk = uname === 'admin' ? adminDefaultOk(cur) : (tObj ? tObj.password === cur : false);
+            if (!await staffPasswordOk(uname, cur, defOk)) return showErr('كلمة المرور الحالية غير صحيحة.');
 
-            function setDrawerOpen(open) {
-                const sb = document.getElementById('main-sidebar');
-                if (!sb) return;
-                if (!isMobileView()) {
-                    sb.classList.remove('drawer-open');
-                    backdrop.classList.remove('open');
-                    return;
-                }
-                sb.classList.toggle('drawer-open', !!open);
-                backdrop.classList.toggle('open', !!open);
-            }
-
-            window.toggleMobileSidebarDrawer = function(forceState) {
-                const sb = document.getElementById('main-sidebar');
-                if (!sb) return;
-                if (!isMobileView()) {
-                    sb.classList.toggle('hidden');
-                    return;
-                }
-                const nextState = typeof forceState === 'boolean'
-                    ? forceState
-                    : !sb.classList.contains('drawer-open');
-                setDrawerOpen(nextState);
-            };
-
-            backdrop.addEventListener('click', () => setDrawerOpen(false));
-            window.addEventListener('resize', () => {
-                if (!isMobileView()) {
-                    setDrawerOpen(false);
-                }
-            });
-
-            function bindDrawerTriggers() {
-                const sb = document.getElementById('main-sidebar');
-                if (sb) {
-                    const topMenuIcon = sb.querySelector('.fa-bars');
-                    if (topMenuIcon && topMenuIcon.parentElement && !topMenuIcon.parentElement.dataset.drawerBound) {
-                        topMenuIcon.parentElement.dataset.drawerBound = '1';
-                        topMenuIcon.parentElement.style.cursor = 'pointer';
-                        topMenuIcon.parentElement.addEventListener('click', (e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            window.toggleMobileSidebarDrawer();
-                        });
-                    }
-                    sb.querySelectorAll('nav a').forEach(link => {
-                        if (!link.dataset.closeDrawerBound) {
-                            link.dataset.closeDrawerBound = '1';
-                            link.addEventListener('click', () => {
-                                if (isMobileView()) setDrawerOpen(false);
-                            });
-                        }
-                    });
-                }
-
-                const header = document.querySelector('#main-content-area > header');
-                if (header && !document.getElementById('mobile-open-drawer-btn')) {
-                    const btn = document.createElement('button');
-                    btn.id = 'mobile-open-drawer-btn';
-                    btn.type = 'button';
-                    btn.className = 'lg:hidden bg-purple-900 hover:bg-purple-800 text-white px-3 py-1.5 rounded text-xs font-bold flex items-center gap-1.5 shadow-sm';
-                    btn.innerHTML = '<i class="fa-solid fa-bars"></i><span>القائمة</span>';
-                    btn.addEventListener('click', (e) => {
-                        e.preventDefault();
-                        window.toggleMobileSidebarDrawer();
-                    });
-                    const firstRow = header.firstElementChild;
-                    if (firstRow) {
-                        firstRow.prepend(btn);
-                    }
-                }
-            }
-
-            if (document.readyState === 'loading') {
-                document.addEventListener('DOMContentLoaded', bindDrawerTriggers);
-            } else {
-                bindDrawerTriggers();
-            }
-
-            const origShowDashboard = window.showDashboard;
-            if (typeof origShowDashboard === 'function') {
-                window.showDashboard = async function() {
-                    await origShowDashboard.apply(this, arguments);
-                    bindDrawerTriggers();
-                    if (isMobileView()) {
-                        setDrawerOpen(false);
-                    }
-                };
-            }
-        })();
-(function finalMobileClarityFix() {
-            const existingStyle = document.getElementById('final-mobile-clarity-style');
-            if (existingStyle) existingStyle.remove();
-
-            const style = document.createElement('style');
-            style.id = 'final-mobile-clarity-style';
-            style.textContent = `
-                html, body {
-                    max-width: 100%;
-                    overflow-x: hidden;
-                }
-
-                #final-mobile-backdrop {
-                    display: none;
-                    position: fixed;
-                    inset: 0;
-                    background: rgba(15, 23, 42, 0.52);
-                    z-index: 42;
-                }
-                #final-mobile-backdrop.open {
-                    display: block;
-                }
-
-                @media (max-width: 1023px) {
-                    body {
-                        display: block !important;
-                        width: 100% !important;
-                        max-width: 100vw !important;
-                    }
-
-                    /* القائمة الجانبية درج جانبي أنيق لا يضغط المحتوى */
-                    #main-sidebar {
-                        position: fixed !important;
-                        top: 0 !important;
-                        bottom: 0 !important;
-                        right: 0 !important;
-                        width: min(275px, 82vw) !important;
-                        max-width: 275px !important;
-                        height: 100dvh !important;
-                        min-height: 100dvh !important;
-                        overflow-y: auto !important;
-                        z-index: 45 !important;
-                        transform: translateX(100%) !important;
-                        transition: transform 0.25s ease !important;
-                    }
-                    #main-sidebar.mobile-drawer-open {
-                        transform: translateX(0) !important;
-                    }
-
-                    /* المحتوى الرئيسي يأخذ كامل عرض الهاتف بوضوح */
-                    #main-content-area {
-                        display: flex !important;
-                        flex-direction: column !important;
-                        width: 100% !important;
-                        max-width: 100% !important;
-                        min-width: 0 !important;
-                        margin: 0 !important;
-                    }
-
-                    /* منع انضغاط الهيدر والأزرار العلوية */
-                    #main-content-area > header {
-                        flex-direction: column !important;
-                        align-items: stretch !important;
-                        gap: 10px !important;
-                        padding: 12px 14px !important;
-                    }
-                    #main-content-area > header > div {
-                        display: flex !important;
-                        flex-wrap: wrap !important;
-                        align-items: center !important;
-                        gap: 8px !important;
-                        min-width: 0 !important;
-                    }
-                    #main-content-area > header span,
-                    #main-content-area > header button,
-                    #main-content-area > header div {
-                        white-space: normal !important;
-                        word-break: normal !important;
-                        overflow-wrap: break-word !important;
-                    }
-
-                    /* ترتيب العناوين والأزرار والفلاتر داخل الصفحات */
-                    #main-content-area main {
-                        padding: 12px 14px !important;
-                        width: 100% !important;
-                        max-width: 100% !important;
-                        box-sizing: border-box !important;
-                    }
-                    #main-content-area main .flex,
-                    #main-content-area main .grid {
-                        max-width: 100% !important;
-                    }
-                    #main-content-area main .flex.items-center.justify-between {
-                        flex-wrap: wrap !important;
-                        gap: 10px !important;
-                    }
-                    #main-content-area main .grid.grid-cols-1.md\\:grid-cols-2,
-                    #main-content-area main .grid.grid-cols-1.md\\:grid-cols-3 {
-                        grid-template-columns: 1fr !important;
-                    }
-                    #filter-subject-display,
-                    #filter-grade {
-                        width: 100% !important;
-                        max-width: 100% !important;
-                    }
-
-                    /* شبكة الأجندة الشهرية واضحة بدون ضغط الأيام عمودياً */
-                    #calendar-view > div.bg-white.rounded-lg.border.overflow-hidden,
-                    #student-report-view > div.bg-white.rounded-lg.border.overflow-hidden {
-                        overflow-x: auto !important;
-                        -webkit-overflow-scrolling: touch !important;
-                    }
-                    #calendar-view > div.bg-white.rounded-lg.border.overflow-hidden > div.grid-cols-7,
-                    #calendar-days-grid,
-                    #student-report-view > div.bg-white.rounded-lg.border.overflow-hidden > div.grid-cols-7,
-                    #student-calendar-grid {
-                        min-width: 640px !important;
-                    }
-                    #calendar-days-grid > div,
-                    #student-calendar-grid > div {
-                        min-height: 92px !important;
-                        padding: 6px !important;
-                    }
-
-                    .page-bg-watermark {
-                        width: 240px !important;
-                        height: 240px !important;
-                    }
-                }
-            `;
-            document.head.appendChild(style);
-
-            const backdrop = document.getElementById('final-mobile-backdrop') || document.createElement('div');
-            backdrop.id = 'final-mobile-backdrop';
-            if (!backdrop.parentNode) document.body.appendChild(backdrop);
-
-            function isMobile() {
-                return window.innerWidth < 1024;
-            }
-
-            function setMobileDrawer(open) {
-                const sb = document.getElementById('main-sidebar');
-                if (!sb) return;
-                if (!isMobile()) {
-                    sb.classList.remove('mobile-drawer-open');
-                    backdrop.classList.remove('open');
-                    return;
-                }
-                sb.classList.toggle('mobile-drawer-open', !!open);
-                backdrop.classList.toggle('open', !!open);
-            }
-
-            window.toggleMobileSidebarDrawer = function(forceState) {
-                const sb = document.getElementById('main-sidebar');
-                if (!sb) return;
-                if (!isMobile()) {
-                    sb.classList.toggle('hidden');
-                    return;
-                }
-                const nextState = typeof forceState === 'boolean'
-                    ? forceState
-                    : !sb.classList.contains('mobile-drawer-open');
-                setMobileDrawer(nextState);
-            };
-
-            backdrop.addEventListener('click', () => setMobileDrawer(false));
-            window.addEventListener('resize', () => {
-                if (!isMobile()) setMobileDrawer(false);
-            });
-
-            function setupMobileMenuControls() {
-                const sb = document.getElementById('main-sidebar');
-                if (sb) {
-                    const barsIcon = sb.querySelector('.fa-bars');
-                    if (barsIcon && barsIcon.parentElement && !barsIcon.parentElement.dataset.mobileToggleBound) {
-                        barsIcon.parentElement.dataset.mobileToggleBound = '1';
-                        barsIcon.parentElement.style.cursor = 'pointer';
-                        barsIcon.parentElement.addEventListener('click', (e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            window.toggleMobileSidebarDrawer();
-                        });
-                    }
-                    sb.querySelectorAll('nav a').forEach(link => {
-                        if (!link.dataset.mobileCloseBound) {
-                            link.dataset.mobileCloseBound = '1';
-                            link.addEventListener('click', () => {
-                                if (isMobile()) setMobileDrawer(false);
-                            });
-                        }
-                    });
-                }
-
-                const header = document.querySelector('#main-content-area > header');
-                if (header && !document.getElementById('mobile-drawer-open-btn')) {
-                    const btn = document.createElement('button');
-                    btn.id = 'mobile-drawer-open-btn';
-                    btn.type = 'button';
-                    btn.className = 'lg:hidden bg-purple-900 hover:bg-purple-800 text-white px-3 py-1.5 rounded text-xs font-bold flex items-center gap-1.5 shadow-sm';
-                    btn.innerHTML = '<i class="fa-solid fa-bars"></i><span>القائمة</span>';
-                    btn.addEventListener('click', (e) => {
-                        e.preventDefault();
-                        window.toggleMobileSidebarDrawer();
-                    });
-                    const firstGroup = header.firstElementChild;
-                    if (firstGroup) firstGroup.prepend(btn);
-                }
-            }
-
-            if (document.readyState === 'loading') {
-                document.addEventListener('DOMContentLoaded', setupMobileMenuControls);
-            } else {
-                setupMobileMenuControls();
-            }
-
-            if (typeof window.showDashboard === 'function' && !window.showDashboard._mobileWrapped) {
-                const prevShowDashboard = window.showDashboard;
-                window.showDashboard = async function() {
-                    const pm = document.getElementById('pass-modal');
-                    if (pm) pm.classList.add('hidden');
-                    await prevShowDashboard.apply(this, arguments);
-                    setupMobileMenuControls();
-                    if (isMobile()) setMobileDrawer(false);
-                };
-                window.showDashboard._mobileWrapped = true;
-            }
-        })();(function highlightIncompleteGradesAndCleanup() {
-    // 1. إضافة تنسيق اللون الأحمر مع الوميض (Blink)
-    const oldStyle = document.getElementById('incomplete-blink-style');
-    if (oldStyle) oldStyle.remove();
-
-    const style = document.createElement('style');
-    style.id = 'incomplete-blink-style';
-    style.textContent = `
-        @keyframes incompleteGradeBlink {
-            0%, 100% {
-                color: #dc2626 !important;
-                background-color: rgba(254, 226, 226, 0.95);
-                box-shadow: 0 0 8px rgba(220, 38, 38, 0.45);
-            }
-            50% {
-                color: #7f1d1d !important;
-                background-color: rgba(254, 242, 242, 0.25);
-                box-shadow: none;
+            const salt = [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, '0')).join('');
+            const hash = await sha256Hex(salt + ':' + nw);
+            const btn = document.getElementById('pass-save-btn');
+            btn.disabled = true;
+            try {
+                await _staffPassOverridesRef.child(uname).set({ salt, hash, updatedAt: Date.now() });
+                _passCache[uname] = nw;
+                msg.textContent = 'تم تغيير كلمة المرور بنجاح.';
+                msg.className = 'text-xs font-bold text-emerald-700';
+                msg.classList.remove('hidden');
+                setTimeout(closeChangePassword, 900);
+            } catch (err) {
+                showErr('تعذر حفظ كلمة المرور الجديدة، يرجى المحاولة لاحقاً.');
+            } finally {
+                btn.disabled = false;
             }
         }
-        .incomplete-student-name {
-            color: #dc2626 !important;
-            font-weight: 800 !important;
-            border-radius: 6px;
-            padding: 2px 6px;
-            display: inline-block;
-            animation: incompleteGradeBlink 1s infinite ease-in-out;
-        }
-        .incomplete-badge-note {
-            font-size: 10px;
-            color: #b91c1c;
-            font-weight: 700;
-            margin-right: 4px;
-        }
-    `;
-    document.head.appendChild(style);
-
-    // 2. المواد المطلوبة (جميع المواد باستثناء "العلوم" و"صحي")
-    function getRequiredSubjects() {
-        const list = Array.isArray(window.allSubjectsList)
-            ? window.allSubjectsList
-            : ["عربي", "اجنبي", "الرياضيات", "العلوم", "تربية وطنية", "جغرافيا", "صحي"];
-        return list.filter(sub => {
-            const s = String(sub || '').trim();
-            return s !== 'العلوم' && s !== 'صحي';
-        });
-    }
-
-    // 3. فحص هل علامات التلميذ غير مكتملة في سعي/فصل محدد
-    function isStudentIncomplete(studentId, allGrades, examType) {
-        const reqSubs = getRequiredSubjects();
-        const stIdNum = parseInt(studentId, 10);
-
-        for (const sub of reqSubs) {
-            const found = allGrades.find(g =>
-                parseInt(g.studentId, 10) === stIdNum &&
-                String(g.examType || '').trim() === String(examType || '').trim() &&
-                String(g.subject || '').trim() === sub
-            );
-            if (!found || found.score === '' || found.score === null || found.score === undefined || isNaN(parseFloat(found.score))) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    // 4. تطبيق الوميض الأحمر على جدول المعلم
-    async function applyHighlightToTeacherTable() {
-        const tbody = document.getElementById('students-grades-tbody');
-        const examEl = document.getElementById('grades-type-select');
-        if (!tbody || !examEl) return;
-
-        const examType = examEl.value;
-        const allGrades = typeof fetchCloudGrades === 'function' ? await fetchCloudGrades() : [];
-
-        tbody.querySelectorAll('tr').forEach(tr => {
-            const input = tr.querySelector('.student-grade-input');
-            const nameCell = tr.children[1]; // عمود اسم التلميذ الثلاثي
-            if (!input || !nameCell) return;
-
-            const studentId = input.getAttribute('data-id');
-            const rawName = nameCell.getAttribute('data-raw-name') || nameCell.textContent.replace('⚠ غير مكتمل', '').trim();
-            nameCell.setAttribute('data-raw-name', rawName);
-
-            if (isStudentIncomplete(studentId, allGrades, examType)) {
-                nameCell.innerHTML = `<span class="incomplete-student-name">${rawName}</span>`;
-            } else {
-                nameCell.textContent = rawName;
-            }
-        });
-    }
-
-    // 5. تطبيق الوميض الأحمر على جدول المدير
-    async function applyHighlightToAdminTable() {
-        const tbody = document.getElementById('admin-matrix-tbody');
-        const examEl = document.getElementById('admin-view-exam');
-        if (!tbody || !examEl) return;
-
-        const examType = examEl.value;
-        const allGrades = typeof fetchCloudGrades === 'function' ? await fetchCloudGrades() : [];
-
-        tbody.querySelectorAll('tr').forEach(tr => {
-            const chk = tr.querySelector('.rc-sel');
-            const nameCell = tr.children[2]; // عمود اسم التلميذ في كشف المدير
-            if (!chk || !nameCell) return;
-
-            const studentId = chk.value;
-            const rawName = nameCell.getAttribute('data-raw-name') || nameCell.textContent.replace('⚠ غير مكتمل', '').trim();
-            nameCell.setAttribute('data-raw-name', rawName);
-
-            if (isStudentIncomplete(studentId, allGrades, examType)) {
-                nameCell.innerHTML = `<span class="incomplete-student-name">${rawName}</span>`;
-            } else {
-                nameCell.textContent = rawName;
-            }
-        });
-    }
-
-    // 6. ربط الدالة تلقائياً بعد رسم جدول المعلم وجدول المدير وبعد حفظ العلامات
-    if (typeof window.renderStudentsTable === 'function' && !window.renderStudentsTable._incompleteWrapped) {
-        const origRenderStudents = window.renderStudentsTable;
-        window.renderStudentsTable = async function() {
-            const res = await origRenderStudents.apply(this, arguments);
-            await applyHighlightToTeacherTable();
-            return res;
-        };
-        window.renderStudentsTable._incompleteWrapped = true;
-    }
-
-    if (typeof window.renderAdminMatrixTable === 'function' && !window.renderAdminMatrixTable._incompleteWrapped) {
-        const origRenderAdmin = window.renderAdminMatrixTable;
-        window.renderAdminMatrixTable = async function() {
-            const res = await origRenderAdmin.apply(this, arguments);
-            await applyHighlightToAdminTable();
-            return res;
-        };
-        window.renderAdminMatrixTable._incompleteWrapped = true;
-    }
-
-    if (typeof window.saveStudentGrades === 'function' && !window.saveStudentGrades._incompleteWrapped) {
-        const origSave = window.saveStudentGrades;
-        window.saveStudentGrades = async function() {
-            const res = await origSave.apply(this, arguments);
-            await applyHighlightToTeacherTable();
-            return res;
-        };
-        window.saveStudentGrades._incompleteWrapped = true;
-    }
-
-    // 7. تنظيف تكرار زر "القائمة" على الهاتف إن وُجد
-    function cleanDuplicateMenuButtons() {
-        const header = document.querySelector('#main-content-area > header');
-        if (!header) return;
-        const btns = Array.from(header.querySelectorAll('button')).filter(btn =>
-            btn.querySelector('.fa-bars') && (btn.textContent || '').includes('القائمة')
-        );
-        if (btns.length > 1) {
-            btns.slice(1).forEach(b => b.remove());
-        }
-    }
-
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', cleanDuplicateMenuButtons);
-    } else {
-        cleanDuplicateMenuButtons();
-    }
-})();
     </script>
 </body>
 </html>
