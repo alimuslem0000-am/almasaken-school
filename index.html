@@ -656,7 +656,7 @@
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div>
                         <label class="block font-bold mb-1 text-slate-700">اختر الصف والشعبة للرصد:</label>
-                        <select id="grades-grade-select" onchange="renderStudentsTable()" class="p-2 border rounded bg-white outline-none font-semibold w-full"></select>
+                        <select id="grades-grade-select" onchange="refreshGradesSubjectSelect(); renderStudentsTable()" class="p-2 border rounded bg-white outline-none font-semibold w-full"></select>
                     </div>
                     <div>
                         <label class="block font-bold mb-1 text-slate-700">اختر المادة الدراسية:</label>
@@ -1049,23 +1049,14 @@
             "الروضة الثالثة A", "الروضة الثالثة B"
         ];
 
-        const allSubjectsList = [];
-        const KG3_MAX_SCORE = 6;
-        const KG3_SUBJECTS = [
-            "لغة عربية",
-            "لغة انكليزية",
-            "اجتماعي",
-            "بدني جسدي",
-            "فني",
-            "رياضيات الحياة",
-            "علوم"
-        ];
-        const isKg3Grade = g => String(g || '').trim().startsWith('الروضة الثالثة');
-        KG3_SUBJECTS.forEach(sub => {
-            if (!allSubjectsList.includes(sub)) {
-                allSubjectsList.push(sub);
-            }
-        });
+        const allSubjectsList = ["عربي", "اجنبي", "الرياضيات", "العلوم", "تربية وطنية", "جغرافيا", "صحي"];
+
+        // ===== صف الروضة الثالثة: مواد خاصة والعلامة القصوى من 6 =====
+        const KG_MAX_SCORE = 6;
+        const kgSubjectsList = ["عربي", "اجنبي", "اجتماعيات", "بدني جسدي", "فني", "رياضيات الحياة", "علوم"];
+        const isKGGrade = g => /الروضة/.test(String(g || ''));
+        const getSubjectsForGrade = g => isKGGrade(g) ? kgSubjectsList : allSubjectsList;
+        const getAllSubjectsUnion = () => [...allSubjectsList, ...kgSubjectsList.filter(s => !allSubjectsList.includes(s))];
 
         const categoriesMapping = {
             "تعليمية صفية": [
@@ -1128,8 +1119,8 @@
             { name: "Nour", subject: "الرياضيات", grades: ["السادس الأساسي A"], username: "nour_m", password: "nosc@1225" },
             { name: "Rasha Saad", subject: "تربية وطنية", grades: ["الأول الأساسي B", "الثاني الأساسي B", "الأول الأساسي A", "الثاني الأساسي A"], username: "rasha_s", password: "rasa#1225" },
             { name: "Anis Mansour", subject: "جغرافيا", grades: ["الأول الأساسي A", "الثاني الأساسي A", "الأول الأساسي B", "الثاني الأساسي B", "السادس الأساسي A", "الخامس الأساسي A", "الرابع الأساسي A", "الثالث الأساسي A"], username: "anis_m", password: "anma$1225" },
-            { name: "Wafaa Moslem", subject: "اجنبي", subjects: ["اجنبي", "علوم", "رياضيات"], grades: ["الروضة الثالثة A"], username: "wafaa_m", password: "wamo!1225" },
-            { name: "Amira", subject: "عربي", subjects: ["عربي", "اجتماعي", "بدني جسدي", "فني"], grades: ["الروضة الثالثة A"], username: "amira_m", password: "amr@1225" },
+            { name: "Wafaa Moslem", subject: "اجنبي", grades: ["الروضة الثالثة A"], username: "wafaa_m", password: "wamo!1225" },
+            { name: "Amira", subject: "عربي", grades: ["الروضة الثالثة A"], username: "amira_m", password: "amr@1225" },
             { name: "Silva", subject: "صحي", grades: ["السادس الأساسي A", "الرابع الأساسي A", "الثالث الأساسي A", "الخامس الأساسي A"], username: "silva_m", password: "sisc%1225" },
             { name: "Roula Mahfouz", subject: "تربية وطنية", grades: ["الثالث الأساسي A", "الخامس الأساسي A", "الرابع الأساسي A", "السادس الأساسي A"], username: "roula_m", password: "roma&1225" },
             { name: "Banjak", subject: "اجنبي", grades: ["الأول الأساسي B", "الأول الأساسي A"], username: "banjak_m", password: "basc@1225" },
@@ -1255,7 +1246,7 @@
             { id: 1324, name: "شيماء خلف الاحمد", grade: "الثاني الأساسي", section: "B", pwd: "sh1324" },
             { id: 1147, name: "شيماء محمود الحتاوش", grade: "الخامس الأساسي", section: "A", pwd: "sh1147" },
             { id: 1304, name: "صفا علي الصغير", grade: "السادس الأساسي", section: "A", pwd: "s1304" },
-            { id: 919, name: "عامر محمد الحريري", grade: "الروضة الثالثة", section: "A", pwd: "a919" },
+            { id: 919, name: "عامر محمد الحريري", grade: "الروضة الثالثة", section: "B", pwd: "a919" },
             { id: 1303, name: "عباس محمد العيسى", grade: "الأول الأساسي", section: "A", pwd: "a1303" },
             { id: 1325, name: "عبد العظيم عريف العيسى العريف", grade: "الثاني الأساسي", section: "A", pwd: "a1325" },
             { id: 1179, name: "عبد القادر عبد الحميد العوض", grade: "السادس الأساسي", section: "A", pwd: "a1179" },
@@ -1293,9 +1284,9 @@
             { id: 1096, name: "لامار احمد الرحال", grade: "الرابع الأساسي", section: "A", pwd: "l1096" },
             { id: 1162, name: "لمى عبد المنعم الصفو المسلاتي", grade: "السادس الأساسي", section: "A", pwd: "l1162" },
             { id: 1150, name: "ليلى حمزه ساير", grade: "السادس الأساسي", section: "A", pwd: "l1150" },
-            { id: 1295, name: "مادلين ماجد الجاسم", grade: "الروضة الثالثة", section: "A", pwd: "m1295" },
+            { id: 1295, name: "مادلين ماجد الجاسم", grade: "الروضة الثالثة", section: "B", pwd: "m1295" },
             { id: 1334, name: "مالك يوسف الشهاب", grade: "الخامس الأساسي", section: "A", pwd: "m1334" },
-            { id: 1299, name: "ماهر بركات السليمان", grade: "الروضة الثالثة", section: "A", pwd: "m1299" },
+            { id: 1299, name: "ماهر بركات السليمان", grade: "الروضة الثالثة", section: "B", pwd: "m1299" },
             { id: 1333, name: "مايا محمد الحريري", grade: "الخامس الأساسي", section: "A", pwd: "m1333" },
             { id: 1087, name: "محمد احمد الحويجه", grade: "الثالث الأساسي", section: "A", pwd: "m1087" },
             { id: 981, name: "محمد احمد الهلال", grade: "الثاني الأساسي", section: "A", pwd: "m981" },
@@ -1306,7 +1297,7 @@
             { id: 997, name: "محمد خلف الاحمد", grade: "الثاني الأساسي", section: "B", pwd: "m997" },
             { id: 1285, name: "محمد خليل طوش", grade: "الرابع الأساسي", section: "A", pwd: "m1285" },
             { id: 1279, name: "محمد شادي حسين", grade: "الثالث الأساسي", section: "A", pwd: "m1279" },
-            { id: 935, name: "محمد شمس الدين العبدالله", grade: "الروضة الثالثة", section: "A", pwd: "m935" },
+            { id: 935, name: "محمد شمس الدين العبدالله", grade: "الروضة الثالثة", section: "B", pwd: "m935" },
             { id: 1043, name: "محمد عبد الله عثمان", grade: "الثاني الأساسي", section: "B", pwd: "m1043" },
             { id: 1064, name: "محمد عبد المنعم الصفو المسلاتي", grade: "الثالث الأساسي", section: "A", pwd: "m1064" },
             { id: 1256, name: "محمد عبدالله باجوق", grade: "الأول الأساسي", section: "A", pwd: "m1256" },
@@ -1323,8 +1314,6 @@
             { id: 1180, name: "مريم حسن الحتاوش", grade: "السادس الأساسي", section: "A", pwd: "m1180" },
             { id: 1228, name: "مريم فهد الهلال", grade: "الأول الأساسي", section: "B", pwd: "m1228" },
             { id: 1259, name: "ملاك عبدالله باجوق", grade: "الروضة الثالثة", section: "A", pwd: "m1259" },
-            { id: 1379, name: "اسماعيل حسين المحمد", grade: "الروضة الثالثة", section: "A", pwd: "i1259" },
-            { id: 1378, name: "علي حسين المحمد", grade: "الروضة الثالثة", section: "A", pwd: "a1259" },
             { id: 1309, name: "ملاك ماجد الجاسم", grade: "الثاني الأساسي", section: "B", pwd: "m1309" },
             { id: 1152, name: "ملك حسن احمد", grade: "السادس الأساسي", section: "A", pwd: "m1152" },
             { id: 1219, name: "ملك حسين حتاوش", grade: "الروضة الثالثة", section: "A", pwd: "m1219" },
@@ -1732,13 +1721,9 @@
             const teacher = (cand && await staffPasswordOk(u, p, cand.password === p)) ? cand : null;
             if (teacher) {
                 const isAdminUser = teacher.username === 'zainab_a';
-                const teacherSubjects = Array.isArray(teacher.subjects) && teacher.subjects.length
-                    ? teacher.subjects
-                    : [teacher.subject];
                 currentUser = {
                     name: teacher.name,
-                    subject: isAdminUser ? "إشراف عام والتعميمات" : teacherSubjects[0],
-                    subjects: isAdminUser ? allSubjectsList : teacherSubjects,
+                    subject: isAdminUser ? "إشراف عام والتعميمات" : teacher.subject,
                     grades: isAdminUser ? allSchoolGrades : teacher.grades,
                     role: isAdminUser ? 'admin' : 'teacher',
                     username: teacher.username
@@ -1802,12 +1787,9 @@
             document.getElementById('main-sidebar').classList.remove('hidden');
             document.getElementById('main-content-area').classList.remove('hidden');
 
-            const activeSubjectLabel = (currentUser.role === 'teacher' && Array.isArray(currentUser.subjects) && currentUser.subjects.length > 1)
-                ? currentUser.subjects.join(' / ')
-                : currentUser.subject;
             document.getElementById('sidebar-username').innerText = currentUser.name;
-            document.getElementById('sidebar-subject').innerText = activeSubjectLabel;
-            document.getElementById('user-badge').innerText = activeSubjectLabel;
+            document.getElementById('sidebar-subject').innerText = currentUser.subject;
+            document.getElementById('user-badge').innerText = currentUser.subject;
 
             const addHwLink = document.getElementById('add-hw-sidebar-link');
             const studentInfoLink = document.getElementById('student-info-entry-sidebar-link');
@@ -1827,11 +1809,8 @@
                     infoSubjectSelect.innerHTML = allSubjectsList.map(s => `<option value="${s}">${s}</option>`).join('');
                     infoSubjectSelect.disabled = false;
                 } else if (currentUser.role === 'teacher') {
-                    const subs = Array.isArray(currentUser.subjects) && currentUser.subjects.length
-                        ? currentUser.subjects
-                        : [currentUser.subject];
-                    infoSubjectSelect.innerHTML = subs.map(s => `<option value="${s}">${s}</option>`).join('');
-                    infoSubjectSelect.disabled = subs.length <= 1;
+                    infoSubjectSelect.innerHTML = `<option value="${currentUser.subject}">${currentUser.subject}</option>`;
+                    infoSubjectSelect.disabled = true;
                 }
             }
 
@@ -1931,38 +1910,14 @@
             document.getElementById('grades-submenu-icon').classList.toggle('rotate-180');
         }
 
-        function getTeacherSubjectsForGrade(user, gradeStr) {
-            if (!user) return [];
-            if (user.role === 'admin') {
-                return isKg3Grade(gradeStr) ? KG3_SUBJECTS : allSubjectsList;
-            }
-            const baseSubs = Array.isArray(user.subjects) && user.subjects.length
-                ? user.subjects
-                : [user.subject];
-            return baseSubs.filter(Boolean);
-        }
-
-        function syncTeacherSubjectsDropdown() {
-            const gradesSelect = document.getElementById('grades-grade-select');
-            const gradesSubjectSelect = document.getElementById('grades-subject-select');
-            if (!gradesSubjectSelect || !currentUser) return;
-
-            const selectedGrade = gradesSelect ? gradesSelect.value : '';
-            const subs = getTeacherSubjectsForGrade(currentUser, selectedGrade);
-
-            if (isKg3Grade(selectedGrade) && currentUser.role === 'teacher' && subs.length > 1) {
-                gradesSubjectSelect.innerHTML =
-                    `<option value="__ALL_KG3__">كل موادي في الروضة الثالثة (${subs.join(' - ')})</option>` +
-                    subs.map(s => `<option value="${s}">${s}</option>`).join('');
-                gradesSubjectSelect.value = '__ALL_KG3__';
-                gradesSubjectSelect.disabled = false;
-            } else if (currentUser.role === 'admin') {
-                gradesSubjectSelect.innerHTML = allSubjectsList.map(s => `<option value="${s}">${s}</option>`).join('');
-                gradesSubjectSelect.disabled = false;
-            } else {
-                gradesSubjectSelect.innerHTML = subs.map(s => `<option value="${s}">${s}</option>`).join('');
-                gradesSubjectSelect.disabled = subs.length <= 1;
-            }
+        function refreshGradesSubjectSelect() {
+            const sel = document.getElementById('grades-subject-select');
+            const g = document.getElementById('grades-grade-select');
+            if (!sel || !g || !currentUser || currentUser.role !== 'admin') return;
+            const prev = sel.value;
+            const list = getSubjectsForGrade(g.value);
+            sel.innerHTML = list.map(s => `<option value="${s}">${s}</option>`).join('');
+            if (list.includes(prev)) sel.value = prev;
         }
 
         function populateTeacherGrades() {
@@ -1981,13 +1936,7 @@
                 selectFilter.disabled = false;
                 selectFilter.innerHTML = optionsHtml;
             }
-            if (gradesSelect) {
-                gradesSelect.innerHTML = optionsHtml;
-                gradesSelect.onchange = function () {
-                    syncTeacherSubjectsDropdown();
-                    renderStudentsTable();
-                };
-            }
+            if (gradesSelect) gradesSelect.innerHTML = optionsHtml;
             
             if (adminViewGrade) {
                 if (currentUser.role === 'admin') {
@@ -2002,16 +1951,21 @@
                 populateStudentsCheckboxesForModal();
             }
 
-            syncTeacherSubjectsDropdown();
+            if (gradesSubjectSelect) {
+                if (currentUser.role === 'admin') {
+                    gradesSubjectSelect.innerHTML = getSubjectsForGrade(gradesSelect ? gradesSelect.value : '').map(s => `<option value="${s}">${s}</option>`).join('');
+                } else {
+                    let teacherSub = currentUser.subject;
+                    gradesSubjectSelect.innerHTML = `<option value="${teacherSub}">${teacherSub}</option>`;
+                    gradesSubjectSelect.disabled = true; 
+                }
+            }
 
             if (newHwSubject) {
                 if (currentUser.role === 'admin') {
                     newHwSubject.innerHTML = allSubjectsList.map(s => `<option value="${s}">${s}</option>`).join('');
                 } else {
-                    const subs = Array.isArray(currentUser.subjects) && currentUser.subjects.length
-                        ? currentUser.subjects
-                        : [currentUser.subject];
-                    newHwSubject.innerHTML = subs.map(s => `<option value="${s}">${s}</option>`).join('');
+                    newHwSubject.innerHTML = `<option value="${currentUser.subject}">${currentUser.subject}</option>`;
                 }
             }
             
@@ -2861,7 +2815,7 @@
 
         function getMaxScoreForGrade(gradeStr) {
             if (!gradeStr) return 20;
-            if (isKg3Grade(gradeStr)) return KG3_MAX_SCORE;
+            if (isKGGrade(gradeStr)) return KG_MAX_SCORE;
             return isFirstCycleGrade(gradeStr) ? _firstCycleStoreScale : 20;
         }
 
@@ -2869,7 +2823,7 @@
         let _firstCycleScale = 5;        // مقياس رصد المعلم
         let _firstCycleStoreScale = 20;  // مقياس تخزين العلامات في الكشوف والبطاقات
         const isFirstCycleGrade = g => /(الأول|الثاني|الثالث) الأساسي/.test(String(g || ''));
-        const getEntryMaxForGrade = g => isKg3Grade(g) ? KG3_MAX_SCORE : (isFirstCycleGrade(g) ? _firstCycleScale : 20);
+        const getEntryMaxForGrade = g => isKGGrade(g) ? KG_MAX_SCORE : (isFirstCycleGrade(g) ? _firstCycleScale : 20);
         const entryFactor = g => isFirstCycleGrade(g) ? _firstCycleStoreScale / _firstCycleScale : 1;
         const r3 = x => Math.round(x * 1000) / 1000;
         function entryScoreToPct(val, g) {
@@ -2901,10 +2855,10 @@
         function scoreToPercentage(scoreVal, gradeStr = '') {
             const num = parseFloat(scoreVal);
             if (isNaN(num)) return NaN;
-            if (isKg3Grade(gradeStr)) {
-                return Math.round(((num / KG3_MAX_SCORE) * 100) * 100) / 100;
-            }
             const maxScore = getMaxScoreForGrade(gradeStr);
+            if (maxScore === 6) {
+                return Math.round(((num / 6) * 100) * 100) / 100;
+            }
             if (maxScore === 5) {
                 return Math.round(((num / 5) * 100) * 100) / 100;
             }
@@ -3344,19 +3298,6 @@
             }
         }
 
-        function updateKg3MultiRowSummary(row, gradeStr) {
-            if (!row) return;
-            const vals = Array.from(row.querySelectorAll('.student-grade-input'))
-                .map(inp => entryScoreToPct(inp.value, gradeStr))
-                .filter(p => !isNaN(p));
-            const avgPct = vals.length ? Math.round((vals.reduce((a, b) => a + b, 0) / vals.length) * 100) / 100 : NaN;
-            const evalObj = getGradeEvaluation(avgPct);
-            const cell = row.querySelector('.kg3-row-summary');
-            if (cell) {
-                cell.innerHTML = `<span class="px-2.5 py-0.5 rounded text-[11px] font-bold ${evalObj.resultClass}">${isNaN(avgPct) ? '-' : avgPct + '%'} (${evalObj.resultText})</span>`;
-            }
-        }
-
         async function renderStudentsTable() {
             if (!currentUser || (currentUser.role !== 'admin' && currentUser.role !== 'teacher')) return;
 
@@ -3364,7 +3305,6 @@
             const subjectSelect = document.getElementById('grades-subject-select').value;
             const examTypeSelect = document.getElementById('grades-type-select').value;
             const tbody = document.getElementById('students-grades-tbody');
-            const theadRow = document.querySelector('#grades-table-element thead tr');
             const countBadge = document.getElementById('student-count-badge');
             
             let targetGradeName = gradeSelect.replace(/[AB]/g, "").trim();
@@ -3383,81 +3323,6 @@
             
             await loadFirstCycleScale();
             const allGrades = await fetchCloudGrades();
-            const maxForGrade = getEntryMaxForGrade(gradeSelect);
-            const kg3MultiMode = isKg3Grade(gradeSelect) && subjectSelect === '__ALL_KG3__';
-            const activeSubjects = kg3MultiMode ? getTeacherSubjectsForGrade(currentUser, gradeSelect) : [subjectSelect];
-
-            if (kg3MultiMode) {
-                if (theadRow) {
-                    theadRow.innerHTML = `
-                        <th class="p-3">رقم الطالب</th>
-                        <th class="p-3">اسم التلميذ الثلاثي</th>
-                        ${activeSubjects.map(sub => `<th class="p-3 text-center text-purple-900 bg-purple-50 border-r">${sub}<br><span class="text-[10px] text-slate-500">(من ${maxForGrade})</span></th>`).join('')}
-                        <th class="p-3 text-center">المعدل / النتيجة</th>
-                    `;
-                }
-
-                if (filteredStudents.length === 0) {
-                    tbody.innerHTML = `<tr><td colspan="${activeSubjects.length + 3}" class="p-4 text-center text-slate-400 italic">لا توجد سجلات طلاب.</td></tr>`;
-                    return;
-                }
-
-                tbody.innerHTML = filteredStudents.map(st => {
-                    const pcts = [];
-                    const cellsHtml = activeSubjects.map(sub => {
-                        const found = allGrades.find(g =>
-                            g.teacherUsername === currentUser.username &&
-                            g.grade === gradeSelect &&
-                            g.subject === sub &&
-                            g.examType === examTypeSelect &&
-                            parseInt(g.studentId) === st.id
-                        );
-                        const initVal = found ? storedToEntry(found, gradeSelect) : '';
-                        const p = entryScoreToPct(initVal, gradeSelect);
-                        if (!isNaN(p)) pcts.push(p);
-
-                        return `
-                            <td class="p-2 text-center border-r">
-                                <input type="number" min="0" max="${maxForGrade}" step="0.25"
-                                    data-id="${st.id}" data-subject="${sub}"
-                                    oninput="updateKg3MultiRowSummary(this.closest('tr'), '${gradeSelect}')"
-                                    class="student-grade-input w-20 p-1.5 border rounded text-center font-bold"
-                                    value="${initVal}" placeholder="/${maxForGrade}">
-                            </td>
-                        `;
-                    }).join('');
-
-                    const avgPct = pcts.length ? Math.round((pcts.reduce((a, b) => a + b, 0) / pcts.length) * 100) / 100 : NaN;
-                    const evalObj = getGradeEvaluation(avgPct);
-
-                    return `
-                        <tr class="hover:bg-slate-50">
-                            <td class="p-3 font-bold">${st.id}</td>
-                            <td class="p-3 font-semibold text-slate-900">${st.name}</td>
-                            ${cellsHtml}
-                            <td class="p-3 text-center kg3-row-summary">
-                                <span class="px-2.5 py-0.5 rounded text-[11px] font-bold ${evalObj.resultClass}">${isNaN(avgPct) ? '-' : avgPct + '%'} (${evalObj.resultText})</span>
-                            </td>
-                        </tr>
-                    `;
-                }).join('');
-
-                await checkTeacherGradingAccessState();
-                return;
-            }
-
-            if (theadRow) {
-                theadRow.innerHTML = `
-                    <th class="p-3">رقم الطالب</th>
-                    <th class="p-3">اسم التلميذ الثلاثي</th>
-                    <th class="p-3">الصف والشعبة</th>
-                    <th class="p-3">المادة</th>
-                    <th class="p-3">العلامة المرصودة</th>
-                    <th class="p-3 text-center">النتيجة (50%)</th>
-                    <th class="p-3 text-center">التقدير</th>
-                `;
-            }
-
             let savedGrades = {};
             filteredStudents.forEach(st => {
                 let found = allGrades.find(g => g.teacherUsername === currentUser.username && g.grade === gradeSelect && g.subject === subjectSelect && g.examType === examTypeSelect && parseInt(g.studentId) === st.id);
@@ -3471,6 +3336,7 @@
 
             tbody.innerHTML = filteredStudents.map(st => {
                 const initVal = savedGrades[st.id] !== undefined ? savedGrades[st.id] : '';
+                const maxForGrade = getEntryMaxForGrade(gradeSelect);
                 const initPct = entryScoreToPct(initVal, gradeSelect);
                 const evalObj = getGradeEvaluation(initPct);
                 return `
@@ -3480,7 +3346,7 @@
                         <td class="p-3">${st.grade} (${st.section})</td>
                         <td class="p-3 text-purple-900 font-bold">${subjectSelect} <span class="text-[10px] text-slate-500">(من ${maxForGrade})</span></td>
                         <td class="p-3">
-                            <input type="number" min="0" max="${maxForGrade}" step="0.25" oninput="updateLiveGradeRowEval(this)" class="student-grade-input w-24 p-1.5 border rounded text-center font-bold" data-id="${st.id}" data-subject="${subjectSelect}" value="${initVal}" placeholder="/${maxForGrade}">
+                            <input type="number" min="0" max="${maxForGrade}" step="0.25" oninput="updateLiveGradeRowEval(this)" class="student-grade-input w-24 p-1.5 border rounded text-center font-bold" data-id="${st.id}" value="${initVal}" placeholder="/${maxForGrade}">
                             <span class="live-conv text-[11px] font-bold text-emerald-700 mr-2">${entryConvText(initVal, gradeSelect)}</span>
                         </td>
                         <td class="p-3 text-center">
@@ -3508,18 +3374,12 @@
             const typeSelect = document.getElementById('grades-type-select').value;
             const inputs = document.querySelectorAll('.student-grade-input');
             
-            const kg3MultiMode = isKg3Grade(gradeSelect) && subjectSelect === '__ALL_KG3__';
-            const subjectsToSave = kg3MultiMode ? getTeacherSubjectsForGrade(currentUser, gradeSelect) : [subjectSelect];
-
+            let gradesMap = {};
             let allSchoolGradesData = await fetchCloudGrades();
             const currentTimestamp = getCurrentFormattedDateTime();
 
             await loadFirstCycleScale();
             const entryMax = getEntryMaxForGrade(gradeSelect);
-
-            const gradesBySubject = {};
-            subjectsToSave.forEach(s => gradesBySubject[s] = {});
-
             for (const input of inputs) {
                 if (input.value === '') continue;
                 const n = parseFloat(input.value);
@@ -3527,49 +3387,33 @@
                     alert(`العلامة "${input.value}" غير صحيحة، يجب أن تكون بين 0 و ${entryMax}.`);
                     return;
                 }
-                const subName = input.getAttribute('data-subject') || subjectSelect;
-                if (!gradesBySubject[subName]) gradesBySubject[subName] = {};
-                gradesBySubject[subName][input.getAttribute('data-id')] = entryToStored(input.value, gradeSelect);
+                gradesMap[input.getAttribute('data-id')] = entryToStored(input.value, gradeSelect);
             }
 
+            const prevMatchingGrades = allSchoolGradesData.filter(g => g.teacherUsername === currentUser.username && g.grade === gradeSelect && g.subject === subjectSelect && g.examType === typeSelect);
+            allSchoolGradesData = allSchoolGradesData.filter(g => !(g.teacherUsername === currentUser.username && g.grade === gradeSelect && g.subject === subjectSelect && g.examType === typeSelect));
+            
             let targetGradeName = gradeSelect.replace(/[AB]/g, "").trim();
             let targetSection = gradeSelect.includes(" B") ? "B" : "A";
-            const classStudents = schoolStudentsDatabase.filter(s => {
+
+            schoolStudentsDatabase.filter(s => {
                 let stGradeBase = s.grade.trim();
                 let matchGrade = (stGradeBase === targetGradeName || targetGradeName.includes(stGradeBase));
                 if (!matchGrade) return false;
                 if (s.section && s.section !== targetSection) return false;
                 return true;
+            }).forEach(st => {
+                if (gradesMap[st.id] !== undefined) {
+                    const prevRec = prevMatchingGrades.find(g => parseInt(g.studentId) === st.id);
+                    const scoreUnchanged = prevRec && String(prevRec.score) === String(gradesMap[st.id]) && prevRec.timestamp;
+                    allSchoolGradesData.push({
+                        teacherName: currentUser.name, teacherUsername: currentUser.username,
+                        subject: subjectSelect, studentId: st.id, studentName: st.name,
+                        grade: gradeSelect, examType: typeSelect, score: gradesMap[st.id], scaleMax: isKGGrade(gradeSelect) ? KG_MAX_SCORE : (isFirstCycleGrade(gradeSelect) ? _firstCycleStoreScale : 20), scale20: isKGGrade(gradeSelect) ? false : !(isFirstCycleGrade(gradeSelect) && _firstCycleStoreScale === 5),
+                        timestamp: scoreUnchanged ? prevRec.timestamp : currentTimestamp
+                    });
+                }
             });
-
-            for (const subName of subjectsToSave) {
-                const subMap = gradesBySubject[subName] || {};
-                const prevMatchingGrades = allSchoolGradesData.filter(g =>
-                    g.teacherUsername === currentUser.username &&
-                    g.grade === gradeSelect &&
-                    g.subject === subName &&
-                    g.examType === typeSelect
-                );
-                allSchoolGradesData = allSchoolGradesData.filter(g => !(
-                    g.teacherUsername === currentUser.username &&
-                    g.grade === gradeSelect &&
-                    g.subject === subName &&
-                    g.examType === typeSelect
-                ));
-
-                classStudents.forEach(st => {
-                    if (subMap[st.id] !== undefined) {
-                        const prevRec = prevMatchingGrades.find(g => parseInt(g.studentId) === st.id);
-                        const scoreUnchanged = prevRec && String(prevRec.score) === String(subMap[st.id]) && prevRec.timestamp;
-                        allSchoolGradesData.push({
-                            teacherName: currentUser.name, teacherUsername: currentUser.username,
-                            subject: subName, studentId: st.id, studentName: st.name,
-                            grade: gradeSelect, examType: typeSelect, score: subMap[st.id], scaleMax: isFirstCycleGrade(gradeSelect) ? _firstCycleStoreScale : 20, scale20: !(isFirstCycleGrade(gradeSelect) && _firstCycleStoreScale === 5),
-                            timestamp: scoreUnchanged ? prevRec.timestamp : currentTimestamp
-                        });
-                    }
-                });
-            }
 
             const ok = await updateCloudGrades(allSchoolGradesData);
             alert(ok ? 'تم حفظ العلامات بنجاح!' : 'تم الحفظ محلياً.');
@@ -3582,14 +3426,7 @@
             const subjectScores = {};
             const subjectTimestamps = {};
 
-            const isKg3 = isKg3Grade(`${st.grade || ''} ${st.section || ''}`);
-            const activeSubList = isKg3 ? KG3_SUBJECTS : allSubjectsList;
-            allSubjectsList.forEach(sub => {
-                if (!activeSubList.includes(sub)) {
-                    subjectScores[sub] = '-';
-                    subjectTimestamps[sub] = '';
-                    return;
-                }
+            getSubjectsForGrade(st.grade).forEach(sub => {
                 const f = stGrades.find(g => g.subject === sub);
                 if (f && f.score !== '' && f.score !== null && !isNaN(parseFloat(f.score))) {
                     const numVal = parseFloat(f.score);
@@ -3657,8 +3494,9 @@
             let targetStudents = gradeSelect === 'all_grades' ? [...schoolStudentsDatabase] : schoolStudentsDatabase.filter(s => `${s.grade} ${s.section}` === gradeSelect);
             const allGrades = await fetchCloudGrades();
 
+            const matrixCols = gradeSelect === 'all_grades' ? getAllSubjectsUnion() : getSubjectsForGrade(gradeSelect);
             let csvContent = "\uFEFFرقم الطالب,اسم التلميذ,الصف,السعي";
-            allSubjectsList.forEach(sub => csvContent += `,${sub}`);
+            matrixCols.forEach(sub => csvContent += `,${sub}`);
             csvContent += ",المجموع,المعدل (%),النتيجة,التقدير,الترتيب\n";
 
             const rankMap = computeMatrixRankMap(targetStudents, allGrades, examSelect);
@@ -3667,8 +3505,8 @@
                 const m = computeMatrixStudentMetrics(st, allGrades, examSelect);
                 const rankLabel = m.pct !== null ? (rankMap[st.id] || '-') : '-';
                 let row = `${st.id},"${st.name}","${st.grade} (${st.section})","${examSelect}"`;
-                allSubjectsList.forEach(sub => {
-                    row += `,${m.subjectScores[sub]}`;
+                matrixCols.forEach(sub => {
+                    row += `,${m.subjectScores[sub] === undefined ? '-' : m.subjectScores[sub]}`;
                 });
                 row += `,${m.totalText},"${m.avgText}","${m.evalObj.resultText}","${m.evalObj.appreciationText}","${rankLabel}"\n`;
                 csvContent += row;
@@ -3691,6 +3529,7 @@
             const tbody = document.getElementById('admin-matrix-tbody');
             const adminCountBadge = document.getElementById('admin-student-count-badge');
 
+            const matrixCols = gradeSelect === 'all_grades' ? getAllSubjectsUnion() : getSubjectsForGrade(gradeSelect);
             let filteredStudents = gradeSelect === 'all_grades' ? [...schoolStudentsDatabase] : schoolStudentsDatabase.filter(s => `${s.grade} ${s.section}` === gradeSelect);
             adminCountBadge.innerText = `${filteredStudents.length} طالب / طالبة`;
 
@@ -3698,7 +3537,7 @@
             const rankMap = computeMatrixRankMap(filteredStudents, allGrades, examSelect);
 
             let theadHtml = `<th class="p-3 w-8"><input type="checkbox" onchange="toggleAllCardSel(this)" title="تحديد الكل"></th><th class="p-3">رقم الطالب</th><th class="p-3">اسم التلميذ</th><th class="p-3">الصف</th><th class="p-3">السعي</th>`;
-            allSubjectsList.forEach(sub => theadHtml += `<th class="p-3 text-center bg-purple-50 text-purple-900 border-r">${sub}</th>`);
+            matrixCols.forEach(sub => theadHtml += `<th class="p-3 text-center bg-purple-50 text-purple-900 border-r">${sub}</th>`);
             thead.innerHTML = theadHtml + `
                 <th class="p-3 text-center bg-amber-50 text-amber-900 border-r">المجموع</th>
                 <th class="p-3 text-center bg-indigo-50 text-indigo-900 border-r">المعدل (%)</th>
@@ -3709,7 +3548,7 @@
             `;
 
             if (filteredStudents.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="${allSubjectsList.length + 11}" class="p-4 text-center text-slate-400">لا توجد بيانات.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="${matrixCols.length + 11}" class="p-4 text-center text-slate-400">لا توجد بيانات.</td></tr>`;
                 return;
             }
 
@@ -3717,8 +3556,8 @@
                 const m = computeMatrixStudentMetrics(st, allGrades, examSelect);
                 const rankLabel = m.pct !== null ? (rankMap[st.id] || '-') : '-';
                 let row = `<tr class="hover:bg-slate-50"><td class="p-3"><input type="checkbox" class="rc-sel" value="${st.id}"></td><td class="p-3 font-bold">${st.id}</td><td class="p-3 font-semibold">${st.name}</td><td class="p-3">${st.grade} (${st.section})</td><td class="p-3">${examSelect}</td>`;
-                allSubjectsList.forEach(sub => {
-                    const val = m.subjectScores[sub];
+                matrixCols.forEach(sub => {
+                    const val = m.subjectScores[sub] === undefined ? '-' : m.subjectScores[sub];
                     const ts = m.subjectTimestamps ? m.subjectTimestamps[sub] : '';
                     const tsHtml = (val !== '-' && ts)
                         ? `<div class="text-[9.5px] font-semibold text-slate-500 mt-1 leading-tight bg-slate-100/90 rounded px-1.5 py-0.5 border border-slate-200/80" title="تاريخ ووقت الرصد: ${ts}"><i class="fa-regular fa-clock ml-0.5 text-purple-700"></i>${ts}</div>`
@@ -3806,6 +3645,10 @@
             ['العلوم', 'علوم الحياة والأرض'], ['جغرافيا', 'جغرافيا'],
             ['تربية وطنية', 'تربية وطنية وتنشئة مدنية'], ['صحي', 'صحي']
         ];
+        const CARD_SUBJECTS_KG = [
+            ['عربي', 'لغة عربية'], ['اجنبي', 'لغة إنكليزية'], ['اجتماعيات', 'اجتماعيات'],
+            ['بدني جسدي', 'بدني جسدي'], ['فني', 'فني'], ['رياضيات الحياة', 'رياضيات الحياة'], ['علوم', 'علوم']
+        ];
         let _cardsList = [];
 
         const cardNum = v => (v === undefined || v === null || v === '' || isNaN(parseFloat(v))) ? null : parseFloat(v);
@@ -3819,13 +3662,11 @@
             const w = parseFloat(document.getElementById('card-weight').value) || 0.5;
             // معدل الفصل = معدل السعيين × (1 - w) + امتحان الفصل × w
             const term = (a, e) => (a !== null && e !== null) ? a * (1 - w) + e * w : (a !== null ? a : e);
-            const isKg3Card = isKg3Grade(`${st.grade || ''} ${st.section || ''}`);
-            const cardList = isKg3Card ? KG3_SUBJECTS.map(s => [s, s]) : CARD_SUBJECTS;
             const rows = [];
-            cardList.forEach(([key, label]) => {
+            (isKGGrade(st.grade) ? CARD_SUBJECTS_KG : CARD_SUBJECTS).forEach(([key, label]) => {
                 const s1 = get(key, 'سعي أول'), s2 = get(key, 'سعي ثاني'), e1 = get(key, 'فصل أول');
                 const s3 = get(key, 'سعي ثالث'), s4 = get(key, 'سعي رابع'), e2 = get(key, 'فصل ثاني');
-                if (!isKg3Card && key === 'صحي' && [s1, s2, e1, s3, s4, e2].every(x => x === null)) return;
+                if (key === 'صحي' && [s1, s2, e1, s3, s4, e2].every(x => x === null)) return;
                 const a1 = cardAvg([s1, s2]), a2 = cardAvg([s3, s4]);
                 const t1 = term(a1, e1), t2 = term(a2, e2);
                 rows.push({ label, max, v: [s1, s2, a1, e1, t1, s3, s4, a2, e2, t2, cardAvg([t1, t2])] });
@@ -4658,8 +4499,9 @@ body{display:block!important;background:#ddd!important;margin:0}.rc-page{margin:
 
     // 3. فحص هل علامات التلميذ غير مكتملة في سعي/فصل محدد
     function isStudentIncomplete(studentId, allGrades, examType) {
-        const reqSubs = getRequiredSubjects();
         const stIdNum = parseInt(studentId, 10);
+        const stRec = (typeof schoolStudentsDatabase !== 'undefined') ? schoolStudentsDatabase.find(s => s.id === stIdNum) : null;
+        const reqSubs = (stRec && isKGGrade(stRec.grade)) ? kgSubjectsList : getRequiredSubjects();
 
         for (const sub of reqSubs) {
             const found = allGrades.find(g =>
