@@ -727,9 +727,11 @@
             </div>
 
             <!-- قسم الملاحظات التربوية والسلوكية الخاصة بالتلميذ (المنفصل تماماً عن الواجبات) -->
-            <div class="bg-white/95 backdrop-blur rounded-lg shadow-sm border-2 border-purple-600/30 p-6 space-y-4 text-xs">
-                <h3 class="font-bold text-purple-900 text-base flex items-center gap-2 border-b pb-3">
+            <div id="student-behaviors-section" class="bg-white/95 backdrop-blur rounded-lg shadow-sm border-2 border-purple-600/30 p-6 space-y-4 text-xs">
+                <h3 class="font-bold text-purple-900 text-base flex items-center gap-2 border-b pb-3 flex-wrap">
                     <i class="fa-solid fa-comment-dots text-purple-700 text-lg"></i> الملاحظات التربوية والسلوكية الواردة من المعلمين:
+                    <span id="student-behaviors-count" class="hidden bg-purple-900 text-white px-2.5 py-0.5 rounded-full text-[11px] font-bold"></span>
+                    <span id="student-behaviors-new-count" class="hidden bg-red-600 text-white px-2.5 py-0.5 rounded-full text-[11px] font-bold animate-pulse"></span>
                 </h3>
                 <div id="student-behaviors-list-container" class="space-y-3">
                     <p class="text-slate-400 italic">لا توجد ملاحظات تربوية أو سلوكية مسجلة حتى الآن.</p>
@@ -1047,7 +1049,23 @@
             "الروضة الثالثة A", "الروضة الثالثة B"
         ];
 
-        const allSubjectsList = ["عربي", "اجنبي", "الرياضيات", "العلوم", "تربية وطنية", "جغرافيا", "صحي"];
+        const allSubjectsList = [];
+        const KG3_MAX_SCORE = 6;
+        const KG3_SUBJECTS = [
+            "لغة عربية",
+            "لغة انكليزية",
+            "اجتماعي",
+            "بدني جسدي",
+            "فني",
+            "رياضيات الحياة",
+            "علوم"
+        ];
+        const isKg3Grade = g => String(g || '').trim().startsWith('الروضة الثالثة');
+        KG3_SUBJECTS.forEach(sub => {
+            if (!allSubjectsList.includes(sub)) {
+                allSubjectsList.push(sub);
+            }
+        });
 
         const categoriesMapping = {
             "تعليمية صفية": [
@@ -1110,8 +1128,8 @@
             { name: "Nour", subject: "الرياضيات", grades: ["السادس الأساسي A"], username: "nour_m", password: "nosc@1225" },
             { name: "Rasha Saad", subject: "تربية وطنية", grades: ["الأول الأساسي B", "الثاني الأساسي B", "الأول الأساسي A", "الثاني الأساسي A"], username: "rasha_s", password: "rasa#1225" },
             { name: "Anis Mansour", subject: "جغرافيا", grades: ["الأول الأساسي A", "الثاني الأساسي A", "الأول الأساسي B", "الثاني الأساسي B", "السادس الأساسي A", "الخامس الأساسي A", "الرابع الأساسي A", "الثالث الأساسي A"], username: "anis_m", password: "anma$1225" },
-            { name: "Wafaa Moslem", subject: "اجنبي", grades: ["الروضة الثالثة A"], username: "wafaa_m", password: "wamo!1225" },
-            { name: "Amira", subject: "عربي", grades: ["الروضة الثالثة A"], username: "amira_m", password: "amr@1225" },
+            { name: "Wafaa Moslem", subject: "اجنبي", subjects: ["اجنبي", "علوم", "رياضيات"], grades: ["الروضة الثالثة A"], username: "wafaa_m", password: "wamo!1225" },
+            { name: "Amira", subject: "عربي", subjects: ["عربي", "اجتماعي", "بدني جسدي", "فني"], grades: ["الروضة الثالثة A"], username: "amira_m", password: "amr@1225" },
             { name: "Silva", subject: "صحي", grades: ["السادس الأساسي A", "الرابع الأساسي A", "الثالث الأساسي A", "الخامس الأساسي A"], username: "silva_m", password: "sisc%1225" },
             { name: "Roula Mahfouz", subject: "تربية وطنية", grades: ["الثالث الأساسي A", "الخامس الأساسي A", "الرابع الأساسي A", "السادس الأساسي A"], username: "roula_m", password: "roma&1225" },
             { name: "Banjak", subject: "اجنبي", grades: ["الأول الأساسي B", "الأول الأساسي A"], username: "banjak_m", password: "basc@1225" },
@@ -1237,7 +1255,7 @@
             { id: 1324, name: "شيماء خلف الاحمد", grade: "الثاني الأساسي", section: "B", pwd: "sh1324" },
             { id: 1147, name: "شيماء محمود الحتاوش", grade: "الخامس الأساسي", section: "A", pwd: "sh1147" },
             { id: 1304, name: "صفا علي الصغير", grade: "السادس الأساسي", section: "A", pwd: "s1304" },
-            { id: 919, name: "عامر محمد الحريري", grade: "الروضة الثالثة", section: "B", pwd: "a919" },
+            { id: 919, name: "عامر محمد الحريري", grade: "الروضة الثالثة", section: "A", pwd: "a919" },
             { id: 1303, name: "عباس محمد العيسى", grade: "الأول الأساسي", section: "A", pwd: "a1303" },
             { id: 1325, name: "عبد العظيم عريف العيسى العريف", grade: "الثاني الأساسي", section: "A", pwd: "a1325" },
             { id: 1179, name: "عبد القادر عبد الحميد العوض", grade: "السادس الأساسي", section: "A", pwd: "a1179" },
@@ -1275,9 +1293,9 @@
             { id: 1096, name: "لامار احمد الرحال", grade: "الرابع الأساسي", section: "A", pwd: "l1096" },
             { id: 1162, name: "لمى عبد المنعم الصفو المسلاتي", grade: "السادس الأساسي", section: "A", pwd: "l1162" },
             { id: 1150, name: "ليلى حمزه ساير", grade: "السادس الأساسي", section: "A", pwd: "l1150" },
-            { id: 1295, name: "مادلين ماجد الجاسم", grade: "الروضة الثالثة", section: "B", pwd: "m1295" },
+            { id: 1295, name: "مادلين ماجد الجاسم", grade: "الروضة الثالثة", section: "A", pwd: "m1295" },
             { id: 1334, name: "مالك يوسف الشهاب", grade: "الخامس الأساسي", section: "A", pwd: "m1334" },
-            { id: 1299, name: "ماهر بركات السليمان", grade: "الروضة الثالثة", section: "B", pwd: "m1299" },
+            { id: 1299, name: "ماهر بركات السليمان", grade: "الروضة الثالثة", section: "A", pwd: "m1299" },
             { id: 1333, name: "مايا محمد الحريري", grade: "الخامس الأساسي", section: "A", pwd: "m1333" },
             { id: 1087, name: "محمد احمد الحويجه", grade: "الثالث الأساسي", section: "A", pwd: "m1087" },
             { id: 981, name: "محمد احمد الهلال", grade: "الثاني الأساسي", section: "A", pwd: "m981" },
@@ -1288,7 +1306,7 @@
             { id: 997, name: "محمد خلف الاحمد", grade: "الثاني الأساسي", section: "B", pwd: "m997" },
             { id: 1285, name: "محمد خليل طوش", grade: "الرابع الأساسي", section: "A", pwd: "m1285" },
             { id: 1279, name: "محمد شادي حسين", grade: "الثالث الأساسي", section: "A", pwd: "m1279" },
-            { id: 935, name: "محمد شمس الدين العبدالله", grade: "الروضة الثالثة", section: "B", pwd: "m935" },
+            { id: 935, name: "محمد شمس الدين العبدالله", grade: "الروضة الثالثة", section: "A", pwd: "m935" },
             { id: 1043, name: "محمد عبد الله عثمان", grade: "الثاني الأساسي", section: "B", pwd: "m1043" },
             { id: 1064, name: "محمد عبد المنعم الصفو المسلاتي", grade: "الثالث الأساسي", section: "A", pwd: "m1064" },
             { id: 1256, name: "محمد عبدالله باجوق", grade: "الأول الأساسي", section: "A", pwd: "m1256" },
@@ -1305,6 +1323,8 @@
             { id: 1180, name: "مريم حسن الحتاوش", grade: "السادس الأساسي", section: "A", pwd: "m1180" },
             { id: 1228, name: "مريم فهد الهلال", grade: "الأول الأساسي", section: "B", pwd: "m1228" },
             { id: 1259, name: "ملاك عبدالله باجوق", grade: "الروضة الثالثة", section: "A", pwd: "m1259" },
+            { id: 1379, name: "اسماعيل حسين المحمد", grade: "الروضة الثالثة", section: "A", pwd: "i1259" },
+            { id: 1378, name: "علي حسين المحمد", grade: "الروضة الثالثة", section: "A", pwd: "a1259" },
             { id: 1309, name: "ملاك ماجد الجاسم", grade: "الثاني الأساسي", section: "B", pwd: "m1309" },
             { id: 1152, name: "ملك حسن احمد", grade: "السادس الأساسي", section: "A", pwd: "m1152" },
             { id: 1219, name: "ملك حسين حتاوش", grade: "الروضة الثالثة", section: "A", pwd: "m1219" },
@@ -1712,9 +1732,13 @@
             const teacher = (cand && await staffPasswordOk(u, p, cand.password === p)) ? cand : null;
             if (teacher) {
                 const isAdminUser = teacher.username === 'zainab_a';
+                const teacherSubjects = Array.isArray(teacher.subjects) && teacher.subjects.length
+                    ? teacher.subjects
+                    : [teacher.subject];
                 currentUser = {
                     name: teacher.name,
-                    subject: isAdminUser ? "إشراف عام والتعميمات" : teacher.subject,
+                    subject: isAdminUser ? "إشراف عام والتعميمات" : teacherSubjects[0],
+                    subjects: isAdminUser ? allSubjectsList : teacherSubjects,
                     grades: isAdminUser ? allSchoolGrades : teacher.grades,
                     role: isAdminUser ? 'admin' : 'teacher',
                     username: teacher.username
@@ -1778,9 +1802,12 @@
             document.getElementById('main-sidebar').classList.remove('hidden');
             document.getElementById('main-content-area').classList.remove('hidden');
 
+            const activeSubjectLabel = (currentUser.role === 'teacher' && Array.isArray(currentUser.subjects) && currentUser.subjects.length > 1)
+                ? currentUser.subjects.join(' / ')
+                : currentUser.subject;
             document.getElementById('sidebar-username').innerText = currentUser.name;
-            document.getElementById('sidebar-subject').innerText = currentUser.subject;
-            document.getElementById('user-badge').innerText = currentUser.subject;
+            document.getElementById('sidebar-subject').innerText = activeSubjectLabel;
+            document.getElementById('user-badge').innerText = activeSubjectLabel;
 
             const addHwLink = document.getElementById('add-hw-sidebar-link');
             const studentInfoLink = document.getElementById('student-info-entry-sidebar-link');
@@ -1800,8 +1827,11 @@
                     infoSubjectSelect.innerHTML = allSubjectsList.map(s => `<option value="${s}">${s}</option>`).join('');
                     infoSubjectSelect.disabled = false;
                 } else if (currentUser.role === 'teacher') {
-                    infoSubjectSelect.innerHTML = `<option value="${currentUser.subject}">${currentUser.subject}</option>`;
-                    infoSubjectSelect.disabled = true;
+                    const subs = Array.isArray(currentUser.subjects) && currentUser.subjects.length
+                        ? currentUser.subjects
+                        : [currentUser.subject];
+                    infoSubjectSelect.innerHTML = subs.map(s => `<option value="${s}">${s}</option>`).join('');
+                    infoSubjectSelect.disabled = subs.length <= 1;
                 }
             }
 
@@ -1901,6 +1931,40 @@
             document.getElementById('grades-submenu-icon').classList.toggle('rotate-180');
         }
 
+        function getTeacherSubjectsForGrade(user, gradeStr) {
+            if (!user) return [];
+            if (user.role === 'admin') {
+                return isKg3Grade(gradeStr) ? KG3_SUBJECTS : allSubjectsList;
+            }
+            const baseSubs = Array.isArray(user.subjects) && user.subjects.length
+                ? user.subjects
+                : [user.subject];
+            return baseSubs.filter(Boolean);
+        }
+
+        function syncTeacherSubjectsDropdown() {
+            const gradesSelect = document.getElementById('grades-grade-select');
+            const gradesSubjectSelect = document.getElementById('grades-subject-select');
+            if (!gradesSubjectSelect || !currentUser) return;
+
+            const selectedGrade = gradesSelect ? gradesSelect.value : '';
+            const subs = getTeacherSubjectsForGrade(currentUser, selectedGrade);
+
+            if (isKg3Grade(selectedGrade) && currentUser.role === 'teacher' && subs.length > 1) {
+                gradesSubjectSelect.innerHTML =
+                    `<option value="__ALL_KG3__">كل موادي في الروضة الثالثة (${subs.join(' - ')})</option>` +
+                    subs.map(s => `<option value="${s}">${s}</option>`).join('');
+                gradesSubjectSelect.value = '__ALL_KG3__';
+                gradesSubjectSelect.disabled = false;
+            } else if (currentUser.role === 'admin') {
+                gradesSubjectSelect.innerHTML = allSubjectsList.map(s => `<option value="${s}">${s}</option>`).join('');
+                gradesSubjectSelect.disabled = false;
+            } else {
+                gradesSubjectSelect.innerHTML = subs.map(s => `<option value="${s}">${s}</option>`).join('');
+                gradesSubjectSelect.disabled = subs.length <= 1;
+            }
+        }
+
         function populateTeacherGrades() {
             if (!currentUser || currentUser.role === 'student' || currentUser.role === 'parent') return;
             const selectFilter = document.getElementById('filter-grade');
@@ -1917,7 +1981,13 @@
                 selectFilter.disabled = false;
                 selectFilter.innerHTML = optionsHtml;
             }
-            if (gradesSelect) gradesSelect.innerHTML = optionsHtml;
+            if (gradesSelect) {
+                gradesSelect.innerHTML = optionsHtml;
+                gradesSelect.onchange = function () {
+                    syncTeacherSubjectsDropdown();
+                    renderStudentsTable();
+                };
+            }
             
             if (adminViewGrade) {
                 if (currentUser.role === 'admin') {
@@ -1932,21 +2002,16 @@
                 populateStudentsCheckboxesForModal();
             }
 
-            if (gradesSubjectSelect) {
-                if (currentUser.role === 'admin') {
-                    gradesSubjectSelect.innerHTML = allSubjectsList.map(s => `<option value="${s}">${s}</option>`).join('');
-                } else {
-                    let teacherSub = currentUser.subject;
-                    gradesSubjectSelect.innerHTML = `<option value="${teacherSub}">${teacherSub}</option>`;
-                    gradesSubjectSelect.disabled = true; 
-                }
-            }
+            syncTeacherSubjectsDropdown();
 
             if (newHwSubject) {
                 if (currentUser.role === 'admin') {
                     newHwSubject.innerHTML = allSubjectsList.map(s => `<option value="${s}">${s}</option>`).join('');
                 } else {
-                    newHwSubject.innerHTML = `<option value="${currentUser.subject}">${currentUser.subject}</option>`;
+                    const subs = Array.isArray(currentUser.subjects) && currentUser.subjects.length
+                        ? currentUser.subjects
+                        : [currentUser.subject];
+                    newHwSubject.innerHTML = subs.map(s => `<option value="${s}">${s}</option>`).join('');
                 }
             }
             
@@ -2557,7 +2622,7 @@
                 const stId = currentUser.studentData ? currentUser.studentData.id : null;
                 return cleanList.filter(h => {
                     if (h.isBehaviorRecord) {
-                        return h.targetStudentIds && h.targetStudentIds.includes(stId);
+                        return getBehaviorsForStudent([h], currentUser.studentData).length > 0;
                     }
                     if (h.targetAudience === 'teachers') return false;
                     if (h.targetAudience === 'class_homework') {
@@ -2579,7 +2644,148 @@
             const notifText = document.getElementById('notification-text-content');
             if (!notifText) return;
             const relevantHws = filterNotificationsForCurrentUser(allHomeworks);
-            notifText.innerText = relevantHws.length > 0 ? `لديك ${relevantHws.length} إشعار أو تعميم جديد!` : `لا توجد تعميمات جديدة`;
+            let unreadNotes = 0;
+            if (currentUser && (currentUser.role === 'student' || currentUser.role === 'parent') && currentUser.studentData) {
+                unreadNotes = getBehaviorsForStudent(relevantHws, currentUser.studentData).filter(b => !(b.viewedBy || []).includes(currentUser.studentData.name)).length;
+            }
+            if (unreadNotes > 0) notifText.innerText = `لديك ${unreadNotes} ملاحظة جديدة من المعلمين!`;
+            else notifText.innerText = relevantHws.length > 0 ? `لديك ${relevantHws.length} إشعار أو تعميم جديد!` : `لا توجد تعميمات جديدة`;
+        }
+
+        /* ===== عرض الملاحظات التربوية والسلوكية عند التلميذ / ولي الأمر ===== */
+        function escHtml(v) {
+            return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        function getBehaviorsForStudent(list, student) {
+            if (!student || !Array.isArray(list)) return [];
+            return list.filter(h => {
+                if (!h || h.isBehaviorRecord !== true || !h.targetStudentIds) return false;
+                const ids = Array.isArray(h.targetStudentIds) ? h.targetStudentIds : Object.values(h.targetStudentIds);
+                return ids.some(id => String(id) === String(student.id));
+            });
+        }
+
+        function behaviorCategoryStyle(cat) {
+            if (cat === 'ملاحظات ايجابية') return { box: 'bg-emerald-50 border-emerald-300', head: 'text-emerald-900', chip: 'bg-emerald-200 text-emerald-950', icon: 'fa-face-smile text-emerald-600' };
+            if (cat === 'سلوكية صفية') return { box: 'bg-red-50 border-red-300', head: 'text-red-900', chip: 'bg-red-200 text-red-950', icon: 'fa-triangle-exclamation text-red-600' };
+            if (cat === 'تعليمية صفية') return { box: 'bg-blue-50 border-blue-300', head: 'text-blue-900', chip: 'bg-blue-200 text-blue-950', icon: 'fa-book-open text-blue-600' };
+            if (cat === 'ملاحظات بيان الرسوب') return { box: 'bg-orange-50 border-orange-300', head: 'text-orange-900', chip: 'bg-orange-200 text-orange-950', icon: 'fa-clipboard-list text-orange-600' };
+            return { box: 'bg-purple-50/70 border-purple-200', head: 'text-purple-900', chip: 'bg-purple-200 text-purple-950', icon: 'fa-comment-dots text-purple-600' };
+        }
+
+        function buildBehaviorCardHtml(b, isNew, pdfMapName) {
+            const st = behaviorCategoryStyle(b.category);
+            const newBadge = isNew ? `<span class="bg-red-600 text-white px-2 py-0.5 rounded-full text-[10px] font-extrabold animate-pulse">جديد</span>` : '';
+            const pdfBtn = b.pdfUrl ? `<div class="pt-1"><button type="button" onclick="downloadOrOpenPdf(window.${pdfMapName}['${escHtml(b.id)}'], 'Behavior_Doc.pdf')" class="bg-red-600 text-white font-bold px-3 py-1 rounded text-[10px] cursor-pointer"><i class="fa-solid fa-file-pdf ml-1"></i> تحميل ملف الملاحظة PDF</button></div>` : '';
+            return `
+                <div class="${st.box} border p-3 rounded-lg space-y-1.5 shadow-xs ${isNew ? 'ring-2 ring-red-400' : ''}">
+                    <div class="flex justify-between items-center ${st.head} font-bold border-b pb-1 text-[11px] flex-wrap gap-1">
+                        <span class="flex items-center gap-1.5">${newBadge}<i class="fa-solid ${st.icon}"></i> المعلم: ${escHtml(b.teacher)} (${escHtml(b.subject)}) - الفئة: [${escHtml(b.category)}]</span>
+                        <span class="${st.chip} px-2 py-0.5 rounded">${escHtml(b.timestamp)}</span>
+                    </div>
+                    <div class="text-slate-900 font-bold text-xs"><i class="fa-solid fa-tag text-amber-600 ml-1"></i> ${escHtml(b.type)}</div>
+                    <p class="text-slate-700 leading-relaxed" style="white-space:pre-line">${escHtml(b.desc)}</p>
+                    ${pdfBtn}
+                </div>`;
+        }
+
+        function showNewNotesBanner(count) {
+            let el = document.getElementById('new-notes-banner');
+            if (!el) {
+                el = document.createElement('div');
+                el.id = 'new-notes-banner';
+                el.className = 'fixed top-3 left-1/2 -translate-x-1/2 z-[9999] bg-purple-900 text-white px-5 py-3 rounded-xl shadow-2xl flex items-center gap-4 text-xs font-bold border-2 border-amber-400 no-print';
+                document.body.appendChild(el);
+            }
+            el.innerHTML = `
+                <i class="fa-solid fa-bell text-amber-300 text-base animate-bounce"></i>
+                <span>وصلتك ${count} ملاحظة ${count === 1 ? 'جديدة' : 'جديدة'} من المعلمين</span>
+                <button type="button" onclick="document.getElementById('student-behaviors-section').scrollIntoView({behavior:'smooth',block:'start'});document.getElementById('new-notes-banner').remove();" class="bg-amber-400 hover:bg-amber-500 text-slate-900 px-3 py-1 rounded font-extrabold cursor-pointer">عرض الملاحظات</button>
+                <button type="button" onclick="document.getElementById('new-notes-banner').remove()" class="text-white/80 hover:text-white cursor-pointer" title="إغلاق"><i class="fa-solid fa-xmark"></i></button>`;
+        }
+
+        async function renderStudentBehaviorsSection(student, allHomeworks) {
+            const container = document.getElementById('student-behaviors-list-container');
+            if (!container || !student) return;
+            const behaviors = getBehaviorsForStudent(allHomeworks, student);
+            const isViewer = currentUser && (currentUser.role === 'student' || currentUser.role === 'parent');
+            const viewerLabel = student.name;
+            const countEl = document.getElementById('student-behaviors-count');
+            const newCountEl = document.getElementById('student-behaviors-new-count');
+
+            if (!window._sessionNewNoteIds) window._sessionNewNoteIds = {};
+            if (isViewer) {
+                behaviors.forEach(b => {
+                    if (!(b.viewedBy || []).includes(viewerLabel)) window._sessionNewNoteIds[String(b.id)] = true;
+                });
+            }
+            const newOnes = behaviors.filter(b => window._sessionNewNoteIds[String(b.id)]);
+
+            if (countEl) {
+                if (behaviors.length) { countEl.innerText = `${behaviors.length} ملاحظة`; countEl.classList.remove('hidden'); }
+                else countEl.classList.add('hidden');
+            }
+            if (newCountEl) {
+                if (newOnes.length) { newCountEl.innerText = `${newOnes.length} جديدة`; newCountEl.classList.remove('hidden'); }
+                else newCountEl.classList.add('hidden');
+            }
+
+            if (behaviors.length === 0) {
+                container.innerHTML = `<p class="text-slate-400 italic">لا توجد ملاحظات تربوية أو سلوكية مسجلة حتى الآن.</p>`;
+                return;
+            }
+
+            window._behaviorPdfsMap = {};
+            behaviors.forEach(b => { if (b.pdfUrl) window._behaviorPdfsMap[String(b.id)] = b.pdfUrl; });
+            container.innerHTML = behaviors.slice().reverse().map(b => buildBehaviorCardHtml(b, !!window._sessionNewNoteIds[String(b.id)], '_behaviorPdfsMap')).join('');
+
+            if (!isViewer) return;
+            const portalEl = document.getElementById('student-report-view');
+            const portalVisible = portalEl && !portalEl.classList.contains('hidden');
+            const unreadNow = behaviors.filter(b => !(b.viewedBy || []).includes(viewerLabel));
+
+            if (unreadNow.length && !portalVisible) {
+                // التلميذ في صفحة أخرى: إظهار تنبيه فقط، ولا تُعتبر مقروءة بعد
+                showNewNotesBanner(unreadNow.length);
+                return;
+            }
+            if (unreadNow.length && portalVisible) {
+                const bannerKey = unreadNow.map(b => b.id).join(',');
+                if (window._lastBannerKey !== bannerKey && window._notesFirstRenderDone) showNewNotesBanner(unreadNow.length);
+                window._lastBannerKey = bannerKey;
+                if (!window._notesFirstRenderDone) showNewNotesBanner(unreadNow.length);
+                // تسجيل أن التلميذ/ولي الأمر اطّلع على الملاحظات
+                try {
+                    const fresh = await fetchCloudHomeworks();
+                    let changed = false;
+                    fresh.forEach(h => {
+                        if (h.isBehaviorRecord && getBehaviorsForStudent([h], student).length) {
+                            if (!h.viewedBy) h.viewedBy = [];
+                            if (!h.viewedBy.includes(viewerLabel)) { h.viewedBy.push(viewerLabel); changed = true; }
+                        }
+                    });
+                    if (changed) await updateCloudHomeworks(fresh);
+                } catch (e) { console.warn('تعذّر تسجيل الاطلاع على الملاحظات', e); }
+            }
+            window._notesFirstRenderDone = true;
+            await checkNotificationsIndicator();
+        }
+
+        function startLiveBehaviorsListener() {
+            if (window._behaviorsListenerOn) return;
+            if (!currentUser || (currentUser.role !== 'student' && currentUser.role !== 'parent')) return;
+            if (typeof dbRef === 'undefined' || !dbRef || typeof dbRef.on !== 'function') return;
+            window._behaviorsListenerOn = true;
+            window._notesFirstRenderDone = false;
+            dbRef.on('value', async (snap) => {
+                try {
+                    if (!currentUser || !currentUser.studentData) return;
+                    const clean = sanitizeHomeworksList(snap.val());
+                    await renderStudentBehaviorsSection(currentUser.studentData, clean);
+                    await checkNotificationsIndicator();
+                } catch (e) { console.warn('تحديث الملاحظات الفوري', e); }
+            });
         }
 
         async function renderStudentPortal(student) {
@@ -2594,25 +2800,8 @@
             await checkNotificationsIndicator();
             const allHomeworks = await fetchCloudHomeworks();
             
-            const studentBehaviorsContainer = document.getElementById('student-behaviors-list-container');
-            if (studentBehaviorsContainer) {
-                const studentBehaviors = allHomeworks.filter(h => h.isBehaviorRecord === true && h.targetStudentIds && h.targetStudentIds.includes(student.id));
-                if (studentBehaviors.length === 0) {
-                    studentBehaviorsContainer.innerHTML = `<p class="text-slate-400 italic">لا توجد ملاحظات تربوية أو سلوكية مسجلة حتى الآن.</p>`;
-                } else {
-                    studentBehaviorsContainer.innerHTML = studentBehaviors.slice().reverse().map(b => `
-                        <div class="bg-purple-50/70 border border-purple-200 p-3 rounded-lg space-y-1.5 shadow-xs">
-                            <div class="flex justify-between items-center text-purple-900 font-bold border-b pb-1 text-[11px]">
-                                <span>المعلم: ${b.teacher} (${b.subject}) - الفئة: [${b.category}]</span>
-                                <span class="bg-purple-200 text-purple-950 px-2 py-0.5 rounded">${b.timestamp}</span>
-                            </div>
-                            <div class="text-slate-900 font-bold text-xs"><i class="fa-solid fa-tag text-amber-600 ml-1"></i> ${b.type}</div>
-                            <p class="text-slate-700 leading-relaxed">${b.desc}</p>
-                            ${b.pdfUrl ? `<div class="pt-1"><button type="button" onclick="downloadOrOpenPdf('${b.pdfUrl}', 'Behavior_Doc.pdf')" class="bg-red-600 text-white font-bold px-3 py-1 rounded text-[10px] cursor-pointer"><i class="fa-solid fa-file-pdf ml-1"></i> تحميل ملف الملاحظة PDF</button></div>` : ''}
-                        </div>
-                    `).join('');
-                }
-            }
+            await renderStudentBehaviorsSection(student, allHomeworks);
+            startLiveBehaviorsListener();
 
             const currentMonthObj = monthsList[studentMonthIndex];
             document.getElementById('student-calendar-header-title').innerText = currentMonthObj.name;
@@ -2672,6 +2861,7 @@
 
         function getMaxScoreForGrade(gradeStr) {
             if (!gradeStr) return 20;
+            if (isKg3Grade(gradeStr)) return KG3_MAX_SCORE;
             return isFirstCycleGrade(gradeStr) ? _firstCycleStoreScale : 20;
         }
 
@@ -2679,7 +2869,7 @@
         let _firstCycleScale = 5;        // مقياس رصد المعلم
         let _firstCycleStoreScale = 20;  // مقياس تخزين العلامات في الكشوف والبطاقات
         const isFirstCycleGrade = g => /(الأول|الثاني|الثالث) الأساسي/.test(String(g || ''));
-        const getEntryMaxForGrade = g => isFirstCycleGrade(g) ? _firstCycleScale : 20;
+        const getEntryMaxForGrade = g => isKg3Grade(g) ? KG3_MAX_SCORE : (isFirstCycleGrade(g) ? _firstCycleScale : 20);
         const entryFactor = g => isFirstCycleGrade(g) ? _firstCycleStoreScale / _firstCycleScale : 1;
         const r3 = x => Math.round(x * 1000) / 1000;
         function entryScoreToPct(val, g) {
@@ -2711,6 +2901,9 @@
         function scoreToPercentage(scoreVal, gradeStr = '') {
             const num = parseFloat(scoreVal);
             if (isNaN(num)) return NaN;
+            if (isKg3Grade(gradeStr)) {
+                return Math.round(((num / KG3_MAX_SCORE) * 100) * 100) / 100;
+            }
             const maxScore = getMaxScoreForGrade(gradeStr);
             if (maxScore === 5) {
                 return Math.round(((num / 5) * 100) * 100) / 100;
@@ -3086,6 +3279,11 @@
             } else {
                 const isAdmin = currentUser && currentUser.role === 'admin';
                 listEl.innerHTML = relevantHws.slice().reverse().map((hw) => {
+                    if (hw.isBehaviorRecord) {
+                        const isViewerRole = currentUser && (currentUser.role === 'student' || currentUser.role === 'parent');
+                        const goBtn = isViewerRole ? `<div class="pt-1"><button type="button" onclick="closeNotificationsModal();showTab('student-report-view');setTimeout(()=>{const e=document.getElementById('student-behaviors-section');if(e)e.scrollIntoView({behavior:'smooth'});},250)" class="bg-purple-900 text-white font-bold px-3 py-1 rounded text-[11px] cursor-pointer"><i class="fa-solid fa-arrow-left ml-1"></i> عرض في بطاقة التلميذ</button></div>` : '';
+                        return buildBehaviorCardHtml(hw, false, '_notifPdfsMap').replace(/(<\/div>\s*)$/, goBtn + '$1');
+                    }
                     const gradeBadge = isAdmin
                         ? `<span class="bg-purple-900 text-white px-2.5 py-0.5 rounded text-[11px] font-extrabold"><i class="fa-solid fa-graduation-cap ml-1"></i> الصف: ${hw.grade || 'جميع الصفوف'}</span>`
                         : `<span class="text-[11px] text-slate-600 font-bold">الصف: ${hw.grade || 'جميع الصفوف'}</span>`;
@@ -3146,6 +3344,19 @@
             }
         }
 
+        function updateKg3MultiRowSummary(row, gradeStr) {
+            if (!row) return;
+            const vals = Array.from(row.querySelectorAll('.student-grade-input'))
+                .map(inp => entryScoreToPct(inp.value, gradeStr))
+                .filter(p => !isNaN(p));
+            const avgPct = vals.length ? Math.round((vals.reduce((a, b) => a + b, 0) / vals.length) * 100) / 100 : NaN;
+            const evalObj = getGradeEvaluation(avgPct);
+            const cell = row.querySelector('.kg3-row-summary');
+            if (cell) {
+                cell.innerHTML = `<span class="px-2.5 py-0.5 rounded text-[11px] font-bold ${evalObj.resultClass}">${isNaN(avgPct) ? '-' : avgPct + '%'} (${evalObj.resultText})</span>`;
+            }
+        }
+
         async function renderStudentsTable() {
             if (!currentUser || (currentUser.role !== 'admin' && currentUser.role !== 'teacher')) return;
 
@@ -3153,6 +3364,7 @@
             const subjectSelect = document.getElementById('grades-subject-select').value;
             const examTypeSelect = document.getElementById('grades-type-select').value;
             const tbody = document.getElementById('students-grades-tbody');
+            const theadRow = document.querySelector('#grades-table-element thead tr');
             const countBadge = document.getElementById('student-count-badge');
             
             let targetGradeName = gradeSelect.replace(/[AB]/g, "").trim();
@@ -3171,6 +3383,81 @@
             
             await loadFirstCycleScale();
             const allGrades = await fetchCloudGrades();
+            const maxForGrade = getEntryMaxForGrade(gradeSelect);
+            const kg3MultiMode = isKg3Grade(gradeSelect) && subjectSelect === '__ALL_KG3__';
+            const activeSubjects = kg3MultiMode ? getTeacherSubjectsForGrade(currentUser, gradeSelect) : [subjectSelect];
+
+            if (kg3MultiMode) {
+                if (theadRow) {
+                    theadRow.innerHTML = `
+                        <th class="p-3">رقم الطالب</th>
+                        <th class="p-3">اسم التلميذ الثلاثي</th>
+                        ${activeSubjects.map(sub => `<th class="p-3 text-center text-purple-900 bg-purple-50 border-r">${sub}<br><span class="text-[10px] text-slate-500">(من ${maxForGrade})</span></th>`).join('')}
+                        <th class="p-3 text-center">المعدل / النتيجة</th>
+                    `;
+                }
+
+                if (filteredStudents.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="${activeSubjects.length + 3}" class="p-4 text-center text-slate-400 italic">لا توجد سجلات طلاب.</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = filteredStudents.map(st => {
+                    const pcts = [];
+                    const cellsHtml = activeSubjects.map(sub => {
+                        const found = allGrades.find(g =>
+                            g.teacherUsername === currentUser.username &&
+                            g.grade === gradeSelect &&
+                            g.subject === sub &&
+                            g.examType === examTypeSelect &&
+                            parseInt(g.studentId) === st.id
+                        );
+                        const initVal = found ? storedToEntry(found, gradeSelect) : '';
+                        const p = entryScoreToPct(initVal, gradeSelect);
+                        if (!isNaN(p)) pcts.push(p);
+
+                        return `
+                            <td class="p-2 text-center border-r">
+                                <input type="number" min="0" max="${maxForGrade}" step="0.25"
+                                    data-id="${st.id}" data-subject="${sub}"
+                                    oninput="updateKg3MultiRowSummary(this.closest('tr'), '${gradeSelect}')"
+                                    class="student-grade-input w-20 p-1.5 border rounded text-center font-bold"
+                                    value="${initVal}" placeholder="/${maxForGrade}">
+                            </td>
+                        `;
+                    }).join('');
+
+                    const avgPct = pcts.length ? Math.round((pcts.reduce((a, b) => a + b, 0) / pcts.length) * 100) / 100 : NaN;
+                    const evalObj = getGradeEvaluation(avgPct);
+
+                    return `
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-3 font-bold">${st.id}</td>
+                            <td class="p-3 font-semibold text-slate-900">${st.name}</td>
+                            ${cellsHtml}
+                            <td class="p-3 text-center kg3-row-summary">
+                                <span class="px-2.5 py-0.5 rounded text-[11px] font-bold ${evalObj.resultClass}">${isNaN(avgPct) ? '-' : avgPct + '%'} (${evalObj.resultText})</span>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+
+                await checkTeacherGradingAccessState();
+                return;
+            }
+
+            if (theadRow) {
+                theadRow.innerHTML = `
+                    <th class="p-3">رقم الطالب</th>
+                    <th class="p-3">اسم التلميذ الثلاثي</th>
+                    <th class="p-3">الصف والشعبة</th>
+                    <th class="p-3">المادة</th>
+                    <th class="p-3">العلامة المرصودة</th>
+                    <th class="p-3 text-center">النتيجة (50%)</th>
+                    <th class="p-3 text-center">التقدير</th>
+                `;
+            }
+
             let savedGrades = {};
             filteredStudents.forEach(st => {
                 let found = allGrades.find(g => g.teacherUsername === currentUser.username && g.grade === gradeSelect && g.subject === subjectSelect && g.examType === examTypeSelect && parseInt(g.studentId) === st.id);
@@ -3184,7 +3471,6 @@
 
             tbody.innerHTML = filteredStudents.map(st => {
                 const initVal = savedGrades[st.id] !== undefined ? savedGrades[st.id] : '';
-                const maxForGrade = getEntryMaxForGrade(gradeSelect);
                 const initPct = entryScoreToPct(initVal, gradeSelect);
                 const evalObj = getGradeEvaluation(initPct);
                 return `
@@ -3194,7 +3480,7 @@
                         <td class="p-3">${st.grade} (${st.section})</td>
                         <td class="p-3 text-purple-900 font-bold">${subjectSelect} <span class="text-[10px] text-slate-500">(من ${maxForGrade})</span></td>
                         <td class="p-3">
-                            <input type="number" min="0" max="${maxForGrade}" step="0.25" oninput="updateLiveGradeRowEval(this)" class="student-grade-input w-24 p-1.5 border rounded text-center font-bold" data-id="${st.id}" value="${initVal}" placeholder="/${maxForGrade}">
+                            <input type="number" min="0" max="${maxForGrade}" step="0.25" oninput="updateLiveGradeRowEval(this)" class="student-grade-input w-24 p-1.5 border rounded text-center font-bold" data-id="${st.id}" data-subject="${subjectSelect}" value="${initVal}" placeholder="/${maxForGrade}">
                             <span class="live-conv text-[11px] font-bold text-emerald-700 mr-2">${entryConvText(initVal, gradeSelect)}</span>
                         </td>
                         <td class="p-3 text-center">
@@ -3222,12 +3508,18 @@
             const typeSelect = document.getElementById('grades-type-select').value;
             const inputs = document.querySelectorAll('.student-grade-input');
             
-            let gradesMap = {};
+            const kg3MultiMode = isKg3Grade(gradeSelect) && subjectSelect === '__ALL_KG3__';
+            const subjectsToSave = kg3MultiMode ? getTeacherSubjectsForGrade(currentUser, gradeSelect) : [subjectSelect];
+
             let allSchoolGradesData = await fetchCloudGrades();
             const currentTimestamp = getCurrentFormattedDateTime();
 
             await loadFirstCycleScale();
             const entryMax = getEntryMaxForGrade(gradeSelect);
+
+            const gradesBySubject = {};
+            subjectsToSave.forEach(s => gradesBySubject[s] = {});
+
             for (const input of inputs) {
                 if (input.value === '') continue;
                 const n = parseFloat(input.value);
@@ -3235,33 +3527,49 @@
                     alert(`العلامة "${input.value}" غير صحيحة، يجب أن تكون بين 0 و ${entryMax}.`);
                     return;
                 }
-                gradesMap[input.getAttribute('data-id')] = entryToStored(input.value, gradeSelect);
+                const subName = input.getAttribute('data-subject') || subjectSelect;
+                if (!gradesBySubject[subName]) gradesBySubject[subName] = {};
+                gradesBySubject[subName][input.getAttribute('data-id')] = entryToStored(input.value, gradeSelect);
             }
 
-            const prevMatchingGrades = allSchoolGradesData.filter(g => g.teacherUsername === currentUser.username && g.grade === gradeSelect && g.subject === subjectSelect && g.examType === typeSelect);
-            allSchoolGradesData = allSchoolGradesData.filter(g => !(g.teacherUsername === currentUser.username && g.grade === gradeSelect && g.subject === subjectSelect && g.examType === typeSelect));
-            
             let targetGradeName = gradeSelect.replace(/[AB]/g, "").trim();
             let targetSection = gradeSelect.includes(" B") ? "B" : "A";
-
-            schoolStudentsDatabase.filter(s => {
+            const classStudents = schoolStudentsDatabase.filter(s => {
                 let stGradeBase = s.grade.trim();
                 let matchGrade = (stGradeBase === targetGradeName || targetGradeName.includes(stGradeBase));
                 if (!matchGrade) return false;
                 if (s.section && s.section !== targetSection) return false;
                 return true;
-            }).forEach(st => {
-                if (gradesMap[st.id] !== undefined) {
-                    const prevRec = prevMatchingGrades.find(g => parseInt(g.studentId) === st.id);
-                    const scoreUnchanged = prevRec && String(prevRec.score) === String(gradesMap[st.id]) && prevRec.timestamp;
-                    allSchoolGradesData.push({
-                        teacherName: currentUser.name, teacherUsername: currentUser.username,
-                        subject: subjectSelect, studentId: st.id, studentName: st.name,
-                        grade: gradeSelect, examType: typeSelect, score: gradesMap[st.id], scaleMax: isFirstCycleGrade(gradeSelect) ? _firstCycleStoreScale : 20, scale20: !(isFirstCycleGrade(gradeSelect) && _firstCycleStoreScale === 5),
-                        timestamp: scoreUnchanged ? prevRec.timestamp : currentTimestamp
-                    });
-                }
             });
+
+            for (const subName of subjectsToSave) {
+                const subMap = gradesBySubject[subName] || {};
+                const prevMatchingGrades = allSchoolGradesData.filter(g =>
+                    g.teacherUsername === currentUser.username &&
+                    g.grade === gradeSelect &&
+                    g.subject === subName &&
+                    g.examType === typeSelect
+                );
+                allSchoolGradesData = allSchoolGradesData.filter(g => !(
+                    g.teacherUsername === currentUser.username &&
+                    g.grade === gradeSelect &&
+                    g.subject === subName &&
+                    g.examType === typeSelect
+                ));
+
+                classStudents.forEach(st => {
+                    if (subMap[st.id] !== undefined) {
+                        const prevRec = prevMatchingGrades.find(g => parseInt(g.studentId) === st.id);
+                        const scoreUnchanged = prevRec && String(prevRec.score) === String(subMap[st.id]) && prevRec.timestamp;
+                        allSchoolGradesData.push({
+                            teacherName: currentUser.name, teacherUsername: currentUser.username,
+                            subject: subName, studentId: st.id, studentName: st.name,
+                            grade: gradeSelect, examType: typeSelect, score: subMap[st.id], scaleMax: isFirstCycleGrade(gradeSelect) ? _firstCycleStoreScale : 20, scale20: !(isFirstCycleGrade(gradeSelect) && _firstCycleStoreScale === 5),
+                            timestamp: scoreUnchanged ? prevRec.timestamp : currentTimestamp
+                        });
+                    }
+                });
+            }
 
             const ok = await updateCloudGrades(allSchoolGradesData);
             alert(ok ? 'تم حفظ العلامات بنجاح!' : 'تم الحفظ محلياً.');
@@ -3274,7 +3582,14 @@
             const subjectScores = {};
             const subjectTimestamps = {};
 
+            const isKg3 = isKg3Grade(`${st.grade || ''} ${st.section || ''}`);
+            const activeSubList = isKg3 ? KG3_SUBJECTS : allSubjectsList;
             allSubjectsList.forEach(sub => {
+                if (!activeSubList.includes(sub)) {
+                    subjectScores[sub] = '-';
+                    subjectTimestamps[sub] = '';
+                    return;
+                }
                 const f = stGrades.find(g => g.subject === sub);
                 if (f && f.score !== '' && f.score !== null && !isNaN(parseFloat(f.score))) {
                     const numVal = parseFloat(f.score);
@@ -3504,11 +3819,13 @@
             const w = parseFloat(document.getElementById('card-weight').value) || 0.5;
             // معدل الفصل = معدل السعيين × (1 - w) + امتحان الفصل × w
             const term = (a, e) => (a !== null && e !== null) ? a * (1 - w) + e * w : (a !== null ? a : e);
+            const isKg3Card = isKg3Grade(`${st.grade || ''} ${st.section || ''}`);
+            const cardList = isKg3Card ? KG3_SUBJECTS.map(s => [s, s]) : CARD_SUBJECTS;
             const rows = [];
-            CARD_SUBJECTS.forEach(([key, label]) => {
+            cardList.forEach(([key, label]) => {
                 const s1 = get(key, 'سعي أول'), s2 = get(key, 'سعي ثاني'), e1 = get(key, 'فصل أول');
                 const s3 = get(key, 'سعي ثالث'), s4 = get(key, 'سعي رابع'), e2 = get(key, 'فصل ثاني');
-                if (key === 'صحي' && [s1, s2, e1, s3, s4, e2].every(x => x === null)) return;
+                if (!isKg3Card && key === 'صحي' && [s1, s2, e1, s3, s4, e2].every(x => x === null)) return;
                 const a1 = cardAvg([s1, s2]), a2 = cardAvg([s3, s4]);
                 const t1 = term(a1, e1), t2 = term(a2, e2);
                 rows.push({ label, max, v: [s1, s2, a1, e1, t1, s3, s4, a2, e2, t2, cardAvg([t1, t2])] });
