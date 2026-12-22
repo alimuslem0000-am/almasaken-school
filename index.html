@@ -684,6 +684,7 @@
                         <i class="fa-solid fa-users text-purple-900 text-base"></i>
                         <span class="font-bold text-purple-900 text-sm">إجمالي عدد الطلاب في الشعبة المختارة:</span>
                         <span id="student-count-badge" class="bg-purple-900 text-white px-3 py-1 rounded-full font-bold text-xs">0 طالب</span>
+                        <span id="grades-matrix-hint" class="hidden bg-amber-100 text-amber-900 border border-amber-300 px-3 py-1 rounded-full font-bold text-[11px]"><i class="fa-solid fa-table-cells ml-1"></i> رصد موحّد: جميع موادك في جدول واحد مع حفظ واحد</span>
                     </div>
                 </div>
                 <table class="w-full text-right border-collapse" id="grades-table-element">
@@ -1053,7 +1054,7 @@
 
         // ===== صف الروضة الثالثة: مواد خاصة والعلامة القصوى من 6 =====
         const KG_MAX_SCORE = 6;
-        const kgSubjectsList = ["عربي", "اجنبي", "اجتماعيات", "بدني جسدي", "فني", "رياضيات الحياة", "علوم"];
+        const kgSubjectsList = ["عربي", "اجنبي", "العلوم", "الرياضيات", "اجتماعي", "بدني جسدي", "فني"];
         const isKGGrade = g => /الروضة/.test(String(g || ''));
         const getSubjectsForGrade = g => isKGGrade(g) ? kgSubjectsList : allSubjectsList;
         const getAllSubjectsUnion = () => [...allSubjectsList, ...kgSubjectsList.filter(s => !allSubjectsList.includes(s))];
@@ -1119,8 +1120,8 @@
             { name: "Nour", subject: "الرياضيات", grades: ["السادس الأساسي A"], username: "nour_m", password: "nosc@1225" },
             { name: "Rasha Saad", subject: "تربية وطنية", grades: ["الأول الأساسي B", "الثاني الأساسي B", "الأول الأساسي A", "الثاني الأساسي A"], username: "rasha_s", password: "rasa#1225" },
             { name: "Anis Mansour", subject: "جغرافيا", grades: ["الأول الأساسي A", "الثاني الأساسي A", "الأول الأساسي B", "الثاني الأساسي B", "السادس الأساسي A", "الخامس الأساسي A", "الرابع الأساسي A", "الثالث الأساسي A"], username: "anis_m", password: "anma$1225" },
-            { name: "Wafaa Moslem", subject: "اجنبي", grades: ["الروضة الثالثة A"], username: "wafaa_m", password: "wamo!1225" },
-            { name: "Amira", subject: "عربي", grades: ["الروضة الثالثة A"], username: "amira_m", password: "amr@1225" },
+            { name: "Wafaa Moslem", subject: "اجنبي", subjects: ["اجنبي", "العلوم", "الرياضيات"], grades: ["الروضة الثالثة A"], username: "wafaa_m", password: "wamo!1225" },
+            { name: "Amira", subject: "عربي", subjects: ["عربي", "اجتماعي", "بدني جسدي", "فني"], grades: ["الروضة الثالثة A"], username: "amira_m", password: "amr@1225" },
             { name: "Silva", subject: "صحي", grades: ["السادس الأساسي A", "الرابع الأساسي A", "الثالث الأساسي A", "الخامس الأساسي A"], username: "silva_m", password: "sisc%1225" },
             { name: "Roula Mahfouz", subject: "تربية وطنية", grades: ["الثالث الأساسي A", "الخامس الأساسي A", "الرابع الأساسي A", "السادس الأساسي A"], username: "roula_m", password: "roma&1225" },
             { name: "Banjak", subject: "اجنبي", grades: ["الأول الأساسي B", "الأول الأساسي A"], username: "banjak_m", password: "basc@1225" },
@@ -1140,6 +1141,8 @@
             { id: 1282, name: "احمد ابراهيم المرعي", grade: "الثالث الأساسي", section: "A", pwd: "a1282" },
             { id: 1312, name: "أحمد ايمن عليوي", grade: "الثاني الأساسي", section: "B", pwd: "a1312" },
             { id: 1301, name: "احمد خضر الحسن", grade: "الروضة الثالثة", section: "A", pwd: "a1301" },
+            { id: 1379, name: "اسماعيل حسين المحمد", grade: "الروضة الثالثة", section: "A", pwd: "i1379" },
+            { id: 1378, name: "علي حسين المحمد", grade: "الروضة الثالثة", section: "A", pwd: "a1378" },
             { id: 1244, name: "أحمد زعيان المحمد", grade: "الأول الأساسي", section: "A", pwd: "a1244" },
             { id: 1355, name: "أحمد عبدالمنعم رجب", grade: "الأول الأساسي", section: "B", pwd: "a1355" },
             { id: 957, name: "أحمد فادي المطير", grade: "الأول الأساسي", section: "A", pwd: "a957" },
@@ -1246,7 +1249,7 @@
             { id: 1324, name: "شيماء خلف الاحمد", grade: "الثاني الأساسي", section: "B", pwd: "sh1324" },
             { id: 1147, name: "شيماء محمود الحتاوش", grade: "الخامس الأساسي", section: "A", pwd: "sh1147" },
             { id: 1304, name: "صفا علي الصغير", grade: "السادس الأساسي", section: "A", pwd: "s1304" },
-            { id: 919, name: "عامر محمد الحريري", grade: "الروضة الثالثة", section: "B", pwd: "a919" },
+            { id: 919, name: "عامر محمد الحريري", grade: "الروضة الثالثة", section: "A", pwd: "a919" },
             { id: 1303, name: "عباس محمد العيسى", grade: "الأول الأساسي", section: "A", pwd: "a1303" },
             { id: 1325, name: "عبد العظيم عريف العيسى العريف", grade: "الثاني الأساسي", section: "A", pwd: "a1325" },
             { id: 1179, name: "عبد القادر عبد الحميد العوض", grade: "السادس الأساسي", section: "A", pwd: "a1179" },
@@ -1284,9 +1287,9 @@
             { id: 1096, name: "لامار احمد الرحال", grade: "الرابع الأساسي", section: "A", pwd: "l1096" },
             { id: 1162, name: "لمى عبد المنعم الصفو المسلاتي", grade: "السادس الأساسي", section: "A", pwd: "l1162" },
             { id: 1150, name: "ليلى حمزه ساير", grade: "السادس الأساسي", section: "A", pwd: "l1150" },
-            { id: 1295, name: "مادلين ماجد الجاسم", grade: "الروضة الثالثة", section: "B", pwd: "m1295" },
+            { id: 1295, name: "مادلين ماجد الجاسم", grade: "الروضة الثالثة", section: "A", pwd: "m1295" },
             { id: 1334, name: "مالك يوسف الشهاب", grade: "الخامس الأساسي", section: "A", pwd: "m1334" },
-            { id: 1299, name: "ماهر بركات السليمان", grade: "الروضة الثالثة", section: "B", pwd: "m1299" },
+            { id: 1299, name: "ماهر بركات السليمان", grade: "الروضة الثالثة", section: "A", pwd: "m1299" },
             { id: 1333, name: "مايا محمد الحريري", grade: "الخامس الأساسي", section: "A", pwd: "m1333" },
             { id: 1087, name: "محمد احمد الحويجه", grade: "الثالث الأساسي", section: "A", pwd: "m1087" },
             { id: 981, name: "محمد احمد الهلال", grade: "الثاني الأساسي", section: "A", pwd: "m981" },
@@ -1297,7 +1300,7 @@
             { id: 997, name: "محمد خلف الاحمد", grade: "الثاني الأساسي", section: "B", pwd: "m997" },
             { id: 1285, name: "محمد خليل طوش", grade: "الرابع الأساسي", section: "A", pwd: "m1285" },
             { id: 1279, name: "محمد شادي حسين", grade: "الثالث الأساسي", section: "A", pwd: "m1279" },
-            { id: 935, name: "محمد شمس الدين العبدالله", grade: "الروضة الثالثة", section: "B", pwd: "m935" },
+            { id: 935, name: "محمد شمس الدين العبدالله", grade: "الروضة الثالثة", section: "A", pwd: "m935" },
             { id: 1043, name: "محمد عبد الله عثمان", grade: "الثاني الأساسي", section: "B", pwd: "m1043" },
             { id: 1064, name: "محمد عبد المنعم الصفو المسلاتي", grade: "الثالث الأساسي", section: "A", pwd: "m1064" },
             { id: 1256, name: "محمد عبدالله باجوق", grade: "الأول الأساسي", section: "A", pwd: "m1256" },
@@ -1364,6 +1367,14 @@
         });
 
         let currentUser = null;
+
+        function getTeacherSubjectsList(userObj) {
+            if (!userObj) return [];
+            if (Array.isArray(userObj.subjects) && userObj.subjects.length > 0) return userObj.subjects;
+            if (userObj.subject && userObj.subject !== 'manager') return [userObj.subject];
+            return [];
+        }
+
 
         function setSecureSession(userObj) {
             const token = btoa(encodeURIComponent(JSON.stringify({ ...userObj, time: Date.now() })));
@@ -1721,9 +1732,11 @@
             const teacher = (cand && await staffPasswordOk(u, p, cand.password === p)) ? cand : null;
             if (teacher) {
                 const isAdminUser = teacher.username === 'zainab_a';
+                const tSubs = Array.isArray(teacher.subjects) && teacher.subjects.length > 0 ? teacher.subjects : [teacher.subject];
                 currentUser = {
                     name: teacher.name,
-                    subject: isAdminUser ? "إشراف عام والتعميمات" : teacher.subject,
+                    subject: isAdminUser ? "إشراف عام والتعميمات" : tSubs.join(' - '),
+                    subjects: isAdminUser ? getAllSubjectsUnion() : tSubs,
                     grades: isAdminUser ? allSchoolGrades : teacher.grades,
                     role: isAdminUser ? 'admin' : 'teacher',
                     username: teacher.username
@@ -1809,8 +1822,9 @@
                     infoSubjectSelect.innerHTML = allSubjectsList.map(s => `<option value="${s}">${s}</option>`).join('');
                     infoSubjectSelect.disabled = false;
                 } else if (currentUser.role === 'teacher') {
-                    infoSubjectSelect.innerHTML = `<option value="${currentUser.subject}">${currentUser.subject}</option>`;
-                    infoSubjectSelect.disabled = true;
+                    const tSubs = getTeacherSubjectsList(currentUser);
+                    infoSubjectSelect.innerHTML = tSubs.map(s => `<option value="${s}">${s}</option>`).join('');
+                    infoSubjectSelect.disabled = tSubs.length <= 1;
                 }
             }
 
@@ -1913,9 +1927,19 @@
         function refreshGradesSubjectSelect() {
             const sel = document.getElementById('grades-subject-select');
             const g = document.getElementById('grades-grade-select');
-            if (!sel || !g || !currentUser || currentUser.role !== 'admin') return;
+            if (!sel || !g || !currentUser) return;
             const prev = sel.value;
-            const list = getSubjectsForGrade(g.value);
+            let list = [];
+            if (currentUser.role === 'admin') {
+                list = getSubjectsForGrade(g.value);
+            } else if (currentUser.role === 'teacher') {
+                const gradeAllowed = getSubjectsForGrade(g.value);
+                list = getTeacherSubjectsList(currentUser).filter(s => gradeAllowed.includes(s));
+                if (list.length === 0) list = getTeacherSubjectsList(currentUser);
+                sel.disabled = list.length <= 1;
+            } else {
+                return;
+            }
             sel.innerHTML = list.map(s => `<option value="${s}">${s}</option>`).join('');
             if (list.includes(prev)) sel.value = prev;
         }
@@ -1954,18 +1978,20 @@
             if (gradesSubjectSelect) {
                 if (currentUser.role === 'admin') {
                     gradesSubjectSelect.innerHTML = getSubjectsForGrade(gradesSelect ? gradesSelect.value : '').map(s => `<option value="${s}">${s}</option>`).join('');
+                    gradesSubjectSelect.disabled = false;
                 } else {
-                    let teacherSub = currentUser.subject;
-                    gradesSubjectSelect.innerHTML = `<option value="${teacherSub}">${teacherSub}</option>`;
-                    gradesSubjectSelect.disabled = true; 
+                    const tSubs = getTeacherSubjectsList(currentUser);
+                    gradesSubjectSelect.innerHTML = tSubs.map(s => `<option value="${s}">${s}</option>`).join('');
+                    gradesSubjectSelect.disabled = tSubs.length <= 1;
                 }
             }
 
             if (newHwSubject) {
                 if (currentUser.role === 'admin') {
-                    newHwSubject.innerHTML = allSubjectsList.map(s => `<option value="${s}">${s}</option>`).join('');
+                    newHwSubject.innerHTML = getAllSubjectsUnion().map(s => `<option value="${s}">${s}</option>`).join('');
                 } else {
-                    newHwSubject.innerHTML = `<option value="${currentUser.subject}">${currentUser.subject}</option>`;
+                    const tSubs = getTeacherSubjectsList(currentUser);
+                    newHwSubject.innerHTML = tSubs.map(s => `<option value="${s}">${s}</option>`).join('');
                 }
             }
             
@@ -2084,7 +2110,8 @@
                 alert('النشاط غير موجود.');
                 return;
             }
-            if (currentUser.role !== 'admin' && hw.teacher !== currentUser.name) {
+            const tSubsForEdit = getTeacherSubjectsList(currentUser);
+            if (currentUser.role !== 'admin' && hw.teacher !== currentUser.name && !(hw.grade === 'الروضة الثالثة A' && tSubsForEdit.includes(hw.subject))) {
                 alert('عذراً، يمكنك تعديل الواجبات التي كتبتها أنت فقط!');
                 return;
             }
@@ -2161,7 +2188,9 @@
             if (editingId) {
                 let existingIndex = allHomeworks.findIndex(h => String(h.id) === String(editingId));
                 if (existingIndex !== -1) {
-                    if (currentUser.role !== 'admin' && allHomeworks[existingIndex].teacher !== currentUser.name) {
+                    const tSubsSubmit = getTeacherSubjectsList(currentUser);
+                    const recItem = allHomeworks[existingIndex];
+                    if (currentUser.role !== 'admin' && recItem.teacher !== currentUser.name && !(recItem.grade === 'الروضة الثالثة A' && tSubsSubmit.includes(recItem.subject))) {
                         alert('خطأ أمني: لا يمكنك تعديل نشاط لشخص آخر!');
                         return;
                     }
@@ -3091,7 +3120,7 @@
                 });
 
                 let hwTags = dayHws.map(h => {
-                    let canEdit = isAdmin || (isTeacher && h.teacher === currentUser.name);
+                    let canEdit = isAdmin || (isTeacher && (h.teacher === currentUser.name || (h.grade === 'الروضة الثالثة A' && getTeacherSubjectsList(currentUser).includes(h.subject))));
                     let canDelete = isAdmin;
                     let gradeBadgeHtml = isAdmin
                         ? `<span class="bg-purple-900 text-white px-1.5 py-0.5 rounded text-[9px] font-bold inline-block mt-0.5"><i class="fa-solid fa-graduation-cap ml-0.5"></i> الصف: ${h.grade || 'جميع الصفوف'}</span>`
@@ -3298,6 +3327,46 @@
             }
         }
 
+        /* ===== الرصد الموحّد: المعلم الذي يدرّس أكثر من مادة في الصف يرصدها كلها في جدول واحد ===== */
+        // صاحبة المادة في صف معيّن (لحفظ علامات المدير باسم المعلمة المختصة)
+        function getSubjectOwnerTeacher(sub, gradeStr) {
+            return teachersData.find(t => {
+                const subs = Array.isArray(t.subjects) && t.subjects.length ? t.subjects : [t.subject];
+                return subs.includes(sub) && Array.isArray(t.grades) && t.grades.includes(gradeStr);
+            }) || null;
+        }
+
+        function getTeacherMatrixSubjects(gradeStr) {
+            if (!currentUser) return [];
+            if (currentUser.role === 'admin') return isKGGrade(gradeStr) ? kgSubjectsList.slice() : [];
+            if (currentUser.role !== 'teacher') return [];
+            const allowed = getSubjectsForGrade(gradeStr);
+            return getTeacherSubjectsList(currentUser).filter(sub => allowed.includes(sub));
+        }
+
+        function updateLiveMatrixCell(inputEl) {
+            const gradeEl = document.getElementById('grades-grade-select');
+            const g = gradeEl ? gradeEl.value : '';
+            const pct = entryScoreToPct(inputEl.value, g);
+            inputEl.classList.remove('border-red-400', 'bg-red-50', 'border-emerald-400', 'bg-emerald-50');
+            if (inputEl.value === '' || isNaN(pct)) return;
+            if (pct < 50) inputEl.classList.add('border-red-400', 'bg-red-50');
+            else inputEl.classList.add('border-emerald-400', 'bg-emerald-50');
+            const conv = inputEl.parentElement ? inputEl.parentElement.querySelector('.live-conv-cell') : null;
+            if (conv) conv.innerText = entryConvText(inputEl.value, g);
+        }
+
+        function matrixNavigate(ev, inputEl) {
+            // التنقل بالأسهم و Enter بين الخلايا لتسريع الرصد
+            const key = ev.key;
+            if (!['Enter', 'ArrowDown', 'ArrowUp'].includes(key)) return;
+            const sub = inputEl.getAttribute('data-subject');
+            const all = Array.from(document.querySelectorAll(`.student-grade-input[data-subject="${sub}"]`));
+            const idx = all.indexOf(inputEl);
+            const next = (key === 'ArrowUp') ? all[idx - 1] : all[idx + 1];
+            if (next) { ev.preventDefault(); next.focus(); next.select && next.select(); }
+        }
+
         async function renderStudentsTable() {
             if (!currentUser || (currentUser.role !== 'admin' && currentUser.role !== 'teacher')) return;
 
@@ -3323,6 +3392,57 @@
             
             await loadFirstCycleScale();
             const allGrades = await fetchCloudGrades();
+
+            // ---- وضع الرصد الموحّد (جدول واحد لكل مواد المعلم) ----
+            const theadEl = document.querySelector('#grades-table-element thead');
+            const subjWrap = document.getElementById('grades-subject-select') ? document.getElementById('grades-subject-select').parentElement : null;
+            const hintEl = document.getElementById('grades-matrix-hint');
+            if (theadEl && window._origGradesThead === undefined) window._origGradesThead = theadEl.innerHTML;
+            const matrixSubs = getTeacherMatrixSubjects(gradeSelect);
+            if (matrixSubs.length >= 2) {
+                window._gradesMatrixSubjects = matrixSubs;
+                const maxForGrade = getEntryMaxForGrade(gradeSelect);
+                if (subjWrap) subjWrap.classList.add('hidden');
+                if (hintEl) hintEl.classList.remove('hidden');
+                if (theadEl) {
+                    theadEl.innerHTML = `<tr class="bg-slate-100/90 border-b text-slate-700">
+                        <th class="p-3">رقم الطالب</th>
+                        <th class="p-3">اسم التلميذ الثلاثي</th>
+                        <th class="p-3">الصف والشعبة</th>
+                        ${matrixSubs.map(sub => `<th class="p-3 text-center bg-purple-50 text-purple-900 border-r">${sub}<div class="text-[10px] font-semibold text-slate-500">(من ${maxForGrade})</div></th>`).join('')}
+                    </tr>`;
+                }
+                if (filteredStudents.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="${3 + matrixSubs.length}" class="p-4 text-center text-slate-400 italic">لا توجد سجلات طلاب.</td></tr>`;
+                    return;
+                }
+                tbody.innerHTML = filteredStudents.map(st => {
+                    const cells = matrixSubs.map(sub => {
+                        const found = allGrades.find(g => (currentUser.role === 'admin' || g.teacherUsername === currentUser.username) && g.grade === gradeSelect && g.subject === sub && g.examType === examTypeSelect && parseInt(g.studentId) === st.id);
+                        const v = found ? storedToEntry(found, gradeSelect) : '';
+                        const pct = entryScoreToPct(v, gradeSelect);
+                        const tone = (v === '' || isNaN(pct)) ? '' : (pct < 50 ? 'border-red-400 bg-red-50' : 'border-emerald-400 bg-emerald-50');
+                        return `<td class="p-2 text-center border-r">
+                            <input type="number" min="0" max="${maxForGrade}" step="0.25" oninput="updateLiveMatrixCell(this)" onkeydown="matrixNavigate(event, this)" class="student-grade-input w-20 p-1.5 border rounded text-center font-bold ${tone}" data-id="${st.id}" data-subject="${sub}" value="${v}" placeholder="/${maxForGrade}">
+                            <div class="live-conv-cell text-[10px] font-bold text-emerald-700">${entryConvText(v, gradeSelect)}</div>
+                        </td>`;
+                    }).join('');
+                    return `<tr class="hover:bg-slate-50">
+                        <td class="p-3 font-bold">${st.id}</td>
+                        <td class="p-3 font-semibold text-slate-900">${st.name}</td>
+                        <td class="p-3">${st.grade} (${st.section})</td>
+                        ${cells}
+                    </tr>`;
+                }).join('');
+                await checkTeacherGradingAccessState();
+                return;
+            }
+            // الوضع العادي (مادة واحدة): استعادة الواجهة الأصلية
+            window._gradesMatrixSubjects = null;
+            if (subjWrap) subjWrap.classList.remove('hidden');
+            if (hintEl) hintEl.classList.add('hidden');
+            if (theadEl && window._origGradesThead !== undefined) theadEl.innerHTML = window._origGradesThead;
+
             let savedGrades = {};
             filteredStudents.forEach(st => {
                 let found = allGrades.find(g => g.teacherUsername === currentUser.username && g.grade === gradeSelect && g.subject === subjectSelect && g.examType === examTypeSelect && parseInt(g.studentId) === st.id);
@@ -3373,6 +3493,60 @@
             const subjectSelect = document.getElementById('grades-subject-select').value;
             const typeSelect = document.getElementById('grades-type-select').value;
             const inputs = document.querySelectorAll('.student-grade-input');
+
+            // ---- حفظ الرصد الموحّد: كل مواد المعلم دفعة واحدة ----
+            if (window._gradesMatrixSubjects && window._gradesMatrixSubjects.length >= 2 && (currentUser.role === 'teacher' || currentUser.role === 'admin')) {
+                await loadFirstCycleScale();
+                const mSubs = window._gradesMatrixSubjects;
+                const entryMaxM = getEntryMaxForGrade(gradeSelect);
+                const bySubject = {};
+                mSubs.forEach(sub => bySubject[sub] = {});
+                for (const input of inputs) {
+                    if (input.value === '') continue;
+                    const n = parseFloat(input.value);
+                    const sub = input.getAttribute('data-subject');
+                    if (isNaN(n) || n < 0 || n > entryMaxM) {
+                        alert(`العلامة "${input.value}" في مادة (${sub}) غير صحيحة، يجب أن تكون بين 0 و ${entryMaxM}.`);
+                        input.focus();
+                        return;
+                    }
+                    if (bySubject[sub]) bySubject[sub][input.getAttribute('data-id')] = entryToStored(input.value, gradeSelect);
+                }
+                let allData = await fetchCloudGrades();
+                const nowTs = getCurrentFormattedDateTime();
+                const tgName = gradeSelect.replace(/[AB]/g, "").trim();
+                const tgSection = gradeSelect.includes(" B") ? "B" : "A";
+                const gradeStudents = schoolStudentsDatabase.filter(st => {
+                    const base = st.grade.trim();
+                    if (!(base === tgName || tgName.includes(base))) return false;
+                    if (st.section && st.section !== tgSection) return false;
+                    return true;
+                });
+                mSubs.forEach(sub => {
+                    const ownerT = currentUser.role === 'admin' ? getSubjectOwnerTeacher(sub, gradeSelect) : null;
+                    const isSame = g => (currentUser.role === 'admin' || g.teacherUsername === currentUser.username) && g.grade === gradeSelect && g.subject === sub && g.examType === typeSelect;
+                    const prevList = allData.filter(isSame);
+                    allData = allData.filter(g => !isSame(g));
+                    gradeStudents.forEach(st => {
+                        const val = bySubject[sub][st.id];
+                        if (val === undefined) return;
+                        const prevRec = prevList.find(g => parseInt(g.studentId) === st.id);
+                        const unchanged = prevRec && String(prevRec.score) === String(val) && prevRec.timestamp;
+                        allData.push({
+                            teacherName: ownerT ? ownerT.name : currentUser.name, teacherUsername: ownerT ? ownerT.username : currentUser.username,
+                            subject: sub, studentId: st.id, studentName: st.name,
+                            grade: gradeSelect, examType: typeSelect, score: val,
+                            scaleMax: isKGGrade(gradeSelect) ? KG_MAX_SCORE : (isFirstCycleGrade(gradeSelect) ? _firstCycleStoreScale : 20),
+                            scale20: isKGGrade(gradeSelect) ? false : !(isFirstCycleGrade(gradeSelect) && _firstCycleStoreScale === 5),
+                            timestamp: unchanged ? prevRec.timestamp : nowTs
+                        });
+                    });
+                });
+                const okM = await updateCloudGrades(allData);
+                alert(okM ? `تم حفظ علامات ${mSubs.length} مواد بنجاح!` : 'تم الحفظ محلياً.');
+                if (typeof applyHighlightToTeacherTable === 'function') applyHighlightToTeacherTable();
+                return;
+            }
             
             let gradesMap = {};
             let allSchoolGradesData = await fetchCloudGrades();
@@ -3646,8 +3820,8 @@
             ['تربية وطنية', 'تربية وطنية وتنشئة مدنية'], ['صحي', 'صحي']
         ];
         const CARD_SUBJECTS_KG = [
-            ['عربي', 'لغة عربية'], ['اجنبي', 'لغة إنكليزية'], ['اجتماعيات', 'اجتماعيات'],
-            ['بدني جسدي', 'بدني جسدي'], ['فني', 'فني'], ['رياضيات الحياة', 'رياضيات الحياة'], ['علوم', 'علوم']
+            ['عربي', 'لغة عربية'], ['اجنبي', 'لغة إنكليزية'], ['العلوم', 'علوم'],
+            ['الرياضيات', 'رياضيات'], ['اجتماعي', 'اجتماعي'], ['بدني جسدي', 'بدني جسدي'], ['فني', 'فني']
         ];
         let _cardsList = [];
 
