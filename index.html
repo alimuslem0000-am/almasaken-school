@@ -2060,7 +2060,6 @@
                 titleEl.innerHTML = `<i class="fa-solid fa-pen-to-square text-amber-500"></i> تعديل نشاط أو واجب مدرسي`;
                 editingIdEl.value = editHwObj.id;
                 document.getElementById('new-hw-grade').value = editHwObj.grade || allSchoolGrades[0];
-fillSubjectsByGrade('new-hw-subject', 'new-hw-grade', editHwObj.subject);
                 document.getElementById('new-hw-subject').value = editHwObj.subject || currentUser.subject;
                 document.getElementById('new-hw-category').value = editHwObj.category || "واجب عادي";
                 document.getElementById('new-hw-type').value = editHwObj.type || 'واجب منزلي';
@@ -2094,8 +2093,7 @@ fillSubjectsByGrade('new-hw-subject', 'new-hw-grade', editHwObj.subject);
                 document.getElementById('new-hw-due-day').value = targetDay;
                 document.getElementById('new-hw-due-month').value = targetMonth;
 
-                fillSubjectsByGrade('new-hw-subject', 'new-hw-grade');
-populateStudentsCheckboxesForModal();
+                populateStudentsCheckboxesForModal();
             }
             updateAssignedDayName();
             updateDueDateDayName();
@@ -2181,6 +2179,9 @@ populateStudentsCheckboxesForModal();
             
             const selectedStudentIds = Array.from(document.querySelectorAll('input[name="modal-student-chk"]:checked')).map(chk => parseInt(chk.value));
 
+            const allBoxes = document.querySelectorAll('input[name="modal-student-chk"]');
+            const isWholeClass = selectedStudentIds.length === 0 || selectedStudentIds.length === allBoxes.length;
+
             const pdfInput = document.getElementById('new-hw-pdf');
             const pdfLinkInput = document.getElementById('new-hw-pdf-link');
             const externalLink = pdfLinkInput ? pdfLinkInput.value.trim() : "";
@@ -2215,6 +2216,7 @@ populateStudentsCheckboxesForModal();
                         dueDayNum: parseInt(dueDay),
                         dueMonthName: dueMonth,
                         targetStudentIds: selectedStudentIds,
+                        isWholeClass: isWholeClass,
                         viewedBy: existingViews,
                         timestamp: getCurrentFormattedDateTime() + " (معدل)"
                     };
@@ -2257,6 +2259,7 @@ populateStudentsCheckboxesForModal();
                 dueMonthName: dueMonth,
                 targetAudience: 'class_homework',
                 targetStudentIds: selectedStudentIds,
+                isWholeClass: isWholeClass,
                 viewedBy: [],
                 timestamp: getCurrentFormattedDateTime()
             };
@@ -2347,6 +2350,7 @@ populateStudentsCheckboxesForModal();
                 dueMonthName: item.dueMonthName || item.month || monthsList[getCurrentSystemMonthIndex()].name,
                 targetAudience: item.targetAudience || "both",
                 targetStudentIds: item.targetStudentIds || null,
+                isWholeClass: typeof item.isWholeClass === 'boolean' ? item.isWholeClass : null,
                 viewedBy: item.viewedBy || [],
                 viewedByBroadcast: item.viewedByBroadcast || [],
                 timestamp: item.timestamp || "غير محدد"
@@ -2659,44 +2663,7 @@ populateStudentsCheckboxesForModal();
             return { box: 'bg-purple-50/70 border-purple-200', head: 'text-purple-900', chip: 'bg-purple-200 text-purple-950', icon: 'fa-comment-dots text-purple-600' };
         }
 
-        /* ===== إظهار أسماء التلاميذ المرسَل إليهم (للمدير والمعلم فقط) ===== */
-function targetNamesHtml(hw) {
-if (!currentUser || (currentUser.role !== 'admin' && currentUser.role !== 'teacher')) return '';
-const ids = Object.values(hw.targetStudentIds || {}).map(String);
-if (!ids.length) return hw.isBehaviorRecord ? '' : `<div class="mt-1 text-[11px] font-bold text-slate-500"><i class="fa-solid fa-users ml-1"></i> أُرسل إلى: جميع تلاميذ الصف</div>`;
-const chips = ids.map(id => {
-const st = schoolStudentsDatabase.find(s => String(s.id) === id);
-const label = st ? `${escHtml(st.name)} (${escHtml(st.grade)} ${escHtml(st.section)})` : `تلميذ رقم ${escHtml(id)}`;
-return `<span class="inline-block bg-sky-100 text-sky-900 border border-sky-300 px-2 py-0.5 rounded font-bold">${label}</span>`;
-}).join(' ');
-return `<div class="mt-1 text-[11px] flex flex-wrap items-center gap-1"><strong class="text-sky-900"><i class="fa-solid fa-user-check ml-1"></i> أُرسل إلى (${ids.length}):</strong> ${chips}</div>`;
-}
-
-/* ===== قوائم المواد حسب الصف المختار ===== */
-function fillSubjectsByGrade(subjectId, gradeId, keepValue) {
-const sel = document.getElementById(subjectId);
-const g = document.getElementById(gradeId);
-if (!sel || !g || !currentUser) return;
-const prev = keepValue || sel.value;
-let list;
-if (currentUser.role === 'admin') {
-list = g.value ? getSubjectsForGrade(g.value) : (subjectId === 'info-subject' ? allSubjectsList : getAllSubjectsUnion());
-} else if (currentUser.role === 'teacher') {
-const mine = getTeacherSubjectsList(currentUser);
-list = g.value ? mine.filter(s => getSubjectsForGrade(g.value).includes(s)) : mine;
-if (!list.length) list = mine;
-sel.disabled = list.length <= 1;
-} else return;
-if (keepValue && !list.includes(keepValue)) list = [...list, keepValue];
-sel.innerHTML = list.map(s => `<option value="${s}">${s}</option>`).join('');
-if (list.includes(prev)) sel.value = prev;
-}
-document.addEventListener('change', e => {
-if (e.target.id === 'info-grade-section' || e.target.id === 'info-cycle') fillSubjectsByGrade('info-subject', 'info-grade-section');
-if (e.target.id === 'new-hw-grade') fillSubjectsByGrade('new-hw-subject', 'new-hw-grade');
-});
-
-function buildBehaviorCardHtml(b, isNew, pdfMapName) {
+        function buildBehaviorCardHtml(b, isNew, pdfMapName) {
             const st = behaviorCategoryStyle(b.category);
             const newBadge = isNew ? `<span class="bg-red-600 text-white px-2 py-0.5 rounded-full text-[10px] font-extrabold animate-pulse">جديد</span>` : '';
             const pdfBtn = b.pdfUrl ? `<div class="pt-1"><button type="button" onclick="downloadOrOpenPdf(window.${pdfMapName}['${escHtml(b.id)}'], 'Behavior_Doc.pdf')" class="bg-red-600 text-white font-bold px-3 py-1 rounded text-[10px] cursor-pointer"><i class="fa-solid fa-file-pdf ml-1"></i> تحميل ملف الملاحظة PDF</button></div>` : '';
@@ -2708,7 +2675,6 @@ function buildBehaviorCardHtml(b, isNew, pdfMapName) {
                     </div>
                     <div class="text-slate-900 font-bold text-xs"><i class="fa-solid fa-tag text-amber-600 ml-1"></i> ${escHtml(b.type)}</div>
                     <p class="text-slate-700 leading-relaxed" style="white-space:pre-line">${escHtml(b.desc)}</p>
-${targetNamesHtml(b)}
                     ${pdfBtn}
                 </div>`;
         }
@@ -3219,9 +3185,8 @@ ${targetNamesHtml(b)}
 
             window._currentActivePdf = hw.pdfUrl || "";
             let targetStudentsNamesStr = "جميع طلاب الشعبة";
-            if (hw.targetStudentIds && Array.isArray(hw.targetStudentIds) && hw.targetStudentIds.length > 0) {
-                let matchedSts = schoolStudentsDatabase.filter(s => hw.targetStudentIds.includes(s.id));
-                targetStudentsNamesStr = matchedSts.map(s => s.name).join('، ');
+            if (!isSentToWholeClass(hw)) {
+                targetStudentsNamesStr = getTargetNames(hw).join('، ');
             }
 
             let viewedByHtml = "";
@@ -3305,7 +3270,8 @@ ${targetNamesHtml(b)}
                     if (hw.isBehaviorRecord) {
                         const isViewerRole = currentUser && (currentUser.role === 'student' || currentUser.role === 'parent');
                         const goBtn = isViewerRole ? `<div class="pt-1"><button type="button" onclick="closeNotificationsModal();showTab('student-report-view');setTimeout(()=>{const e=document.getElementById('student-behaviors-section');if(e)e.scrollIntoView({behavior:'smooth'});},250)" class="bg-purple-900 text-white font-bold px-3 py-1 rounded text-[11px] cursor-pointer"><i class="fa-solid fa-arrow-left ml-1"></i> عرض في بطاقة التلميذ</button></div>` : '';
-                        return buildBehaviorCardHtml(hw, false, '_notifPdfsMap').replace(/(<\/div>\s*)$/, goBtn + '$1');
+                        const namesHtml = isAdmin ? buildTargetNamesHtml(hw) : '';
+                        return buildBehaviorCardHtml(hw, false, '_notifPdfsMap').replace(/(<\/div>\s*)$/, namesHtml + goBtn + '$1');
                     }
                     const gradeBadge = isAdmin
                         ? `<span class="bg-purple-900 text-white px-2.5 py-0.5 rounded text-[11px] font-extrabold"><i class="fa-solid fa-graduation-cap ml-1"></i> الصف: ${hw.grade || 'جميع الصفوف'}</span>`
@@ -3334,7 +3300,7 @@ ${targetNamesHtml(b)}
                                 </div>
                             </div>
                             <p class="text-slate-700 text-xs">${hw.desc}</p>
-                            ${hw.type && hw.type.startsWith('تعميم:') ? '' : targetNamesHtml(hw)}
+                            ${isAdmin ? buildTargetNamesHtml(hw) : ''}
                             ${datesRowHtml}
                             ${hw.pdfUrl ? `<div class="pt-1"><button type="button" onclick="downloadOrOpenPdf(window._notifPdfsMap['${hw.id}'], 'Document.pdf')" class="bg-red-600 text-white font-bold px-3 py-1 rounded text-[11px] cursor-pointer"><i class="fa-solid fa-download"></i> تحميل المرفق</button></div>` : ''}
                         </div>
@@ -3790,6 +3756,42 @@ ${targetNamesHtml(b)}
             }).join('');
         }
 
+        /* ===== إظهار أسماء المستهدفين (فقط عند الإرسال لتلاميذ محددين) ===== */
+        function getTargetIds(rec) {
+            const raw = rec && rec.targetStudentIds;
+            if (!raw) return [];
+            return (Array.isArray(raw) ? raw : Object.values(raw)).filter(v => v !== null && v !== undefined).map(String);
+        }
+
+        function getTargetNames(rec) {
+            const ids = getTargetIds(rec);
+            return schoolStudentsDatabase.filter(s => ids.includes(String(s.id))).map(s => s.name);
+        }
+
+        function isSentToWholeClass(rec) {
+            if (rec.isBehaviorRecord) return false;
+            const ids = getTargetIds(rec);
+            if (ids.length === 0) return true;
+            if (typeof rec.isWholeClass === 'boolean') return rec.isWholeClass;
+            // السجلات القديمة: نقارن المحددين بكامل تلاميذ الشعبة
+            const grade = String(rec.grade || '');
+            const base = grade.replace(/[AB]/g, '').trim();
+            const section = grade.includes(' B') ? 'B' : 'A';
+            const classList = schoolStudentsDatabase.filter(s => {
+                const g = s.grade.trim();
+                return (g === base || base.includes(g)) && (!s.section || s.section === section);
+            });
+            return classList.length > 0 && classList.every(s => ids.includes(String(s.id)));
+        }
+
+        function buildTargetNamesHtml(rec) {
+            if (isSentToWholeClass(rec)) return '';
+            const names = getTargetNames(rec);
+            if (names.length === 0) return '';
+            const label = rec.isBehaviorRecord ? 'أُرسلت الملاحظة إلى' : 'أُرسل إلى';
+            return `<div class="mt-1 text-[11px] font-bold text-emerald-900 bg-emerald-50 border border-emerald-200 rounded px-2 py-1"><i class="fa-solid fa-user-check ml-1"></i> ${label}: ${names.map(escHtml).join('، ')}</div>`;
+        }
+
         async function renderAdminTable() {
             const tbody = document.getElementById('admin-hw-table-body');
             if (!tbody) return;
@@ -3809,10 +3811,10 @@ ${targetNamesHtml(b)}
                 return `
                     <tr class="hover:bg-slate-50">
                         <td class="p-3 font-bold text-purple-900">${hw.teacher} <br><span class="text-xs bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded font-bold">${hw.subject}</span> <span class="text-xs bg-purple-100 text-purple-900 px-1.5 py-0.5 rounded font-bold">${hw.grade || 'جميع الصفوف'}</span></td>
-                        <td class="p-3 font-semibold text-purple-950">${recordTypeLabel} - ${hw.type}</td>
+                        <td class="p-3 font-semibold text-purple-950">${recordTypeLabel} - ${hw.type}${buildTargetNamesHtml(hw)}</td>
                         <td class="p-3 font-bold text-emerald-700">${hw.assignedDayName || '-'}</td>
                         <td class="p-3 font-bold text-amber-700">${hw.dueDate || '-'}</td>
-                        <td class="p-3 text-slate-700">${hw.desc}${targetNamesHtml(hw)}</td>
+                        <td class="p-3 text-slate-700">${hw.desc}</td>
                         <td class="p-3 text-center">
                             <div class="flex items-center justify-center gap-1.5">
                                 ${(!hw.isBehaviorRecord && canEdit) ? `<button onclick="editHomework('${hw.id}')" class="bg-blue-600 text-white px-2.5 py-1 rounded text-[11px]"><i class="fa-solid fa-pen"></i> تعديل</button>` : ''}
